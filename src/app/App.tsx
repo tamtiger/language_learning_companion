@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, CalendarCheck, ChartNoAxesColumnIncreasing, Settings as SettingsIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, CalendarCheck, ChartNoAxesColumnIncreasing, CheckCircle2, Settings as SettingsIcon } from 'lucide-react'
 import { useAppStore } from '../shared/hooks/use_app_store'
 import { CatalogPage } from '../features/catalog/CatalogPage'
 import { TodayPage } from '../features/today/TodayPage'
 import { ProgressPage } from '../features/progress/ProgressPage'
 import { LessonFlow } from '../features/lesson/LessonFlow'
+import { GuidedShadowing } from '../features/practice/GuidedShadowing'
 import { Settings } from '../features/settings/Settings'
 
 type Page = 'today' | 'catalog' | 'progress' | 'settings'
@@ -18,10 +19,16 @@ const NAV_ITEMS: Array<{ id: Page; label: string; icon: typeof BookOpen }> = [
 
 export default function App() {
   const [page, setPage] = useState<Page>('today')
+  const [quickPracticeLessonId, setQuickPracticeLessonId] = useState<string | null>(null)
+  const [quickPracticeDone, setQuickPracticeDone] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   const { lessons, activeLessonId, setActiveLessonId, contentErrors } = useAppStore()
   const activeLesson = lessons.find((lesson) => lesson.lessonId === activeLessonId)
-  const navigationKey = `${page}:${activeLessonId ?? ''}`
+  const quickLesson = lessons.find((lesson) => lesson.lessonId === quickPracticeLessonId)
+  const quickLoop = quickLesson?.performanceTask?.mode === 'spoken'
+    ? quickLesson.performanceTask.learningLoop
+    : undefined
+  const navigationKey = `${page}:${activeLessonId ?? ''}:${quickPracticeLessonId ?? ''}`
   const previousNavigationKey = useRef(navigationKey)
 
   useEffect(() => {
@@ -38,8 +45,24 @@ export default function App() {
 
   const navigate = (nextPage: Page) => {
     setActiveLessonId(null)
+    setQuickPracticeLessonId(null)
+    setQuickPracticeDone(false)
     setPage(nextPage)
   }
+
+  const startFullLesson = (lessonId: string) => {
+    setQuickPracticeLessonId(null)
+    setQuickPracticeDone(false)
+    setActiveLessonId(lessonId)
+  }
+
+  const startQuickPractice = (lessonId: string) => {
+    setActiveLessonId(null)
+    setQuickPracticeDone(false)
+    setQuickPracticeLessonId(lessonId)
+  }
+
+  const inFocusedFlow = Boolean(activeLesson || (quickLesson && quickLoop))
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
@@ -47,31 +70,35 @@ export default function App() {
         Bỏ qua điều hướng
       </a>
       <header className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:py-3">
           <button type="button" onClick={() => navigate('today')} className="flex w-fit items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple-400">
             <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 font-black">E</span>
             <span className="text-left">
               <span className="block font-bold">English Companion</span>
-              <span className="block text-xs text-zinc-400">Capability-first · local-only</span>
+              <span className="block text-xs text-zinc-400">Luyện phản xạ thực tế · Lưu cục bộ</span>
             </span>
           </button>
-          <nav aria-label="Điều hướng chính" className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/70 p-1">
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                aria-current={!activeLesson && page === id ? 'page' : undefined}
-                onClick={() => navigate(id)}
-                className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400 ${!activeLesson && page === id ? 'bg-purple-700 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}
-              >
-                <Icon aria-hidden="true" className="h-4 w-4" />{label}
-              </button>
-            ))}
+          <nav aria-label="Điều hướng chính" className="no-scrollbar grid w-full grid-cols-4 gap-1 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/70 p-1 sm:flex sm:w-auto">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+              const isCurrent = !inFocusedFlow && page === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={isCurrent ? 'page' : undefined}
+                  onClick={() => navigate(id)}
+                  className={`flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold sm:shrink-0 sm:gap-2 sm:px-3 sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400 ${isCurrent ? 'bg-purple-700 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}
+                >
+                  <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                  <span className="truncate">{label}</span>
+                </button>
+              )
+            })}
           </nav>
         </div>
       </header>
 
-      <main id="main-content" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus:outline-none">
+      <main id="main-content" ref={mainRef} tabIndex={-1} className={`mx-auto w-full max-w-6xl flex-1 px-4 focus:outline-none ${inFocusedFlow ? 'py-4 sm:py-6' : 'py-6 sm:py-8'}`}>
         {contentErrors.length > 0 && (
           <div role="alert" className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
             Có {contentErrors.length} content file không hợp lệ. Catalog vẫn mở các lesson an toàn.
@@ -79,10 +106,60 @@ export default function App() {
         )}
         {activeLesson ? (
           <LessonFlow lesson={activeLesson} onBack={() => setActiveLessonId(null)} />
+        ) : quickLesson && quickLoop ? (
+          <article className="space-y-4">
+            <button
+              type="button"
+              onClick={() => {
+                setQuickPracticeLessonId(null)
+                setQuickPracticeDone(false)
+              }}
+              className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-zinc-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400"
+            >
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />Quay lại Today
+            </button>
+            <header className="border-b border-zinc-800 pb-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">3–5 phút · Vào nói ngay</p>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">Phiên nhanh 3–5 phút: {quickLesson.title}</h1>
+              <p className="mt-1 text-sm text-zinc-300">Luyện trực tiếp cụm câu chức năng mà không qua các bước thủ tục dài.</p>
+            </header>
+            {quickPracticeDone ? (
+              <section role="status" className="rounded-2xl border border-green-500/30 bg-green-500/10 p-6 text-center">
+                <CheckCircle2 aria-hidden="true" className="mx-auto h-9 w-9 text-green-400" />
+                <h2 className="mt-3 text-xl font-black">Đã hoàn thành phiên nhanh 3–5 phút</h2>
+                <p className="mt-2 text-sm text-zinc-300">Bạn có thể vào tình huống đầy đủ để luyện phản xạ tự lập hoặc quay về Today.</p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => startFullLesson(quickLesson.lessonId)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 font-bold text-zinc-950 hover:bg-cyan-300"
+                  >
+                    Vào tình huống đầy đủ <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuickPracticeLessonId(null)
+                      setQuickPracticeDone(false)
+                    }}
+                    className="rounded-xl border border-zinc-700 px-4 py-2.5 font-semibold text-zinc-200 hover:bg-zinc-800"
+                  >
+                    Quay lại Today
+                  </button>
+                </div>
+              </section>
+            ) : (
+              <GuidedShadowing
+                chunks={quickLoop.chunks}
+                steps={quickLoop.shadowingSteps}
+                onComplete={() => setQuickPracticeDone(true)}
+              />
+            )}
+          </article>
         ) : page === 'today' ? (
-          <TodayPage onStartLesson={setActiveLessonId} />
+          <TodayPage onStartLesson={startFullLesson} onStartQuickPractice={startQuickPractice} />
         ) : page === 'catalog' ? (
-          <CatalogPage onStartLesson={setActiveLessonId} />
+          <CatalogPage onStartLesson={startFullLesson} />
         ) : page === 'progress' ? (
           <ProgressPage />
         ) : (

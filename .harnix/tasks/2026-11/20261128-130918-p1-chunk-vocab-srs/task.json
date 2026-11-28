@@ -1,0 +1,124 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261128-130918-p1-chunk-vocab-srs",
+  "epicId": "20261128-130916-fast-language-acquisition-redesign",
+  "title": "P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày",
+  "mode": "full",
+  "status": "planning",
+  "checkpoint": "planning",
+  "goal": "Xây dựng hệ thống Spaced Repetition (SRS) ở cấp độ cụm câu (sentence chunks) và từ vựng, tự động gom từ bài học cộng thêm nút lưu cụm khó để tạo phiên ôn tập chủ động (active recall) 3 phút mỗi ngày ngay trên TodayPage.",
+  "nonGoals": [
+    "Không gửi dữ liệu thẻ học lên server",
+    "Chưa tích hợp STT hoặc AI chấm câu (P2)"
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Domain SRS thuần (nhận clock) tính lịch ôn và phân loại trạng thái nhớ (Quên / Khó / Nhớ tốt) cho từng cụm câu/từ vựng từ dữ liệu bài học.",
+      "status": "pending",
+      "evidenceIds": []
+    },
+    {
+      "id": "ac-2",
+      "text": "Lưu trữ tiến độ SRS tương thích ngược với local storage/backup v5 và có nút 'Lưu để ôn' ngay trên các cụm câu/từ vựng trong SectionRenderer và GuidedShadowing.",
+      "status": "pending",
+      "evidenceIds": []
+    },
+    {
+      "id": "ac-3",
+      "text": "Phiên ôn nhanh 3 phút dạng active recall (nghe/gợi ý tiếng Việt -> tự nói hoặc gõ lại cụm tiếng Anh) hoạt động từ TodayPage; toàn bộ test, lint và build pass.",
+      "status": "pending",
+      "evidenceIds": []
+    },
+    {
+      "id": "ac-4",
+      "text": "Hỗ trợ nút '+ Ôn tập' 1-click trên cả từ vựng, cụm câu lẫn câu ví dụ trong bài học; cho phép tự tạo bộ thẻ cá nhân bằng 3 cách (Nhập tay, Dán danh sách từ Word/Excel/Docs, Nhập file CSV/JSON); hiển thị chuỗi ngày học nhẹ (T2–CN) ghi nhận khi hoàn tất phiên ôn thẻ 3 phút.",
+      "status": "pending",
+      "evidenceIds": []
+    }
+  ],
+  "relevantPaths": [
+    "src/domain/progress/progress.ts",
+    "src/features/lesson/SectionRenderer.tsx",
+    "src/features/today/TodayPage.tsx",
+    "src/infrastructure/storage/progress_storage.ts",
+    "src/shared/hooks/use_app_store.ts",
+    "src/types/progress.ts"
+  ],
+  "relevantSpecs": [
+    "ARCHITECTURE.md",
+    "PRODUCT.md"
+  ],
+  "validationPlan": [
+    {
+      "id": "chk-srs-focused",
+      "description": "Kiểm thử domain SRS, storage migration và luồng ôn nhanh trên TodayPage",
+      "command": "npx vitest run src/domain/progress/progress.test.ts src/infrastructure/storage/progress_storage.test.ts src/features/today/TodayPage.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/domain/progress/**",
+        "src/features/lesson/**",
+        "src/features/today/**",
+        "src/infrastructure/storage/**",
+        "src/shared/hooks/**",
+        "src/types/**"
+      ]
+    },
+    {
+      "id": "check-suite",
+      "description": "Chạy toàn bộ Vitest suite của dự án",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "chk-build-lint",
+      "description": "Kiểm tra lint, build và đồng bộ release/changelog",
+      "command": "npm run lint && npm run build && node scripts/check-release.mjs",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-3"
+      ],
+      "inputs": [
+        "CHANGELOG.md",
+        "package-lock.json",
+        "package.json",
+        "scripts/**",
+        "src/**"
+      ]
+    }
+  ],
+  "evidence": [],
+  "createdAt": "2026-11-28T13:09:16.191+07:00",
+  "updatedAt": "2026-11-28T13:56:36.496+07:00",
+  "decisions": [
+    {
+      "id": "dec-ffs-1",
+      "text": "Áp dụng mô hình bộ thẻ ôn tập linh hoạt (+ Ôn tập trên từ và câu ví dụ, nhập tay/dán danh sách/nhập file) và chuỗi ngày học nhẹ T2–CN tham khảo từ ForumFlash Study",
+      "rationale": "Khảo sát trực tiếp https://www.forumflashstudy.com/review cho thấy thao tác + Ôn tập tại chỗ và dán danh sách từ Word/Excel/Docs giảm mạnh ma sát xây kho SRS cá nhân."
+    },
+    {
+      "id": "dec-storage-v6",
+      "text": "Thiết kế một lần nâng cấp lên storageVersion: 6 ngay tại P1a (migrate sạch v3/v4/v5 -> v6) để dùng chung cho cả P1a, P2 và P3",
+      "rationale": "Tránh sinh ra 3 tầng migration liên tiếp (v6 -> v7 -> v8) do Zod schema .strict() trong progress_storage.ts."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 1,
+  "id": "20261128-130916-fast-language-acquisition-redesign",
+  "title": "Nâng cấp tốc độ học ngoại ngữ thực tế (English trước, sẵn sàng đa ngôn ngữ)",
+  "goal": "Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả review UI thực tế để tối đa hóa tốc độ tiếp thu ngoại ngữ (bắt đầu từ tiếng Anh, sẵn sàng mở rộng đa ngôn ngữ): giảm ma sát để vào thực hành nói/viết trong 10 giây, xây lõi ghi nhớ Chunk/Vocab SRS và phản xạ Fluency 60–45–30s, bổ sung phản hồi sửa lỗi thực chất (Local STT + opt-in AI Coach) vẫn bảo toàn local-first offline, mở rộng học từ tài liệu thật và kiến trúc đa ngôn ngữ.",
+  "nonGoals": [
+    "Không bắt buộc đăng nhập hoặc tài khoản cloud",
+    "Không upload audio hay câu trả lời khi người dùng không chủ động bật opt-in",
+    "Không thay thế đầu ra thực tế bằng gamification hời hợt",
+    "Không làm mất tương thích dữ liệu local progress v5 hiện có"
+  ],
+  "createdAt": "2026-11-28T13:09:16.191+07:00",
+  "updatedAt": "2026-11-28T13:09:16.191+07:00"
+}

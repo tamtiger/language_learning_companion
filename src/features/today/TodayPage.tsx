@@ -14,6 +14,7 @@ import {
   Target,
   Trophy,
   UsersRound,
+  Zap,
   type LucideIcon
 } from 'lucide-react'
 import type { CapabilityId, CanonicalLesson } from '../../content/schema'
@@ -25,7 +26,10 @@ import {
 import { useAppStore } from '../../shared/hooks/use_app_store'
 import { CAPABILITY_LABELS } from '../catalog/CatalogPage'
 
-export interface TodayPageProps { onStartLesson: (lessonId: string) => void }
+export interface TodayPageProps {
+  onStartLesson: (lessonId: string) => void
+  onStartQuickPractice?: (lessonId: string) => void
+}
 
 const KIND_LABEL = {
   review: 'Đến hạn ôn lại',
@@ -150,7 +154,7 @@ function buildWorkIntentCandidates(
   })
 }
 
-export function TodayPage({ onStartLesson }: TodayPageProps) {
+export function TodayPage({ onStartLesson, onStartQuickPractice }: TodayPageProps) {
   const { lessons, lessonProgress, startLessonRepeat } = useAppStore()
   const queue = buildTodayQueue(lessons.map((lesson) => ({
     lessonId: lesson.lessonId,
@@ -162,6 +166,10 @@ export function TodayPage({ onStartLesson }: TodayPageProps) {
   )
   const next = actionable[0]
   const nextLesson = lessons.find((lesson) => lesson.lessonId === next?.lessonId)
+  const quickSpokenLesson = actionable
+    .map((item) => lessons.find((candidate) => candidate.lessonId === item.lessonId))
+    .find((candidate) => candidate?.performanceTask?.mode === 'spoken' && Boolean(candidate.performanceTask.learningLoop))
+    ?? lessons.find((candidate) => candidate.performanceTask?.mode === 'spoken' && Boolean(candidate.performanceTask.learningLoop))
   const workIntentCandidates = buildWorkIntentCandidates(lessons, actionable)
   const mission = next
     ? buildMissionState(next.kind, lessonProgress[next.lessonId])
@@ -170,94 +178,121 @@ export function TodayPage({ onStartLesson }: TodayPageProps) {
   return (
     <section aria-labelledby="today-title" className="space-y-8 sm:space-y-10">
       <div className="border-b border-zinc-800 pb-6 sm:pb-8">
-        <p className="text-sm font-bold uppercase text-cyan-300">15–20 phút · đúng việc bạn sắp làm</p>
+        <p className="text-sm font-bold uppercase text-cyan-300">Chọn thời lượng phù hợp · đúng việc bạn sắp làm</p>
         <h1 id="today-title" className="mt-2 max-w-3xl text-3xl font-black sm:text-4xl">Luyện việc thật hôm nay</h1>
-        <p className="mt-3 max-w-2xl text-zinc-300">Tiếp tục việc đang dở hoặc chọn tình huống bạn sắp dùng. Mỗi bài bắt đầu bằng một lượt thử thực tế.</p>
+        <p className="mt-2 max-w-2xl text-zinc-300">Chỉ rảnh vài phút thì vào phiên nhanh cụm câu; có 10–15 phút thì hoàn tất tình huống thực tế.</p>
 
-        {nextLesson && next && mission ? (
-          <div className="mt-5 overflow-hidden rounded-lg border border-cyan-500/35 bg-zinc-900/75 sm:mt-6">
-            <div className="border-b border-zinc-800 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-sm font-black uppercase text-cyan-200">
-                  <Flag aria-hidden="true" className="h-4 w-4" />
-                  Nhiệm vụ hôm nay
-                </h2>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-300">
-                  <CalendarClock aria-hidden="true" className="h-4 w-4" />
-                  {KIND_LABEL[next.kind]}
-                </span>
-              </div>
-
-              <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-                <div className="min-w-0">
-                  {next.capabilityId && (
-                    <p className="text-xs font-bold uppercase text-zinc-400">{CAPABILITY_LABELS[next.capabilityId]}</p>
-                  )}
-                  <h3 className="mt-1 text-xl font-bold text-white sm:text-2xl">{nextLesson.title}</h3>
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-300">{nextLesson.summary}</p>
+        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.85fr)] lg:items-stretch sm:mt-6">
+          {nextLesson && next && mission ? (
+            <div className="flex flex-col overflow-hidden rounded-lg border border-cyan-500/35 bg-zinc-900/75">
+              <div className="border-b border-zinc-800 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold uppercase text-cyan-300">Tình huống đầy đủ 10–15 phút</p>
+                    <h2 className="mt-1 flex items-center gap-2 text-sm font-black uppercase text-cyan-200">
+                      <Flag aria-hidden="true" className="h-4 w-4" />
+                      Nhiệm vụ hôm nay
+                    </h2>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-300">
+                    <CalendarClock aria-hidden="true" className="h-4 w-4" />
+                    {KIND_LABEL[next.kind]}
+                  </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onStartLesson(nextLesson.lessonId)}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 font-black text-zinc-950 hover:bg-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {PRIMARY_ACTION_LABEL[next.kind]} <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
 
-            <div className="grid gap-4 bg-zinc-950/45 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,0.55fr)] lg:items-center">
-              <div>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-bold text-zinc-200">Tiến trình nhiệm vụ</span>
-                  <span className="font-black tabular-nums text-cyan-200">{mission.completed}/{mission.stages.length} chặng</span>
+                <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                  <div className="min-w-0">
+                    {next.capabilityId && (
+                      <p className="text-xs font-bold uppercase text-zinc-400">{CAPABILITY_LABELS[next.capabilityId]}</p>
+                    )}
+                    <h3 className="mt-1 text-xl font-bold text-white sm:text-2xl">{nextLesson.title}</h3>
+                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-300">{nextLesson.summary}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onStartLesson(nextLesson.lessonId)}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 font-black text-zinc-950 hover:bg-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    {PRIMARY_ACTION_LABEL[next.kind]} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </button>
                 </div>
-                <progress
-                  aria-label="Tiến trình nhiệm vụ"
-                  value={mission.completed}
-                  max={mission.stages.length}
-                  className="mt-2 h-2 w-full accent-cyan-400"
-                />
-                <ol className={`mt-3 grid gap-2 ${mission.stages.length === 1 ? '' : 'grid-cols-3'}`}>
-                  {mission.stages.map((stage, index) => {
-                    const current = !stage.complete && mission.stages.slice(0, index).every((item) => item.complete)
-                    return (
-                      <li
-                        key={stage.label}
-                        aria-current={current ? 'step' : undefined}
-                        className={`flex min-w-0 items-center gap-2 text-xs font-bold sm:text-sm ${stage.complete ? 'text-emerald-300' : current ? 'text-white' : 'text-zinc-400'}`}
-                      >
-                        <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border ${stage.complete ? 'border-emerald-400 bg-emerald-400/15' : current ? 'border-cyan-300 bg-cyan-300/10 text-cyan-200' : 'border-zinc-700'}`}>
-                          {stage.complete ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : index + 1}
-                        </span>
-                        <span className="leading-tight">{stage.label}</span>
-                      </li>
-                    )
-                  })}
-                </ol>
-                <p className="mt-3 text-sm font-semibold text-white">Tiếp theo: {mission.nextLabel}</p>
               </div>
 
-              <div className="flex items-start gap-3 border-t border-zinc-800 pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-                <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-400/15 text-amber-300">
-                  <Target className="h-5 w-5" />
-                </span>
+              <div className="mt-auto grid gap-4 bg-zinc-950/45 p-4 sm:p-5 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,0.55fr)] sm:items-center">
                 <div>
-                  <p className="text-xs font-black uppercase text-amber-300">Đích đến</p>
-                  <p className="mt-1 text-sm leading-relaxed text-zinc-300">{mission.destination}</p>
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="font-bold text-zinc-200">Tiến trình nhiệm vụ</span>
+                    <span className="font-black tabular-nums text-cyan-200">{mission.completed}/{mission.stages.length} chặng</span>
+                  </div>
+                  <progress
+                    aria-label="Tiến trình nhiệm vụ"
+                    value={mission.completed}
+                    max={mission.stages.length}
+                    className="mt-2 h-2 w-full accent-cyan-400"
+                  />
+                  <ol className={`mt-3 grid gap-2 ${mission.stages.length === 1 ? '' : 'grid-cols-3'}`}>
+                    {mission.stages.map((stage, index) => {
+                      const current = !stage.complete && mission.stages.slice(0, index).every((item) => item.complete)
+                      return (
+                        <li
+                          key={stage.label}
+                          aria-current={current ? 'step' : undefined}
+                          className={`flex min-w-0 items-center gap-2 text-xs font-bold sm:text-sm ${stage.complete ? 'text-emerald-300' : current ? 'text-white' : 'text-zinc-400'}`}
+                        >
+                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border ${stage.complete ? 'border-emerald-400 bg-emerald-400/15' : current ? 'border-cyan-300 bg-cyan-300/10 text-cyan-200' : 'border-zinc-700'}`}>
+                            {stage.complete ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : index + 1}
+                          </span>
+                          <span className="leading-tight">{stage.label}</span>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                  <p className="mt-3 text-sm font-semibold text-white">Tiếp theo: {mission.nextLabel}</p>
+                </div>
+
+                <div className="flex items-start gap-3 border-t border-zinc-800 pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                  <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-400/15 text-amber-300">
+                    <Target className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-black uppercase text-amber-300">Đích đến</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-300">{mission.destination}</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ) : (
-          <div className="mt-6 flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-100">
-            <Trophy aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
-            <div>
-              <h2 className="font-black">Nhiệm vụ hôm nay đã hoàn tất</h2>
-              <p className="mt-1 text-sm text-emerald-200">Bạn vẫn có thể chọn một tình huống bên dưới để luyện lại.</p>
+          ) : (
+            <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-100">
+              <Trophy aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+              <div>
+                <h2 className="font-black">Nhiệm vụ hôm nay đã hoàn tất</h2>
+                <p className="mt-1 text-sm text-emerald-200">Bạn vẫn có thể chọn một tình huống bên dưới để luyện lại.</p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+
+          {quickSpokenLesson && (
+            <div className="flex flex-col justify-between rounded-lg border border-purple-500/35 bg-zinc-900/60 p-4 sm:p-5">
+              <div>
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-amber-300">
+                  <Zap aria-hidden="true" className="h-4 w-4" />
+                  Ít thời gian · Vào nói ngay
+                </p>
+                <h2 className="mt-1 text-lg font-black text-white sm:text-xl">Phiên nhanh 3–5 phút</h2>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+                  Mở thẳng cụm câu phản xạ (<strong>{quickSpokenLesson.title}</strong>), nghe mẫu và thay dữ kiện nói ngay trong 1 click.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => (onStartQuickPractice ?? onStartLesson)(quickSpokenLesson.lessonId)}
+                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-3 font-bold text-white hover:bg-purple-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
+              >
+                Bắt đầu phiên nhanh <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <div aria-labelledby="work-intent-title">

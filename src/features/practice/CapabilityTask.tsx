@@ -64,11 +64,18 @@ const TRANSFER_REASON_LABELS: Record<TransferReason, string> = {
   'used-model-answer': 'đã dùng model answer',
   'too-many-hints': 'vượt số gợi ý',
   'preparation-overtime': 'vượt thời gian chuẩn bị',
-  'too-short': 'output ngắn hơn yêu cầu',
+  'too-short': 'bài viết ngắn hơn yêu cầu',
   'too-long': 'output dài hơn yêu cầu',
   overtime: 'vượt thời gian',
   'listen-back-missing': 'chưa nghe lại và hoàn tất listener checklist',
   'interaction-incomplete': 'chưa hoàn thành đủ lượt clarification/repair'
+}
+
+function formatCompletionReason(reason: TransferReason, mode: CanonicalPerformanceTaskV3['mode']): string {
+  if (reason === 'too-short') {
+    return mode === 'spoken' ? 'thời lượng nói ngắn hơn yêu cầu' : 'bài viết ngắn hơn yêu cầu'
+  }
+  return TRANSFER_REASON_LABELS[reason]
 }
 
 const MODE_LABELS: Record<CanonicalPerformanceTaskV3['mode'], string> = {
@@ -136,20 +143,20 @@ function RubricEditor({ task, answers, setAnswers }: {
   setAnswers: (answers: Record<string, RubricState>) => void
 }) {
   return (
-    <fieldset className="space-y-4">
-      <legend className="text-lg font-bold">Self-rubric</legend>
+    <fieldset className="space-y-3">
+      <legend className="text-base font-bold">Tự đánh giá theo tiêu chí</legend>
       {task.rubric.map((item) => (
-        <div key={item.id} className="rounded-xl border border-zinc-700 p-4">
+        <div key={item.id} className="rounded-xl border border-zinc-700 p-3.5">
           <p className="font-semibold">{item.label}</p>
           <p className="mt-1 text-sm text-zinc-400">{item.description}</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-2.5 flex gap-2">
             {(['met', 'not-met'] as const).map((value) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={answers[item.id] === value}
                 onClick={() => setAnswers({ ...answers, [item.id]: value })}
-                className={`rounded-lg border px-3 py-2 text-sm font-bold ${answers[item.id] === value
+                className={`rounded-lg border px-3 py-1.5 text-sm font-bold ${answers[item.id] === value
                   ? value === 'met'
                     ? 'border-green-400 bg-green-500/20 text-green-300'
                     : 'border-amber-400 bg-amber-500/20 text-amber-200'
@@ -175,14 +182,11 @@ function IndependenceEditor({ value, onChange }: {
     { key: 'usedModelAnswer', label: 'Tôi đã xem hoặc dùng model answer' }
   ]
   return (
-    <fieldset className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
-      <legend className="px-1 text-sm font-bold">Mức độ độc lập của lượt này</legend>
-      <p className="mb-3 text-xs text-zinc-400">
-        Tự khai báo trung thực; app chỉ lưu các cờ này, không lưu nội dung câu trả lời.
-      </p>
-      <div className="grid gap-2">
+    <fieldset className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+      <legend className="px-1 text-xs font-bold text-zinc-300">Khai báo hỗ trợ đã dùng (bỏ trống nếu tự làm độc lập)</legend>
+      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-2">
         {options.map((option) => (
-          <label key={option.key} className="flex cursor-pointer items-center gap-3 text-sm text-zinc-300">
+          <label key={option.key} className="flex cursor-pointer items-center gap-2 text-xs text-zinc-300 sm:text-sm">
             <input
               type="checkbox"
               checked={value[option.key]}
@@ -199,14 +203,14 @@ function IndependenceEditor({ value, onChange }: {
 
 function LearnerOutput({ snapshot }: { snapshot: SessionAttemptSnapshot }) {
   return (
-    <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-sky-300">Output của bạn · chỉ trong phiên này</p>
+    <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-4">
+      <p className="text-xs font-bold uppercase tracking-wider text-sky-300">Bài làm của bạn · chỉ lưu trong phiên này</p>
       {snapshot.kind === 'written' ? (
-        <p className="mt-3 whitespace-pre-wrap leading-7 text-zinc-200">{snapshot.text}</p>
+        <p className="mt-2 whitespace-pre-wrap leading-7 text-zinc-200">{snapshot.text}</p>
       ) : snapshot.audioUrl ? (
-        <audio className="mt-4 w-full" controls src={snapshot.audioUrl} aria-label="Output nói của bạn" />
+        <audio className="mt-3 w-full" controls src={snapshot.audioUrl} aria-label="Output nói của bạn" />
       ) : (
-        <p className="mt-3 text-zinc-300">Lượt nói timer-only: {snapshot.durationSeconds} giây.</p>
+        <p className="mt-2 text-zinc-300">Lượt nói timer-only: {snapshot.durationSeconds} giây.</p>
       )}
     </div>
   )
@@ -214,14 +218,14 @@ function LearnerOutput({ snapshot }: { snapshot: SessionAttemptSnapshot }) {
 
 function PracticeContextPanel({ lessonId, context }: { lessonId: string; context: CanonicalPracticeContext }) {
   return (
-    <section aria-label={context.title} className="space-y-4 rounded-2xl border border-sky-500/30 bg-sky-500/5 p-5">
+    <section aria-label={context.title} className="space-y-3 rounded-2xl border border-sky-500/30 bg-sky-500/5 p-4">
       <div>
         <p className="text-xs font-bold uppercase tracking-wider text-sky-300">Bộ dữ kiện công việc · chỉ dùng cho lượt này</p>
-        <h3 className="mt-2 text-xl font-black">{context.title}</h3>
+        <h3 className="mt-1 text-lg font-black">{context.title}</h3>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3">
         {context.artifacts.map((artifact) => (
-          <div key={artifact.id} className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
+          <div key={artifact.id} className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3.5">
             <SectionRenderer lessonId={lessonId} section={artifact} headingLevel={4} />
           </div>
         ))}
@@ -232,21 +236,23 @@ function PracticeContextPanel({ lessonId, context }: { lessonId: string; context
 
 function OutputContractPanel({ task }: { task: CanonicalPerformanceTaskV3 }) {
   return (
-    <section aria-label="Hợp đồng đầu ra" className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">Hợp đồng đầu ra · hiển thị trước khi làm</p>
-      <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold text-emerald-100">
-        {task.mode === 'written' ? (
-          <span className="rounded-full bg-emerald-500/10 px-3 py-1">{task.outputContract.minWords}–{task.outputContract.maxWords} từ</span>
-        ) : (
-          <span className="rounded-full bg-emerald-500/10 px-3 py-1">Tối thiểu {task.outputContract.targetSeconds} giây</span>
-        )}
-        <span className="rounded-full bg-emerald-500/10 px-3 py-1">Tối đa {task.outputContract.timeLimitSeconds} giây</span>
+    <section aria-label="Yêu cầu bài làm (Hợp đồng đầu ra)" className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">Yêu cầu đạt chuẩn</p>
+        <div className="flex flex-wrap gap-1.5 text-xs font-semibold text-emerald-100">
+          {task.mode === 'written' ? (
+            <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5">{task.outputContract.minWords}–{task.outputContract.maxWords} từ</span>
+          ) : (
+            <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5">Tối thiểu {task.outputContract.targetSeconds} giây</span>
+          )}
+          <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5">Tối đa {task.outputContract.timeLimitSeconds} giây</span>
+        </div>
       </div>
-      <p className="mt-4 text-sm font-bold text-zinc-200">Thành phần bắt buộc</p>
-      <ul className="mt-2 grid gap-1 text-sm text-zinc-300 sm:grid-cols-2">
-        {task.outputContract.requiredElements.map((element) => <li key={element}>• {element}</li>)}
+      <ul className="mt-2 flex flex-wrap gap-1.5 text-xs text-zinc-300">
+        {task.outputContract.requiredElements.map((element) => (
+          <li key={element} className="rounded-md bg-zinc-900/80 px-2 py-1">• {element}</li>
+        ))}
       </ul>
-      <p className="mt-3 text-xs text-zinc-400">App dùng các mốc này để xét qualifying ở lượt transfer; nội dung câu trả lời vẫn chỉ ở phiên hiện tại.</p>
     </section>
   )
 }
@@ -271,7 +277,7 @@ function PilotJourney({ phase }: { phase: CapabilityPhase }) {
   return (
     <nav aria-label="Tiến trình pilot" className="grid grid-cols-3 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50">
       {stages.map(({ label, detail, icon: Icon }, index) => (
-        <div key={label} className={`min-w-0 border-r border-zinc-800 px-2 py-3 text-center last:border-r-0 sm:px-4 ${index === activeIndex ? 'bg-cyan-500/10 text-cyan-100' : index < activeIndex ? 'text-green-300' : 'text-zinc-400'}`}>
+        <div key={label} className={`min-w-0 border-r border-zinc-800 px-2 py-2.5 text-center last:border-r-0 sm:px-4 ${index === activeIndex ? 'bg-cyan-500/10 text-cyan-100' : index < activeIndex ? 'text-green-300' : 'text-zinc-400'}`}>
           <Icon aria-hidden="true" className="mx-auto h-4 w-4" />
           <span aria-current={index === activeIndex ? 'step' : undefined} className="mt-1 block truncate text-xs font-bold sm:text-sm">{label}</span>
           <span className="mt-0.5 hidden text-xs sm:block">{detail}</span>
@@ -417,13 +423,13 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
     focusCriterionId?: string | null
   ) => {
     const attempt: AttemptEvidence = {
-    attemptId: attemptId(), lessonId: lesson.lessonId, taskId: task.id,
-    capabilityId, phase: attemptPhase,
-    attemptedAt: new Date().toISOString(), durationSeconds: snapshot.durationSeconds,
-    wordCount: snapshot.wordCount,
-    rubric: Object.fromEntries(task.rubric.map((item) => [item.id, ratings[item.id] ?? 'not-rated'])),
-    ...(focusCriterionId ? { focusCriterionId } : {}),
-    independence: { ...independence, preparationSeconds: measuredPreparationSeconds() },
+      attemptId: attemptId(), lessonId: lesson.lessonId, taskId: task.id,
+      capabilityId, phase: attemptPhase,
+      attemptedAt: new Date().toISOString(), durationSeconds: snapshot.durationSeconds,
+      wordCount: snapshot.wordCount,
+      rubric: Object.fromEntries(task.rubric.map((item) => [item.id, ratings[item.id] ?? 'not-rated'])),
+      ...(focusCriterionId ? { focusCriterionId } : {}),
+      independence: { ...independence, preparationSeconds: measuredPreparationSeconds() },
       process: processEvidence ? {
         ...processEvidence,
         listenedBack,
@@ -489,8 +495,8 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
         {completionKind === 'transfer' && completionAssessment && (
           <p className={`mt-4 rounded-xl p-4 text-sm ${completionAssessment.qualifies ? 'bg-green-500/10 text-green-200' : 'bg-amber-500/10 text-amber-200'}`}>
             {completionAssessment.qualifies
-              ? 'Transfer đạt hợp đồng độc lập và output contract.'
-              : `Transfer đã lưu nhưng chưa qualifying: ${completionAssessment.reasons.map((reason) => TRANSFER_REASON_LABELS[reason]).join(', ')}.`}
+              ? 'Transfer đạt chuẩn độc lập và yêu cầu bài làm.'
+              : `Transfer đã lưu nhưng chưa đạt chuẩn độc lập: ${completionAssessment.reasons.map((reason) => formatCompletionReason(reason, task.mode)).join(', ')}.`}
           </p>
         )}
         <button type="button" onClick={beginRepeat} className="mt-5 rounded-xl border border-green-300 px-5 py-3 font-bold text-green-100">
@@ -505,27 +511,139 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
       : phase === 'retry' ? task.retryPrompt
         : phase === 'review' ? task.reviewPrompt : task.transferPrompt
 
+  const showContextPanel = Boolean(practiceContext && (!requiresReadOnce || !readOnceReady))
+
+  const actionControls = (
+    <div className="space-y-4">
+      <p className="whitespace-pre-line text-base font-medium leading-7 text-zinc-100 sm:text-lg">{prompt}</p>
+      {phase === 'retry' && learnerOutput && (
+        <div className="grid gap-3 lg:grid-cols-2">
+          <LearnerOutput snapshot={learnerOutput} />
+          <div className="rounded-xl border border-zinc-700 bg-zinc-950 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-400">Câu mẫu để đối chiếu</p>
+            <p className="mt-2 leading-7 text-zinc-300">{task.modelResponse}</p>
+          </div>
+        </div>
+      )}
+      {phase === 'retry' && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Ưu tiên retry</p>
+          <p className="mt-1 font-semibold">{retryFocus?.label ?? 'Giữ toàn bộ tiêu chí đã đạt khi diễn đạt lại'}</p>
+        </div>
+      )}
+      {task.mode === 'spoken' ? (
+        <div className="space-y-3">
+          <SpokenResponse key={`${lesson.lessonId}:${phase}`} onStarted={handleSpokenStarted} onReady={handleSpokenReady} onListenedBack={() => setListenedBack(true)} />
+          {task.learningLoop && requiresPilotListenerCheck && spokenSnapshot?.audioUrl && (
+            <ListenBackChecklist items={task.learningLoop.listenBackChecklist} checked={listenBackChecks}
+              playbackCompleted={listenedBack} onChange={setListenBackChecks} />
+          )}
+          {task.learningLoop && spokenSnapshot?.audioUrl && !listenedBack && (
+            <p className="rounded-lg bg-amber-500/10 p-3 text-sm text-amber-200">Hãy nghe lại bản ghi ít nhất một lần trước khi tiếp tục.</p>
+          )}
+        </div>
+      ) : (
+        <div>
+          <label className="block font-semibold">Bản nháp tiếng Anh
+            <textarea ref={writtenResponseRef} value={response} onChange={(event) => {
+              if (event.target.value.trim()) startOutput()
+              setResponse(event.target.value)
+            }} disabled={!readOnceReady} rows={5} className="mt-2 block w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3.5 font-normal leading-7 disabled:cursor-not-allowed disabled:opacity-40" />
+          </label>
+          <p className="mt-1.5 text-xs text-zinc-400">{countWords(response)} từ · Bản nháp chỉ ở phiên hiện tại và không được lưu ổ cứng.</p>
+        </div>
+      )}
+      {(phase === 'retry' || phase === 'transfer' || phase === 'review') && <RubricEditor task={task} answers={rubric} setAnswers={setRubric} />}
+      <div className="flex flex-wrap gap-3">
+        {phase === 'baseline' && <button type="button" disabled={!responseReady} onClick={() => {
+          const snapshot = createSnapshot(); if (!snapshot) return
+          saveAttempt('baseline', snapshot, {})
+          resetResponse()
+          setSession((current) => advancePhase(current, 'SUBMIT_BASELINE'))
+        }} className="rounded-xl bg-purple-700 px-5 py-2.5 font-bold disabled:opacity-40">Lưu baseline</button>}
+        {phase === 'performance' && <button type="button" disabled={!responseReady} onClick={() => {
+          const snapshot = createSnapshot(); if (!snapshot) return
+          setLearnerOutput(snapshot)
+          setSpokenSnapshot(null)
+          setSession((current) => advancePhase(
+            current,
+            task.mode === 'spoken' && task.learningLoop ? 'OPEN_INTERACTION' : 'SUBMIT_PERFORMANCE'
+          ))
+        }} className="rounded-xl bg-purple-700 px-5 py-2.5 font-bold disabled:opacity-40">Đối chiếu rubric</button>}
+        {phase === 'retry' && <button type="button" disabled={!responseReady || !allRated} onClick={() => {
+          const snapshot = createSnapshot(); if (!snapshot) return
+          saveAttempt('retry', snapshot, rubric, retryFocusId)
+          setRubric({})
+          resetResponse()
+          setSession((current) => advancePhase(current, 'START_TRANSFER'))
+        }} className="rounded-xl bg-purple-700 px-5 py-2.5 font-bold disabled:opacity-40">Sang transfer</button>}
+        {phase === 'transfer' && <button type="button" disabled={!responseReady || !allRated} onClick={() => {
+          const snapshot = createSnapshot(); if (!snapshot) return
+          const attempt = saveAttempt('transfer', snapshot)
+          const contract = task.mode === 'spoken'
+            ? {
+                expectedLessonId: lesson.lessonId,
+                expectedTaskId: task.id,
+                expectedCapabilityId: capabilityId,
+                forbidVietnamese: task.independenceContract.noVietnamese,
+                forbidTranslation: task.independenceContract.noTranslation,
+                forbidModelAnswer: task.independenceContract.noModelAnswer,
+                maxHints: task.independenceContract.maxHints,
+                maxPreparationSeconds: task.independenceContract.preparationSeconds,
+                requiredRubricIds: task.rubric.map((item) => item.id),
+                timeLimitSeconds: task.outputContract.timeLimitSeconds,
+                targetSeconds: task.outputContract.targetSeconds,
+                requireListenBack: isPilot,
+                requiredInteractionTurnIds: isPilot ? task.learningLoop?.interactionTurns.map((turn) => turn.id) : undefined
+              }
+            : {
+                expectedLessonId: lesson.lessonId,
+                expectedTaskId: task.id,
+                expectedCapabilityId: capabilityId,
+                forbidVietnamese: task.independenceContract.noVietnamese,
+                forbidTranslation: task.independenceContract.noTranslation,
+                forbidModelAnswer: task.independenceContract.noModelAnswer,
+                maxHints: task.independenceContract.maxHints,
+                maxPreparationSeconds: task.independenceContract.preparationSeconds,
+                requiredRubricIds: task.rubric.map((item) => item.id),
+                timeLimitSeconds: task.outputContract.timeLimitSeconds,
+                minWords: task.outputContract.minWords,
+                maxWords: task.outputContract.maxWords
+              }
+          setCompletionAssessment(assessTransfer(attempt, contract))
+          setCompletionKind('transfer')
+          resetResponse()
+          setSession((current) => advancePhase(current, 'SUBMIT_TRANSFER'))
+        }} className="rounded-xl bg-green-500 px-5 py-2.5 font-bold text-zinc-950 disabled:opacity-40">Hoàn thành transfer</button>}
+        {phase === 'review' && <button type="button" disabled={!responseReady || !allRated} onClick={() => {
+          const snapshot = createSnapshot(); if (!snapshot) return
+          saveAttempt('review', snapshot)
+          setCompletionKind('review')
+          resetResponse()
+          setSession((current) => advancePhase(current, 'SUBMIT_REVIEW'))
+        }} className="rounded-xl bg-green-500 px-5 py-2.5 font-bold text-zinc-950 disabled:opacity-40">Lưu review</button>}
+      </div>
+      <IndependenceEditor value={independence} onChange={setIndependence} />
+    </div>
+  )
+
   return (
-      <section aria-labelledby="task-title" className="space-y-6">
+    <section aria-labelledby="task-title" className="space-y-4">
       {isPilot && <PilotJourney phase={phase} />}
-      <div className="rounded-2xl border border-purple-500/30 bg-purple-500/10 p-5">
-        <p id="task-phase-label" className="text-xs font-bold uppercase tracking-widest text-purple-300">
-          {MODE_LABELS[task.mode]} · {PHASE_LABELS[phase]}
-        </p>
-        <h2 ref={taskTitleRef} tabIndex={-1} id="task-title" className="mt-2 text-2xl font-black">{task.title}</h2>
-        <p className="mt-3 text-zinc-300">{practiceContext?.brief ?? task.scenario}</p>
-        <p className="mt-2 text-sm text-purple-100">{PHASE_DESCRIPTIONS[phase]}</p>
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
+        <div className="rounded-2xl border border-purple-500/30 bg-purple-500/10 p-3.5 sm:p-4">
+          <p id="task-phase-label" className="text-xs font-bold uppercase tracking-widest text-purple-300">
+            {MODE_LABELS[task.mode]} · {PHASE_LABELS[phase]}
+          </p>
+          <h2 ref={taskTitleRef} tabIndex={-1} id="task-title" className="mt-1 text-xl font-black sm:text-2xl">{task.title}</h2>
+          <p className="mt-1.5 text-sm text-zinc-300">{practiceContext?.brief ?? task.scenario}</p>
+          <p className="mt-1 text-xs text-purple-100">{PHASE_DESCRIPTIONS[phase]}</p>
+        </div>
+        <OutputContractPanel task={task} />
       </div>
 
-      <OutputContractPanel task={task} />
-
       {phase === 'input' ? (
-        <div className="space-y-8">
-          {lesson.sections.map((section) => (
-            <div key={section.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-5">
-              <SectionRenderer lessonId={lesson.lessonId} section={section} headingLevel={3} />
-            </div>
-          ))}
+        <div className="space-y-6">
           {task.mode === 'spoken' && task.learningLoop && !inputPracticeReady && (
             <LearningLoopPractice loop={task.learningLoop} onComplete={(process, summary) => {
               setProcessEvidence(process)
@@ -542,6 +660,11 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
                 ?? (processEvidence?.optedOut ? 'unavailable' : 'resumed')}
             />
           )}
+          {lesson.sections.map((section) => (
+            <div key={section.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-4 sm:p-5">
+              <SectionRenderer lessonId={lesson.lessonId} section={section} headingLevel={3} />
+            </div>
+          ))}
           {task.mode === 'written' && task.readingLadder && !inputPracticeReady && (
             <ReadingLadderPractice lessonId={lesson.lessonId} ladder={task.readingLadder}
               onComplete={() => {
@@ -561,7 +684,7 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
           )}
         </div>
       ) : phase === 'interaction' && task.mode === 'spoken' && task.learningLoop && learnerOutput ? (
-        <div className="space-y-6">
+        <div className="space-y-5">
           <LearnerOutput snapshot={learnerOutput} />
           <InteractionPractice turns={task.learningLoop.interactionTurns} onComplete={(turnIds) => {
             setProcessEvidence((current) => current ? { ...current, interactionTurnIds: turnIds } : current)
@@ -569,11 +692,13 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
           }} />
         </div>
       ) : phase === 'self-feedback' && learnerOutput ? (
-        <div className="space-y-6">
-          <LearnerOutput snapshot={learnerOutput} />
-          <div className="rounded-xl border border-zinc-700 bg-zinc-950 p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-purple-400">Model response — chỉ mở sau attempt</p>
-            <p className="mt-3 leading-7 text-zinc-300">{task.modelResponse}</p>
+        <div className="space-y-5">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <LearnerOutput snapshot={learnerOutput} />
+            <div className="rounded-xl border border-zinc-700 bg-zinc-950 p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-400">Model response — chỉ mở sau attempt</p>
+              <p className="mt-2 leading-7 text-zinc-300">{task.modelResponse}</p>
+            </div>
           </div>
           <RubricEditor task={task} answers={rubric} setAnswers={setRubric} />
           {allRated && notMetCriterionIds.length > 0 ? (
@@ -601,133 +726,35 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
           }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Lưu self-feedback</button>
         </div>
       ) : (
-        <div className="space-y-5">
-          {practiceContext && (!requiresReadOnce || !readOnceReady) && (
-            <PracticeContextPanel lessonId={lesson.lessonId} context={practiceContext} />
-          )}
-          {requiresReadOnce && !readOnceReady && (
-            <button type="button" onClick={() => {
-              focusWrittenResponseWhenReady.current = true
-              setReadOnceClosedPhase(phase)
-            }}
-              className="rounded-xl border border-cyan-400 px-5 py-3 font-bold text-cyan-200">
-              Đã đọc một lần — ẩn tài liệu
-            </button>
-          )}
+        <div className="space-y-4">
           {requiresReadOnce && readOnceReady && (
-            <p role="status" className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4 text-sm text-cyan-100">
+            <p role="status" className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3.5 text-sm text-cyan-100">
               Source đã ẩn. Hãy trích xuất và diễn đạt từ trí nhớ; reload chỉ dùng khi bạn cần bắt đầu lại phase.
             </p>
           )}
-          <p className="whitespace-pre-line text-lg leading-8 text-zinc-200">{prompt}</p>
-          {phase === 'retry' && learnerOutput && (
-            <div className="grid gap-4 lg:grid-cols-2">
-              <LearnerOutput snapshot={learnerOutput} />
-              <div className="rounded-xl border border-zinc-700 bg-zinc-950 p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-purple-400">Model để đối chiếu</p>
-                <p className="mt-3 leading-7 text-zinc-300">{task.modelResponse}</p>
+          {showContextPanel && practiceContext ? (
+            requiresReadOnce && !readOnceReady ? (
+              <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+                <div className="space-y-3">
+                  <PracticeContextPanel lessonId={lesson.lessonId} context={practiceContext} />
+                  <button type="button" onClick={() => {
+                    focusWrittenResponseWhenReady.current = true
+                    setReadOnceClosedPhase(phase)
+                  }} className="rounded-xl border border-cyan-400 px-5 py-2.5 font-bold text-cyan-200">
+                    Đã đọc một lần — ẩn tài liệu
+                  </button>
+                </div>
+                {actionControls}
               </div>
-            </div>
-          )}
-          {phase === 'retry' && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Ưu tiên retry</p>
-              <p className="mt-2 font-semibold">{retryFocus?.label ?? 'Giữ toàn bộ tiêu chí đã đạt khi diễn đạt lại'}</p>
-            </div>
-          )}
-          {task.mode === 'spoken' ? (
-            <div className="space-y-3">
-              <SpokenResponse key={`${lesson.lessonId}:${phase}`} onStarted={handleSpokenStarted} onReady={handleSpokenReady} onListenedBack={() => setListenedBack(true)} />
-              {task.learningLoop && requiresPilotListenerCheck && spokenSnapshot?.audioUrl && (
-                <ListenBackChecklist items={task.learningLoop.listenBackChecklist} checked={listenBackChecks}
-                  playbackCompleted={listenedBack} onChange={setListenBackChecks} />
-              )}
-              {task.learningLoop && spokenSnapshot?.audioUrl && !listenedBack && (
-                <p className="rounded-lg bg-amber-500/10 p-3 text-sm text-amber-200">Hãy nghe lại bản ghi ít nhất một lần trước khi tiếp tục.</p>
-              )}
-            </div>
+            ) : (
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
+                {actionControls}
+                <PracticeContextPanel lessonId={lesson.lessonId} context={practiceContext} />
+              </div>
+            )
           ) : (
-            <div>
-              <label className="block font-semibold">Bản nháp tiếng Anh
-                <textarea ref={writtenResponseRef} value={response} onChange={(event) => {
-                  if (event.target.value.trim()) startOutput()
-                  setResponse(event.target.value)
-                }} disabled={!readOnceReady} rows={7} className="mt-2 block w-full rounded-xl border border-zinc-700 bg-zinc-950 p-4 font-normal leading-7 disabled:cursor-not-allowed disabled:opacity-40" />
-              </label>
-              <p className="mt-2 text-xs text-zinc-400">{countWords(response)} từ · Bản nháp chỉ ở session hiện tại và không được persist.</p>
-            </div>
+            actionControls
           )}
-          <IndependenceEditor value={independence} onChange={setIndependence} />
-          {(phase === 'retry' || phase === 'transfer' || phase === 'review') && <RubricEditor task={task} answers={rubric} setAnswers={setRubric} />}
-          <div className="flex flex-wrap gap-3">
-            {phase === 'baseline' && <button type="button" disabled={!responseReady} onClick={() => {
-              const snapshot = createSnapshot(); if (!snapshot) return
-              saveAttempt('baseline', snapshot, {})
-              resetResponse()
-              setSession((current) => advancePhase(current, 'SUBMIT_BASELINE'))
-            }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Lưu baseline</button>}
-            {phase === 'performance' && <button type="button" disabled={!responseReady} onClick={() => {
-              const snapshot = createSnapshot(); if (!snapshot) return
-              setLearnerOutput(snapshot)
-              setSpokenSnapshot(null)
-              setSession((current) => advancePhase(
-                current,
-                task.mode === 'spoken' && task.learningLoop ? 'OPEN_INTERACTION' : 'SUBMIT_PERFORMANCE'
-              ))
-            }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Đối chiếu rubric</button>}
-            {phase === 'retry' && <button type="button" disabled={!responseReady || !allRated} onClick={() => {
-              const snapshot = createSnapshot(); if (!snapshot) return
-              saveAttempt('retry', snapshot, rubric, retryFocusId)
-              setRubric({})
-              resetResponse()
-              setSession((current) => advancePhase(current, 'START_TRANSFER'))
-            }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Sang transfer</button>}
-            {phase === 'transfer' && <button type="button" disabled={!responseReady || !allRated} onClick={() => {
-              const snapshot = createSnapshot(); if (!snapshot) return
-              const attempt = saveAttempt('transfer', snapshot)
-              const contract = task.mode === 'spoken'
-                ? {
-                    expectedLessonId: lesson.lessonId,
-                    expectedTaskId: task.id,
-                    expectedCapabilityId: capabilityId,
-                    forbidVietnamese: task.independenceContract.noVietnamese,
-                    forbidTranslation: task.independenceContract.noTranslation,
-                    forbidModelAnswer: task.independenceContract.noModelAnswer,
-                    maxHints: task.independenceContract.maxHints,
-                    maxPreparationSeconds: task.independenceContract.preparationSeconds,
-                    requiredRubricIds: task.rubric.map((item) => item.id),
-                    timeLimitSeconds: task.outputContract.timeLimitSeconds,
-                    targetSeconds: task.outputContract.targetSeconds,
-                    requireListenBack: isPilot,
-                    requiredInteractionTurnIds: isPilot ? task.learningLoop?.interactionTurns.map((turn) => turn.id) : undefined
-                  }
-                : {
-                    expectedLessonId: lesson.lessonId,
-                    expectedTaskId: task.id,
-                    expectedCapabilityId: capabilityId,
-                    forbidVietnamese: task.independenceContract.noVietnamese,
-                    forbidTranslation: task.independenceContract.noTranslation,
-                    forbidModelAnswer: task.independenceContract.noModelAnswer,
-                    maxHints: task.independenceContract.maxHints,
-                    maxPreparationSeconds: task.independenceContract.preparationSeconds,
-                    requiredRubricIds: task.rubric.map((item) => item.id),
-                    timeLimitSeconds: task.outputContract.timeLimitSeconds,
-                    minWords: task.outputContract.minWords,
-                    maxWords: task.outputContract.maxWords
-                  }
-              setCompletionAssessment(assessTransfer(attempt, contract))
-              setCompletionKind('transfer')
-              resetResponse()
-              setSession((current) => advancePhase(current, 'SUBMIT_TRANSFER'))
-            }} className="rounded-xl bg-green-500 px-5 py-3 font-bold text-zinc-950 disabled:opacity-40">Hoàn thành transfer</button>}
-            {phase === 'review' && <button type="button" disabled={!responseReady || !allRated} onClick={() => {
-              const snapshot = createSnapshot(); if (!snapshot) return
-              saveAttempt('review', snapshot)
-              setCompletionKind('review')
-              resetResponse()
-              setSession((current) => advancePhase(current, 'SUBMIT_REVIEW'))
-            }} className="rounded-xl bg-green-500 px-5 py-3 font-bold text-zinc-950 disabled:opacity-40">Lưu review</button>}
-          </div>
         </div>
       )}
     </section>

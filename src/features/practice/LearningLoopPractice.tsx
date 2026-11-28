@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AudioLines, CheckCircle2, Ear, MessageSquareQuote, Mic2, MinusCircle } from 'lucide-react'
+import { ArrowRight, AudioLines, CheckCircle2, Ear, MessageSquareQuote, Mic2, MinusCircle } from 'lucide-react'
 import type { LearningLoopV1 } from '../../content/schema'
 import {
   advanceLearningLoop,
@@ -73,7 +73,7 @@ export function LearningLoopProgress({ stage, pronunciationStatus }: {
             : current ? 'Đang thực hiện' : complete ? 'Đã hoàn thành' : 'Tiếp theo'
           const StatusIcon = complete ? CheckCircle2 : skipped ? MinusCircle : Icon
           return (
-            <li key={id} className={`min-h-24 border-b border-r border-zinc-800 p-3 last:border-r-0 sm:border-b-0 ${current ? 'bg-cyan-500/10 text-cyan-100' : complete ? 'text-green-300' : skipped ? 'text-zinc-300' : 'text-zinc-400'}`}>
+            <li key={id} className={`min-h-20 border-b border-r border-zinc-800 p-3 last:border-r-0 sm:border-b-0 ${current ? 'bg-cyan-500/10 text-cyan-100' : complete ? 'text-green-300' : skipped ? 'text-zinc-300' : 'text-zinc-400'}`}>
               <StatusIcon aria-hidden="true" className="h-4 w-4" />
               <span
                 ref={current ? currentStepRef : undefined}
@@ -101,16 +101,51 @@ export function LearningLoopPractice({ loop, onComplete }: {
   const perception = learningState.perception
   let practice: ReactNode
 
+  const skipPerceptionToChunks = () => {
+    setLearningState(advanceLearningLoop(learningState, {
+      type: 'COMPLETE_PERCEPTION',
+      evidence: {
+        pretestCorrect: 0,
+        pretestTotal: loop.perception.pretest.length,
+        trainingCompleted: 0,
+        posttestCorrect: 0,
+        posttestTotal: loop.perception.posttest.length,
+        diagnosticMissedItemIds: [],
+        optedOut: true,
+        availableVariantCount: 0,
+        variabilityQualified: false
+      },
+      requiresPronunciationCue: false
+    }))
+    setTransitionError(null)
+  }
+
   if (learningState.stage === 'perception') {
-    practice = <PerceptionPractice perception={loop.perception} onComplete={(result) => {
-      const hasDiagnosticCue = getRelevantPronunciationCues(loop.pronunciationCues, result.diagnosticMissedItemIds).length > 0
-      setLearningState(advanceLearningLoop(learningState, {
-        type: 'COMPLETE_PERCEPTION',
-        evidence: result,
-        requiresPronunciationCue: hasDiagnosticCue
-      }))
-      setTransitionError(null)
-    }} />
+    practice = (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3.5">
+          <p className="text-sm text-zinc-200">
+            <strong>Khởi động tai nghe (tùy chọn):</strong> Bạn có thể bỏ qua phần nghe TTS để vào luyện cụm câu ngay.
+          </p>
+          <button
+            type="button"
+            onClick={skipPerceptionToChunks}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-3.5 py-2 text-sm font-bold text-zinc-950 hover:bg-cyan-300"
+          >
+            Vào thẳng Sentence chunks <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </div>
+        <PerceptionPractice perception={loop.perception} onComplete={(result) => {
+          const hasDiagnosticCue = getRelevantPronunciationCues(loop.pronunciationCues, result.diagnosticMissedItemIds).length > 0
+          setLearningState(advanceLearningLoop(learningState, {
+            type: 'COMPLETE_PERCEPTION',
+            evidence: result,
+            requiresPronunciationCue: hasDiagnosticCue
+          }))
+          setTransitionError(null)
+        }} />
+      </div>
+    )
   } else if (learningState.stage === 'pronunciation-cue' && perception) {
     practice = <PronunciationCueCard cues={loop.pronunciationCues} missedItemIds={perception.diagnosticMissedItemIds} onComplete={() => {
       setLearningState(advanceLearningLoop(learningState, { type: 'ACKNOWLEDGE_CUES' }))
@@ -156,7 +191,7 @@ export function LearningLoopPractice({ loop, onComplete }: {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <LearningLoopProgress stage={stage} pronunciationStatus={pronunciationStatus} />
       {practice}
       {transitionError && <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-100">{transitionError}</p>}

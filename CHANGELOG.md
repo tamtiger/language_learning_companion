@@ -2,6 +2,25 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo cấu trúc của [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dự án hiện chưa phát hành version công khai.
 
+## [1.2.0] - 2026-11-28
+
+### Added
+
+- Thêm lối vào **Phiên nhanh 3–5 phút** ngay trên `Today` để mở thẳng bài luyện cụm câu chức năng (`GuidedShadowing`) trong 1 click bên cạnh tình huống đầy đủ 10–15 phút.
+- Bổ sung chọn cụm câu độc lập và ô nhập thay slot tương tác hiển thị câu hoàn chỉnh ở bước `variation` của `GuidedShadowing`.
+- Thêm nút bỏ qua 1 click (`optedOut: true`) trong `LearningLoopPractice` để vào thẳng `Sentence chunks` khi người học không cần chạy 14 câu khởi động nghe TTS.
+
+### Changed
+
+- Tối ưu bố cục 2 cột và thu gọn khung yêu cầu đầu ra trong `CapabilityTask` + `LessonFlow` để nút bắt đầu ghi âm/ô viết nằm ngay trong màn hình đầu tiên trên desktop `1440×900` và giảm mạnh cuộn dọc trên mobile.
+- Việt hóa tự nhiên các nhãn học thuật trên UI và tách thông báo `Thời lượng nói ngắn hơn yêu cầu` riêng cho bài nói trên `ProgressPage` và `CapabilityTask`.
+- Cấu hình `vite.config.ts` bỏ qua `**/.harnix/**` khi theo dõi file để tránh khóa thư mục trên Windows.
+
+### Fixed
+
+- Sửa lỗi `chunkIndex = index % chunks.length` trong `GuidedShadowing` khiến các cụm câu bị nhảy lệch bước.
+- Sửa bố cục thanh điều hướng chính trên mobile `390×844` hiển thị trọn vẹn 4 tab không cắt chữ `Cài đặt`.
+
 ## [1.1.5] - 2026-08-28
 
 ### Fixed

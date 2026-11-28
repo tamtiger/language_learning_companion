@@ -1,0 +1,121 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261128-130921-p3-real-material-tracks-and-multilang-core",
+  "epicId": "20261128-130916-fast-language-acquisition-redesign",
+  "title": "P3: Nội dung 80/20, học từ tài liệu thật và kiến trúc đa ngôn ngữ",
+  "mode": "full",
+  "status": "planning",
+  "checkpoint": "planning",
+  "goal": "Mở rộng app từ 12 bài SWE B1–B2 thành nền tảng học tiếng Anh 80/20 (A2–C1, giao tiếp & công việc chung song song track SWE), cho phép người học dán tài liệu thật vào để tự tạo bài shadowing/SRS cục bộ, và tách cấu hình ngôn ngữ để sẵn sàng mở rộng đa ngôn ngữ.",
+  "nonGoals": [
+    "Chưa sản xuất hàng loạt khóa học ngoại ngữ thứ hai ngoài tiếng Anh trong task này (chỉ chuẩn hóa kiến trúc và kiểm chứng bằng fixture)"
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Tách cấu hình targetLanguage (mặc định 'en'), nativeLanguage ('vi'), locale TTS và bộ đếm đơn vị (word vs character) khỏi component UI hardcode.",
+      "status": "pending",
+      "evidenceIds": []
+    },
+    {
+      "id": "ac-2",
+      "text": "Có luồng Quick Placement 2 phút chọn trình độ/mục tiêu và gói nội dung tiếng Anh giao tiếp & công việc 80/20 song song track Software Engineer hiện có.",
+      "status": "pending",
+      "evidenceIds": []
+    },
+    {
+      "id": "ac-3",
+      "text": "Tính năng 'Học từ tài liệu của bạn' cho phép dán đoạn text/email/transcript thật tại local để tách câu luyện nghe/shadowing và đẩy cụm câu vào SRS; toàn bộ test, lint và build pass.",
+      "status": "pending",
+      "evidenceIds": []
+    },
+    {
+      "id": "ac-4",
+      "text": "Có Bài kiểm tra vượt cấp theo chặng/chủ đề (Test-out) bên cạnh Quick Placement để bỏ qua nội dung đã vững và gợi ý đúng trình độ i+1 mà không khóa cứng các bài học khác.",
+      "status": "pending",
+      "evidenceIds": []
+    }
+  ],
+  "relevantPaths": [
+    "src/app/App.tsx",
+    "src/content/catalog.ts",
+    "src/content/normalization.ts",
+    "src/content/schema.ts",
+    "src/features/catalog/CatalogPage.tsx",
+    "src/features/settings/Settings.tsx",
+    "src/features/today/TodayPage.tsx"
+  ],
+  "relevantSpecs": [
+    "ARCHITECTURE.md",
+    "CONTENT.md",
+    "PRODUCT.md"
+  ],
+  "validationPlan": [
+    {
+      "id": "chk-multilang-focused",
+      "description": "Kiểm thử content schema/normalization, catalog track filter và flow tạo bài từ tài liệu cá nhân",
+      "command": "npx vitest run src/content/schema.test.ts src/content/normalization.test.ts src/content/catalog.test.ts src/features/catalog/CatalogPage.test.tsx src/features/today/TodayPage.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "content/**",
+        "src/app/**",
+        "src/content/**",
+        "src/features/catalog/**",
+        "src/features/settings/**",
+        "src/features/today/**"
+      ]
+    },
+    {
+      "id": "check-suite",
+      "description": "Chạy toàn bộ Vitest suite của dự án",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "chk-build-lint",
+      "description": "Kiểm tra lint, build và đồng bộ release/changelog",
+      "command": "npm run lint && npm run build && node scripts/check-release.mjs",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-3"
+      ],
+      "inputs": [
+        "CHANGELOG.md",
+        "content/**",
+        "package-lock.json",
+        "package.json",
+        "scripts/**",
+        "src/**"
+      ]
+    }
+  ],
+  "evidence": [],
+  "createdAt": "2026-11-28T13:09:16.191+07:00",
+  "updatedAt": "2026-11-28T13:56:37.343+07:00",
+  "decisions": [
+    {
+      "id": "dec-ffs-1",
+      "text": "Áp dụng cơ chế Bài kiểm tra vượt cấp theo chặng/chủ đề (Test-out) của ForumFlash Study nhưng không khóa tuyến tính các bài học",
+      "rationale": "Khảo sát https://www.forumflashstudy.com/roadmap/ngu-phap/a1 cho thấy bài vượt cấp giúp người học có nền tảng bỏ qua phần đã biết để vào đúng vùng i+1, nhưng cần bỏ việc khóa bài tuyến tính để giữ tốc độ tự do cho người đi làm."
+    }
+  ]
+}

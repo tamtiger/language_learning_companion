@@ -5,12 +5,16 @@ import type { LearningLoopV1 } from '../../content/schema'
 import { GuidedShadowing } from './GuidedShadowing'
 
 describe('GuidedShadowing', () => {
-  it('fades from listening through delayed imitation to variation', async () => {
+  it('keeps the selected chunk across all 5 steps, allows switching chunks, and fills variation slots interactively', async () => {
     const user = userEvent.setup()
     const onComplete = vi.fn()
     const steps: LearningLoopV1['shadowingSteps'] = ['listen', 'chunk-shadow', 'full-shadow', 'delayed-imitation', 'variation']
     const chunks: LearningLoopV1['chunks'] = Array.from({ length: 4 }, (_, index) => ({
-      id: `chunk-${index}`, function: 'clarify', text: 'Let me clarify ___.', meaning: 'clarify', slots: ['detail'],
+      id: `chunk-${index}`,
+      function: `func-${index + 1}`,
+      text: `Chunk ${index + 1} says ___.`,
+      meaning: 'clarify',
+      slots: ['detail'],
       modelAudio: { kind: 'speech-synthesis', text: 'Let me clarify.', locale: 'en-US', voiceHints: ['English'] }
     }))
     render(<GuidedShadowing chunks={chunks} steps={steps} onComplete={onComplete} />)
@@ -18,20 +22,27 @@ describe('GuidedShadowing', () => {
     expect(screen.getByText(/chunk 1\/4/i)).toBeTruthy()
     expect(screen.getByText(/bước 1\/5/i)).toBeTruthy()
     expect(screen.getByRole('button', { name: /quay lại bước trước/i }).hasAttribute('disabled')).toBe(true)
-    expect(screen.queryByText('Let me clarify ___.')).toBeNull()
+    expect(screen.queryByText('Chunk 1 says ___.')).toBeNull()
+
     await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
-    expect(screen.getByText(/chunk 2\/4/i)).toBeTruthy()
-    expect(screen.getByText('Let me clarify ___.')).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: /quay lại bước trước/i }))
     expect(screen.getByText(/chunk 1\/4/i)).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
+    expect(screen.getByText('Chunk 1 says ___.')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /chọn chunk 2/i }))
+    expect(screen.getByText(/chunk 2\/4/i)).toBeTruthy()
+    expect(screen.getByText('Chunk 2 says ___.')).toBeTruthy()
+
     await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
     await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
     expect(screen.getByText(/đợi 3 giây/i)).toBeTruthy()
-    expect(screen.queryByText('Let me clarify ___.')).toBeNull()
+    expect(screen.queryByText('Chunk 2 says ___.')).toBeNull()
+
     await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
     expect(screen.getByText(/thay dữ kiện/i)).toBeTruthy()
-    expect(screen.getByText('Let me clarify ___.')).toBeTruthy()
+    const slotInput = screen.getByRole('textbox', { name: /slot detail/i })
+    await user.type(slotInput, 'payment timeout')
+    expect(screen.getByText(/Chunk 2 says payment timeout\./i)).toBeTruthy()
+
     await user.click(screen.getByRole('button', { name: /hoàn thành sentence chunks/i }))
     expect(onComplete).toHaveBeenCalledWith(steps)
   })

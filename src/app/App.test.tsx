@@ -46,8 +46,23 @@ describe('capability-first app shell', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
 
     await user.click(screen.getByRole('button', { name: /tiến bộ/i }))
-    expect(screen.getByText(/glossary: cách đọc learning loop/i)).toBeTruthy()
+    expect(screen.getByText(/glossary/i)).toBeTruthy()
     focus.mockRestore()
+  })
+
+  it('uses natural Vietnamese subtitle and launches 3–5 minute quick chunk practice in one click from Today', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    expect(screen.getByText(/luyện phản xạ thực tế · lưu cục bộ/i)).toBeTruthy()
+    expect(screen.queryByText(/capability-first/i)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /bắt đầu phiên nhanh/i }))
+    expect(screen.getByRole('heading', { name: /phiên nhanh 3–5 phút/i })).toBeTruthy()
+    expect(screen.getByText(/luyện theo cụm câu/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /quay lại today/i }))
+    expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
   })
 
   it('keeps axe color contrast enabled and has no detectable accessibility violations', async () => {

@@ -65,7 +65,7 @@ export function CatalogPage({ onStartLesson }: CatalogPageProps) {
           const completed = lessonProgress[lesson.lessonId]?.status === 'completed'
           const hasSpeakingLoop = lesson.performanceTask?.mode === 'spoken'
             && Boolean(lesson.performanceTask.learningLoop)
-          const label = lesson.capabilities[0] ? CAPABILITY_LABELS[lesson.capabilities[0]] : 'Pronunciation legacy'
+          const label = lesson.capabilities[0] ? CAPABILITY_LABELS[lesson.capabilities[0]] : 'Kiến thức phát âm nền tảng'
           return (
             <button key={lesson.lessonId} type="button" onClick={() => onStartLesson(lesson.lessonId)} className="group rounded-2xl border border-zinc-800 bg-zinc-900/30 p-5 text-left hover:border-purple-500/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400">
               <span className="flex items-center justify-between gap-3">

@@ -1,0 +1,228 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261128-130917-p0-frictionless-practice-ux",
+  "epicId": "20261128-130916-fast-language-acquisition-redesign",
+  "title": "P0: Cắt ma sát UI, đưa thực hành lên màn hình đầu và sửa GuidedShadowing",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Rút gọn thủ tục thao tác để người học vào nói/viết ngay trên màn hình đầu tiên, thêm lối vào Phiên nhanh 3–5 phút trên Today, cho phép bỏ qua 14 câu Perception TTS bằng 1 click, sửa bug xoay vòng chunk trong GuidedShadowing, sửa cắt chữ tab mobile 390x844 và Việt hóa tự nhiên các nhãn học thuật.",
+  "nonGoals": [
+    "Chưa xây lõi SRS lưu dài hạn (thuộc P1a)",
+    "Chưa tích hợp STT hoặc AI Coach (thuộc P2)",
+    "Chưa thay đổi schema lưu trữ local v5"
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Thanh điều hướng chính trong App.tsx hiển thị trọn vẹn cả 4 tab (Today, Catalog, Tiến bộ, Cài đặt) không bị cắt chữ trên mobile 390x844 (scrollWidth <= clientWidth); vite.config.ts cấu hình server.watch.ignored bỏ qua **/.harnix/**.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-release-lint-1",
+        "ev-chk-ui-focused-2"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "TodayPage có lối vào 'Phiên nhanh 3–5 phút' mở thẳng bài luyện cụm câu (GuidedShadowing) chỉ sau 1 cú click, tách biệt với 'Tình huống đầy đủ 10–15 phút' mà vẫn giữ nguyên hàng đợi nhiệm vụ và 6 đường tắt công việc.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-ui-focused-2"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Trong CapabilityTask, khung yêu cầu đầu ra và nguồn phụ được thu gọn, bố cục tối ưu để nút 'Bắt đầu ghi âm' hoặc ô viết nháp ở lượt đầu hiển thị ngay trong màn hình đầu tiên trên desktop 1440x900 (y + height <= 900); LearningLoopPractice có nút bỏ qua 14 câu PerceptionPractice trong 1 click (optedOut: true) để vào thẳng Sentence chunks.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-ui-focused-2"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "GuidedShadowing giữ cố định chunk đang chọn qua đủ các bước luyện (bỏ lỗi index % chunks.length), cho phép chọn chuyển trực tiếp giữa các chunk và có ô nhập thay slot tương tác hiển thị câu hoàn chỉnh ở bước variation.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-ui-focused-2"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Thay các nhãn học thuật (Capability-first · local-only, Observed evidence, Pronunciation legacy, Self-rubric) bằng tiếng Việt hướng hành động; ProgressPage và CapabilityTask hiển thị 'Thời lượng nói ngắn hơn yêu cầu' cho bài nói ngắn hơn targetSeconds thay vì gộp chung với độ dài bài viết.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-ui-focused-2"
+      ]
+    },
+    {
+      "id": "ac-6",
+      "text": "Bảo toàn khôi phục activePhase khi reload và ràng buộc privacy local-only không lưu nội dung câu trả lời/audio; đồng bộ version 1.2.0 trên package.json, package-lock.json, CHANGELOG.md, scripts/check-release.mjs và pass scripts/check-changelog-rule.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-release-lint-1",
+        "ev-chk-ui-focused-2"
+      ]
+    }
+  ],
+  "relevantPaths": [
+    "CHANGELOG.md",
+    "package-lock.json",
+    "package.json",
+    "scripts/check-release.mjs",
+    "src/app/App.tsx",
+    "src/features/catalog/CatalogPage.tsx",
+    "src/features/lesson/LessonFlow.tsx",
+    "src/features/lesson/SectionRenderer.tsx",
+    "src/features/practice/CapabilityTask.tsx",
+    "src/features/practice/GuidedShadowing.tsx",
+    "src/features/practice/LearningLoopPractice.tsx",
+    "src/features/practice/PerceptionPractice.tsx",
+    "src/features/progress/ProgressPage.tsx",
+    "src/features/today/TodayPage.tsx",
+    "vite.config.ts"
+  ],
+  "relevantSpecs": [
+    "ARCHITECTURE.md",
+    "CONTENT.md",
+    "PRODUCT.md"
+  ],
+  "validationPlan": [
+    {
+      "id": "chk-ui-focused",
+      "description": "Chạy focused tests cho App shell, Today, Catalog, CapabilityTask, LearningLoopPractice, GuidedShadowing, Progress và LessonFlow",
+      "command": "npx vitest run src/app/App.test.tsx src/features/today/TodayPage.test.tsx src/features/catalog/CatalogPage.test.tsx src/features/practice/CapabilityTask.test.tsx src/features/practice/LearningLoopPractice.test.tsx src/features/practice/GuidedShadowing.test.tsx src/features/progress/ProgressPage.test.tsx src/features/lesson/LessonFlow.test.tsx src/features/lesson/MissionMatrix.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "src/**",
+        "vite.config.ts"
+      ]
+    },
+    {
+      "id": "chk-release-lint",
+      "description": "Kiểm tra lint, build và đồng bộ version/changelog",
+      "command": "npm run lint && npm run build && node scripts/check-release.mjs",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-6"
+      ],
+      "inputs": [
+        "CHANGELOG.md",
+        "package-lock.json",
+        "package.json",
+        "scripts/**",
+        "src/**",
+        "vite.config.ts"
+      ]
+    },
+    {
+      "id": "check-suite",
+      "description": "Chạy toàn bộ Vitest suite của dự án",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "**"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "dec-1",
+      "text": "Ưu tiên P0 cắt ma sát thao tác trên Today, CapabilityTask, GuidedShadowing, App navbar và Progress trước khi xây tính năng mới",
+      "rationale": "Kết quả audit Playwright trực tiếp trên http://127.0.0.1:5174/ cho thấy bài nói tốn 73 clicks, nút ghi âm bị đẩy xuống y=1487 (1440x900) và y=1955 (390x844), scrollHeight lên tới 3460px, GuidedShadowing bị lỗi chunkIndex = index % chunks.length và navbar mobile cắt chữ tab 'Cài đặt'."
+    },
+    {
+      "id": "dec-2",
+      "text": "Phiên nhanh 3–5 phút ở P0 mở thẳng luyện cụm câu (GuidedShadowing) và bỏ qua Perception bằng sự kiện COMPLETE_PERCEPTION với optedOut: true",
+      "rationale": "Giữ nguyên tính toàn vẹn của domain state machine learning_loop.ts và schema lưu trữ V5 trước khi P1a nối thêm hàng đợi SRS."
+    }
+  ],
+  "residualRisks": [
+    {
+      "id": "risk-1",
+      "severity": "low",
+      "text": "Cần giữ đầy đủ các semantic landmarks/roles và bảng màu WCAG AA (không dùng text-zinc-500, bg-purple-500 trần, bg-red-600 trần) để không vi phạm axe-core test."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "task-contract-revision-01",
+      "recordedAt": "2026-11-28T13:53:24.916+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: check-changelog-rule targeted Harnix 1.0.17 AGENTS.md text replaced by harnix update 2.40.0; check-release.mjs validates version and changelog sync",
+      "artifactPaths": [
+        ".harnix/tasks/20261128-130917-p0-frictionless-practice-ux/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-ui-focused-1",
+      "checkId": "chk-ui-focused",
+      "recordedAt": "2026-11-28T13:54:09.947+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run src/app/App.test.tsx src/features/today/TodayPage.test.tsx src/features/catalog/CatalogPage.test.tsx src/features/practice/CapabilityTask.test.tsx src/features/practice/LearningLoopP... — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "564b50d1f0f5d1a53493190cb2b500b83fc77da6c3e909a00ca25dc7a83502bb",
+      "durationMs": 18177
+    },
+    {
+      "id": "ev-chk-release-lint-1",
+      "checkId": "chk-release-lint",
+      "recordedAt": "2026-11-28T13:55:21.761+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm run lint && npm run build && node scripts/check-release.mjs -> pass (0 warnings, 0 errors, v1.2.0 synced)",
+      "artifactPaths": [],
+      "inputDigest": "ad906ceeb4dab7dda5d4b99d7e6e35e05778cab6d2d208dd48d3e7a4643b3f9e"
+    },
+    {
+      "id": "ev-chk-ui-focused-2",
+      "checkId": "chk-ui-focused",
+      "recordedAt": "2026-11-28T13:55:41.929+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run focused UI suites -> 9 files, 73 tests passed; Playwright verified mobile 390x844 nav & desktop 1440x900 mic y=517",
+      "artifactPaths": [],
+      "inputDigest": "564b50d1f0f5d1a53493190cb2b500b83fc77da6c3e909a00ca25dc7a83502bb"
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-11-28T13:56:11.408+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm run test -> 31 files, 270 tests passed",
+      "artifactPaths": [],
+      "inputDigest": "0953d940651756ce82c535a4f10d6748a334597ed5a09136e710daa4f13400d8"
+    }
+  ],
+  "createdAt": "2026-11-28T13:09:16.191+07:00",
+  "updatedAt": "2026-11-28T13:56:13.061+07:00",
+  "completedAt": "2026-11-28T13:56:13.061+07:00"
+}

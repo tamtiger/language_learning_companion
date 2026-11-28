@@ -34,10 +34,14 @@ describe('TodayPage job-first shortcuts', () => {
     }
   }
 
-  it('frames the recommendation as a three-stage daily mission', () => {
-    render(<TodayPage onStartLesson={() => undefined} />)
+  it('frames the recommendation as a three-stage daily mission and separates the 3–5 minute quick session', async () => {
+    const user = userEvent.setup()
+    const onStartQuickPractice = vi.fn()
+    render(<TodayPage onStartLesson={() => undefined} onStartQuickPractice={onStartQuickPractice} />)
 
     expect(screen.getByRole('heading', { name: /nhiệm vụ hôm nay/i })).toBeTruthy()
+    expect(screen.getByText(/tình huống đầy đủ 10–15 phút/i)).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /phiên nhanh 3–5 phút/i })).toBeTruthy()
     expect(screen.getByText('Thử sức')).toBeTruthy()
     expect(screen.getByText('Luyện & sửa')).toBeTruthy()
     expect(screen.getByText('Vận dụng mới')).toBeTruthy()
@@ -46,6 +50,9 @@ describe('TodayPage job-first shortcuts', () => {
     const progress = screen.getByRole('progressbar', { name: /tiến trình nhiệm vụ/i })
     expect(progress.getAttribute('value')).toBe('0')
     expect(progress.getAttribute('max')).toBe('3')
+
+    await user.click(screen.getByRole('button', { name: /bắt đầu phiên nhanh/i }))
+    expect(onStartQuickPractice).toHaveBeenCalledWith('daily-standup-b1')
   })
 
   it('derives mission progress from the durable current phase', () => {
