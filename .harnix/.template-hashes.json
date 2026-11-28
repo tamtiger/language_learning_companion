@@ -3,46 +3,60 @@
   "schemaVersion": 1,
   "entries": [
     {
-      "path": ".harnix/spec/guides/common/engineering.md",
+      "path": ".harnix/.gitattributes",
+      "sourceId": "git-attributes",
+      "scope": "project",
+      "generatedHash": "f194b05052a57ba303349048f052a4c2778c81b4a8dcd61f3ee8db7ae84b5027",
+      "generatorVersion": "2.40.0"
+    },
+    {
+      "path": ".harnix/.gitignore",
+      "sourceId": "git-ignore",
+      "scope": "project",
+      "generatedHash": "ad642e5e75113cfae291fad3b5b1e9eee0c5c5507de9b1d3a7c94af6e05f9d66",
+      "generatorVersion": "2.40.0"
+    },
+    {
+      "path": ".harnix/spec/guides/common.md",
       "sourceId": "guide-common-engineering",
       "scope": "project",
-      "generatedHash": "cb07c1bb7396b23466aac655be6c0cd827022ed8f4d5da48706e0565ec4fa361",
-      "generatorVersion": "1.0.17"
+      "generatedHash": "2ad67aa562e0998542da9dda3c3aa230c10940152622b1366858889dfc2eab83",
+      "generatorVersion": "2.40.0"
     },
     {
-      "path": ".harnix/spec/guides/languages/javascript/engineering.md",
+      "path": ".harnix/spec/guides/languages/javascript.md",
       "sourceId": "guide-language-javascript",
       "scope": "project",
-      "generatedHash": "e2829b3fd6b9f2b97eeefed404a65954d76c4750fe50a9ffda21c36d761b1118",
-      "generatorVersion": "1.0.17"
+      "generatedHash": "4dbe5cdb8b56c5d16c4d78d358207807f11d1356878ce868bcfbb6b463cf7c31",
+      "generatorVersion": "2.40.0"
     },
     {
-      "path": ".harnix/spec/guides/languages/typescript/engineering.md",
+      "path": ".harnix/spec/guides/languages/typescript.md",
       "sourceId": "guide-language-typescript",
       "scope": "project",
-      "generatedHash": "4337166b036e79887d3c34b9cca5f70c661d47bcb0ceab383638a883301f4348",
-      "generatorVersion": "1.0.17"
+      "generatedHash": "6ec4807bece35d44c0116b710a0f77ecc92f3a0e577055b05f7c5ee20d484f2f",
+      "generatorVersion": "2.40.0"
     },
     {
-      "path": ".harnix/spec/guides/technologies/library/react-web/engineering.md",
+      "path": ".harnix/spec/guides/technologies/library/react-web.md",
       "sourceId": "guide-technology-react-web",
       "scope": "project",
-      "generatedHash": "aabe589b57c7ee6a3a8cd33adf0379bb44f6790cecc34f059cb0f2e057505c79",
-      "generatorVersion": "1.0.17"
+      "generatedHash": "d9e9d57f75d9547aa5b532213ac7e8010ebc513acdfc616b70dba49ffd844336",
+      "generatorVersion": "2.40.0"
     },
     {
       "path": ".harnix/workflow.md",
       "sourceId": "workflow",
       "scope": "project",
-      "generatedHash": "ae0fbe847b760d2bf2cacc1781970e4e620d8dd2dc762647359be337eef044f1",
-      "generatorVersion": "1.0.17"
+      "generatedHash": "7aceda9e42509c7b831641329ac56a46b1ce00c7fadbcb8405875f17f89aee09",
+      "generatorVersion": "2.40.0"
     },
     {
       "path": "AGENTS.md",
       "sourceId": "agents-bootstrap",
       "scope": "project",
-      "generatedHash": "86a71d9e9c65d3905937d3e92b811609e67b1adf8c4e9c3d444f623837822292",
-      "generatorVersion": "1.0.17"
+      "generatedHash": "46203433887409295a3e424f935c798483dd77a2a1c65765c573e204e7fa9ac3",
+      "generatorVersion": "2.40.0"
     }
   ]
 }
