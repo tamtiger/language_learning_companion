@@ -16,9 +16,9 @@ Không component nào đọc raw JSON shape. Không domain module nào import Re
 
 ## Boundaries
 
-- `src/content`: Zod raw schemas, source-registry validation, `CanonicalLesson`,
-  migration/normalization và catalog validation.
-- `src/domain/learning`: phase transitions, rubric, fluency 60-45-30s, hint fading, AI coach prompt/parser và contextual phrase lookup.
+- `src/content`: Zod raw schemas, source-registry validation, `CanonicalLesson` (hỗ trợ `cefrLevel` A2–C1, `targetLanguage`, `nativeLanguage`, `track`), gói `core_80_20_track.ts`, migration/normalization và catalog validation.
+- `src/domain/language`: `language_config.ts` tách biệt cấu hình đa ngôn ngữ (`targetLanguage`, `nativeLanguage`, locale TTS/STT, bộ đếm `word` vs `character`).
+- `src/domain/learning`: phase transitions, rubric, fluency 60-45-30s, hint fading, AI coach prompt/parser, contextual phrase lookup, quick placement/non-locking test-out và local custom material builder.
 - `src/domain/progress`: attempt evidence, SRS scheduling, streak T2–CN, capability aggregation, review scheduling và Today selectors.
 - `src/infrastructure/storage`: `ProgressEnvelope` với `storageVersion: 6`, validated
   import/export/reset và canonical migration V3/V4/V5 → V6.

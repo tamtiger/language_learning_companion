@@ -13,7 +13,7 @@ Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả re
 
 ## Next task
 
-- `20261128-130921-p3-real-material-tracks-and-multilang-core` — P3: Nội dung 80/20, học từ tài liệu thật và kiến trúc đa ngôn ngữ (`planning`)
+Không còn task nào chưa hoàn tất.
 
 ## Members (5 tasks)
 
@@ -23,7 +23,7 @@ Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả re
 | 2 | `20261128-130918-p1-chunk-vocab-srs` | P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày | `full` | `completed` |
 | 3 | `20261128-130919-p1-fluency-drill-and-listening-player` | P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player | `full` | `completed` |
 | 4 | `20261128-130920-p2-stt-and-opt-in-ai-coach` | P2: Phản hồi sửa lỗi thực chất bằng Local STT và Opt-in AI Coach | `full` | `completed` |
-| 5 | `20261128-130921-p3-real-material-tracks-and-multilang-core` | P3: Nội dung 80/20, học từ tài liệu thật và kiến trúc đa ngôn ngữ | `full` | `planning` |
+| 5 | `20261128-130921-p3-real-material-tracks-and-multilang-core` | P3: Nội dung 80/20, học từ tài liệu thật và kiến trúc đa ngôn ngữ | `full` | `completed` |
 
 ## Task Overview & Scope
 
@@ -53,7 +53,7 @@ Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả re
 
 ### 5. `20261128-130921-p3-real-material-tracks-and-multilang-core` — P3: Nội dung 80/20, học từ tài liệu thật và kiến trúc đa ngôn ngữ
 
-- **Trạng thái:** `planning`
+- **Trạng thái:** `completed`
 - **Mục tiêu:** Mở rộng app từ 12 bài SWE B1–B2 thành nền tảng học tiếng Anh 80/20 (A2–C1, giao tiếp & công việc chung song song track SWE), cho phép người học dán tài liệu thật vào để tự tạo bài shadowing/SRS cục bộ, và tách cấu hình ngôn ngữ để sẵn sàng mở rộng đa ngôn ngữ.
 - **Tiêu chí nghiệm thu:** 4 tiêu chí
 

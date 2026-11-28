@@ -20,6 +20,11 @@ import {
   type TransferAssessment,
   type TransferReason
 } from '../../domain/progress/progress'
+import {
+  countLanguageUnits,
+  formatLanguageUnitCount,
+  getLanguageProfile
+} from '../../domain/language/language_config'
 import { useAppStore } from '../../shared/hooks/use_app_store'
 import { SectionRenderer } from '../lesson/SectionRenderer'
 import { AiCoachPanel } from './AiCoachPanel'
@@ -132,10 +137,6 @@ function initialSession(progress: LessonProgress | undefined, now = Date.now()):
     default:
       return { phase: 'baseline', baselineAttempted: false, rubricRated: false, transferCompleted: false }
   }
-}
-
-function countWords(value: string): number {
-  return value.trim() ? value.trim().split(/\s+/u).length : 0
 }
 
 function RubricEditor({ task, answers, setAnswers }: {
@@ -304,6 +305,11 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
   const capabilityId = lesson.capabilities[0]
   if (!capabilityId) throw new Error(`Capability task lesson ${lesson.lessonId} must declare a capability`)
   const progress = useAppStore((state) => state.lessonProgress[lesson.lessonId])
+  const learnerPreferences = useAppStore((state) => state.learnerPreferences)
+  const languageProfile = getLanguageProfile(
+    learnerPreferences.targetLanguage ?? lesson.targetLanguage,
+    learnerPreferences.nativeLanguage ?? lesson.nativeLanguage
+  )
   const recordAttempt = useAppStore((state) => state.recordCapabilityAttempt)
   const setActivePhase = useAppStore((state) => state.setActivePhase)
   const setActiveProcessEvidence = useAppStore((state) => state.setActiveProcessEvidence)
@@ -423,7 +429,7 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
     return {
       kind: 'written', text: response,
       durationSeconds: Math.max(1, Math.ceil((Date.now() - (outputStartedAt.current ?? Date.now())) / 1_000)),
-      wordCount: countWords(response), audioUrl: null
+      wordCount: countLanguageUnits(response, languageProfile.unitMode), audioUrl: null
     }
   }
   const measuredPreparationSeconds = () => Math.max(
@@ -549,6 +555,7 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
           <SpokenResponse
             key={`${lesson.lessonId}:${phase}`}
             expectedKeywords={task.outputContract.requiredElements}
+            sttLocale={languageProfile.sttLocale}
             onStarted={handleSpokenStarted}
             onReady={handleSpokenReady}
             onListenedBack={() => setListenedBack(true)}
@@ -569,7 +576,9 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
               setResponse(event.target.value)
             }} disabled={!readOnceReady} rows={5} className="mt-2 block w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3.5 font-normal leading-7 disabled:cursor-not-allowed disabled:opacity-40" />
           </label>
-          <p className="mt-1.5 text-xs text-zinc-400">{countWords(response)} từ · Bản nháp chỉ ở phiên hiện tại và không được lưu ổ cứng.</p>
+          <p className="mt-1.5 text-xs text-zinc-400">
+            {formatLanguageUnitCount(countLanguageUnits(response, languageProfile.unitMode), languageProfile)} · Bản nháp chỉ ở phiên hiện tại và không được lưu ổ cứng.
+          </p>
         </div>
       )}
       {(phase === 'retry' || phase === 'transfer' || phase === 'review') && <RubricEditor task={task} answers={rubric} setAnswers={setRubric} />}

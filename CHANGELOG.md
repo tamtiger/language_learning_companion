@@ -2,6 +2,19 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo cấu trúc của [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dự án hiện chưa phát hành version công khai.
 
+## [2.0.0] - 2026-11-28
+
+### Added
+
+- Tách cấu hình đa ngôn ngữ (`src/domain/language/language_config.ts`, `src/infrastructure/storage/learner_preferences.ts`) với `targetLanguage` (mặc định `'en'`, sẵn sàng `ja`/`zh`/`ko`/`es`/`fr`/`de`), `nativeLanguage`, locale TTS/STT và bộ đếm đơn vị `word` vs `character` trong `Settings`, `CapabilityTask` và `SpokenResponse`.
+- Bổ sung **Gói Tiếng Anh 80/20 (A2–C1)** (`src/content/core_80_20_track.ts`) giao tiếp & công việc chung song song track Software Engineer hiện có cùng bộ lọc `Lộ trình` và `A2` trên `Catalog`.
+- Thêm luồng **Định vị nhanh 2 phút** và **Kiểm tra vượt cấp (Test-out)** (`src/domain/learning/placement.ts`, `PlacementAndTestOutModal`) gợi ý vùng `i+1` mà không khóa tuyến tính các bài học khác.
+- Thêm chế độ **Học từ tài liệu của bạn** (`src/domain/learning/custom_material.ts`, `CustomMaterialSession`) cho phép dán text/email/transcript thật tại máy để tách câu luyện `GuidedShadowing` và đẩy trực tiếp vào SRS.
+
+### Changed
+
+- Mở rộng `schema.ts`, `normalization.ts` và `use_app_store.ts` hỗ trợ `cefrLevel` `A2–C1` cùng metadata `targetLanguage`, `nativeLanguage`, `track`, đồng bộ `PRODUCT.md`, `ARCHITECTURE.md` và `README.md`.
+
 ## [1.5.0] - 2026-11-28
 
 ### Added

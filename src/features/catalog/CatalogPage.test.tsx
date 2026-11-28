@@ -40,4 +40,17 @@ describe('CatalogPage learning feature discovery', () => {
     expect(screen.queryByRole('status')).toBeNull()
     expect(screen.getByRole('button', { name: /write an evidence-safe incident update/i })).toBeTruthy()
   })
+
+  it('filters Core 80/20 A2-C1 lessons alongside Software Engineer track without locking', async () => {
+    const user = userEvent.setup()
+    useAppStore.getState().recordTestOut('A2')
+    render(<CatalogPage onStartLesson={() => undefined} />)
+
+    expect(screen.getByText(/đã vượt cấp: a2/i)).toBeTruthy()
+    await user.selectOptions(screen.getByLabelText('Lộ trình'), 'core-80-20')
+    await user.selectOptions(screen.getByLabelText('CEFR'), 'A2')
+
+    expect(screen.getByRole('button', { name: /80\/20 A2: Giới thiệu bản thân/i })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /write an evidence-safe incident update/i })).toBeNull()
+  })
 })

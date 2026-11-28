@@ -8,6 +8,7 @@ import { LessonFlow } from '../features/lesson/LessonFlow'
 import { GuidedShadowing } from '../features/practice/GuidedShadowing'
 import { SrsReviewSession } from '../features/practice/SrsReviewSession'
 import { FluencyDrillSession } from '../features/practice/FluencyDrillSession'
+import { CustomMaterialSession } from '../features/practice/CustomMaterialSession'
 import { Settings } from '../features/settings/Settings'
 
 type Page = 'today' | 'catalog' | 'progress' | 'settings'
@@ -26,6 +27,7 @@ export default function App() {
   const [srsReviewOpen, setSrsReviewOpen] = useState(false)
   const [fluencyDrillOpen, setFluencyDrillOpen] = useState(false)
   const [fluencyLessonId, setFluencyLessonId] = useState<string | undefined>(undefined)
+  const [customMaterialOpen, setCustomMaterialOpen] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   const { lessons, activeLessonId, setActiveLessonId, contentErrors } = useAppStore()
   const activeLesson = lessons.find((lesson) => lesson.lessonId === activeLessonId)
@@ -33,7 +35,7 @@ export default function App() {
   const quickLoop = quickLesson?.performanceTask?.mode === 'spoken'
     ? quickLesson.performanceTask.learningLoop
     : undefined
-  const navigationKey = `${page}:${activeLessonId ?? ''}:${quickPracticeLessonId ?? ''}:${srsReviewOpen ? 'srs' : ''}:${fluencyDrillOpen ? 'fluency' : ''}`
+  const navigationKey = `${page}:${activeLessonId ?? ''}:${quickPracticeLessonId ?? ''}:${srsReviewOpen ? 'srs' : ''}:${fluencyDrillOpen ? 'fluency' : ''}:${customMaterialOpen ? 'material' : ''}`
   const previousNavigationKey = useRef(navigationKey)
 
   useEffect(() => {
@@ -54,6 +56,7 @@ export default function App() {
     setQuickPracticeDone(false)
     setSrsReviewOpen(false)
     setFluencyDrillOpen(false)
+    setCustomMaterialOpen(false)
     setPage(nextPage)
   }
 
@@ -62,6 +65,7 @@ export default function App() {
     setQuickPracticeDone(false)
     setSrsReviewOpen(false)
     setFluencyDrillOpen(false)
+    setCustomMaterialOpen(false)
     setActiveLessonId(lessonId)
   }
 
@@ -69,6 +73,7 @@ export default function App() {
     setActiveLessonId(null)
     setSrsReviewOpen(false)
     setFluencyDrillOpen(false)
+    setCustomMaterialOpen(false)
     setQuickPracticeDone(false)
     setQuickPracticeLessonId(lessonId)
   }
@@ -78,6 +83,7 @@ export default function App() {
     setQuickPracticeLessonId(null)
     setQuickPracticeDone(false)
     setFluencyDrillOpen(false)
+    setCustomMaterialOpen(false)
     setSrsReviewOpen(true)
   }
 
@@ -86,11 +92,21 @@ export default function App() {
     setQuickPracticeLessonId(null)
     setQuickPracticeDone(false)
     setSrsReviewOpen(false)
+    setCustomMaterialOpen(false)
     setFluencyLessonId(lessonId)
     setFluencyDrillOpen(true)
   }
 
-  const inFocusedFlow = Boolean(activeLesson || (quickLesson && quickLoop) || srsReviewOpen || fluencyDrillOpen)
+  const startCustomMaterial = () => {
+    setActiveLessonId(null)
+    setQuickPracticeLessonId(null)
+    setQuickPracticeDone(false)
+    setSrsReviewOpen(false)
+    setFluencyDrillOpen(false)
+    setCustomMaterialOpen(true)
+  }
+
+  const inFocusedFlow = Boolean(activeLesson || (quickLesson && quickLoop) || srsReviewOpen || fluencyDrillOpen || customMaterialOpen)
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
@@ -138,6 +154,8 @@ export default function App() {
           <SrsReviewSession onBack={() => setSrsReviewOpen(false)} />
         ) : fluencyDrillOpen ? (
           <FluencyDrillSession initialLessonId={fluencyLessonId} onBack={() => setFluencyDrillOpen(false)} />
+        ) : customMaterialOpen ? (
+          <CustomMaterialSession onBack={() => setCustomMaterialOpen(false)} />
         ) : quickLesson && quickLoop ? (
           <article className="space-y-4">
             <button
@@ -195,6 +213,7 @@ export default function App() {
             onStartQuickPractice={startQuickPractice}
             onStartSrsReview={startSrsReview}
             onStartFluencyDrill={startFluencyDrill}
+            onStartCustomMaterial={startCustomMaterial}
           />
         ) : page === 'catalog' ? (
           <CatalogPage onStartLesson={startFullLesson} />

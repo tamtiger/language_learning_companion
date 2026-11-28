@@ -27,12 +27,14 @@ type CaptureState = 'idle' | 'running' | 'ready'
 export function SpokenResponse({
   targetSeconds,
   expectedKeywords,
+  sttLocale = 'en-US',
   onReady,
   onStarted,
   onListenedBack
 }: {
   targetSeconds?: number
   expectedKeywords?: string[]
+  sttLocale?: string
   onReady: (snapshot: SpokenAttemptSnapshot | null) => void
   onStarted?: () => void
   onListenedBack?: () => void
@@ -78,7 +80,7 @@ export function SpokenResponse({
     setLiveTranscript('')
     if (!sttOptIn || !sttSupported) return
     recognitionRef.current = startLiveSpeechRecognition({
-      lang: 'en-US',
+      lang: sttLocale,
       onTranscript: (text) => {
         liveTranscriptRef.current = text
         setLiveTranscript(text)

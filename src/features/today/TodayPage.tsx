@@ -6,6 +6,8 @@ import {
   CalendarClock,
   Check,
   ChevronDown,
+  Compass,
+  FileText,
   Flag,
   Flame,
   GraduationCap,
@@ -38,12 +40,14 @@ import { useAppStore } from '../../shared/hooks/use_app_store'
 import { CAPABILITY_LABELS } from '../catalog/CatalogPage'
 import { CustomDeckModal } from '../practice/CustomDeckModal'
 import { PhraseLookupPanel } from '../practice/PhraseLookupPanel'
+import { PlacementAndTestOutModal } from '../practice/PlacementAndTestOutModal'
 
 export interface TodayPageProps {
   onStartLesson: (lessonId: string) => void
   onStartQuickPractice?: (lessonId: string) => void
   onStartSrsReview?: () => void
   onStartFluencyDrill?: (lessonId?: string) => void
+  onStartCustomMaterial?: () => void
 }
 
 const KIND_LABEL = {
@@ -169,26 +173,36 @@ function buildWorkIntentCandidates(
   })
 }
 
-export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill }: TodayPageProps) {
-  const { lessons, lessonProgress, srsProgress, savedCardIds, customDecks, dailyStreak, startLessonRepeat } = useAppStore()
+export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill, onStartCustomMaterial }: TodayPageProps) {
+  const { lessons, lessonProgress, srsProgress, savedCardIds, customDecks, dailyStreak, currentCefrLevel, learnerPreferences, startLessonRepeat } = useAppStore()
   const [showDeckModal, setShowDeckModal] = useState(false)
   const [showLookupModal, setShowLookupModal] = useState(false)
+  const [showPlacementModal, setShowPlacementModal] = useState(false)
   const now = new Date()
-  const queue = buildTodayQueue(lessons.map((lesson) => ({
+  const scopedLessons = lessons.filter((lesson) => {
+    const progress = lessonProgress[lesson.lessonId]
+    const activeOrScheduled = progress?.status === 'in-progress' || Boolean(progress?.nextReviewAt)
+    if (activeOrScheduled) return true
+    if (learnerPreferences.preferredTrack === 'core-80-20') {
+      return (lesson.track ?? 'software-engineer') === 'core-80-20'
+    }
+    return (lesson.track ?? 'software-engineer') === 'software-engineer'
+  })
+  const queue = buildTodayQueue(scopedLessons.map((lesson) => ({
     lessonId: lesson.lessonId,
     capabilityId: lesson.capabilities[0],
     hasPerformanceTask: lesson.performanceTask !== undefined
   })), lessonProgress, now)
   const actionable = queue.filter((item) =>
-    item.kind !== 'new' || lessons.find((lesson) => lesson.lessonId === item.lessonId)?.performanceTask
+    item.kind !== 'new' || scopedLessons.find((lesson) => lesson.lessonId === item.lessonId)?.performanceTask
   )
   const next = actionable[0]
-  const nextLesson = lessons.find((lesson) => lesson.lessonId === next?.lessonId)
+  const nextLesson = scopedLessons.find((lesson) => lesson.lessonId === next?.lessonId)
   const quickSpokenLesson = actionable
-    .map((item) => lessons.find((candidate) => candidate.lessonId === item.lessonId))
+    .map((item) => scopedLessons.find((candidate) => candidate.lessonId === item.lessonId))
     .find((candidate) => candidate?.performanceTask?.mode === 'spoken' && Boolean(candidate.performanceTask.learningLoop))
-    ?? lessons.find((candidate) => candidate.performanceTask?.mode === 'spoken' && Boolean(candidate.performanceTask.learningLoop))
-  const workIntentCandidates = buildWorkIntentCandidates(lessons, actionable)
+    ?? scopedLessons.find((candidate) => candidate.performanceTask?.mode === 'spoken' && Boolean(candidate.performanceTask.learningLoop))
+  const workIntentCandidates = buildWorkIntentCandidates(scopedLessons, actionable)
   const mission = next
     ? buildMissionState(next.kind, lessonProgress[next.lessonId])
     : null
@@ -240,6 +254,27 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
           <div className="mt-5">
             <PhraseLookupPanel onClose={() => setShowLookupModal(false)} />
           </div>
+        )}
+
+        {showPlacementModal && (
+          <div className="mt-5">
+            <PlacementAndTestOutModal
+              onClose={() => setShowPlacementModal(false)}
+              onStartLesson={(lessonId) => {
+                setShowPlacementModal(false)
+                onStartLesson(lessonId)
+              }}
+            />
+          </div>
+        )}
+
+        {(currentCefrLevel || learnerPreferences.testedOutLevels.length > 0) && (
+          <p className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-100">
+            <span>Mục tiêu i+1: {currentCefrLevel ?? 'B1'}</span>
+            {learnerPreferences.testedOutLevels.length > 0 && (
+              <span>· Đã vượt cấp: {learnerPreferences.testedOutLevels.join(', ')}</span>
+            )}
+          </p>
         )}
 
         <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(19rem,0.9fr)] lg:items-stretch sm:mt-6">
@@ -389,6 +424,25 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
                 >
                   <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
                   Tra cứu 1–4 từ
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPlacementModal((open) => !open)}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-cyan-400 hover:bg-zinc-800"
+                >
+                  <Compass aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  Định vị / Vượt cấp
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onStartCustomMaterial?.()}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-cyan-400 hover:bg-zinc-800"
+                >
+                  <FileText aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  Học từ tài liệu của bạn
                 </button>
               </div>
             </div>

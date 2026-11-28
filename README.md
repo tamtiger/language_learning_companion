@@ -88,6 +88,13 @@ perception pretest → training có feedback → posttest
 - Người học có thể bỏ qua perception nếu audio không phù hợp và vẫn làm nhiệm vụ.
 - App lưu count/flag của process, không lưu câu trả lời, transcript hoặc audio.
 
+### Nội dung 80/20, Định vị & Tài liệu cá nhân, Kiến trúc đa ngôn ngữ
+
+- **Track Tiếng Anh 80/20 (A2–C1):** 4 bài thực chiến giao tiếp & công việc chung (`src/content/core_80_20_track.ts`) song song 12+6 bài SWE, lọc trực tiếp trên `Catalog`.
+- **Định vị nhanh 2 phút & Kiểm tra vượt cấp (Test-out):** gợi ý vùng `i+1` phù hợp mục tiêu và ghi nhận chặng đã vượt (`A2`, `B1`, `B2`) mà **không khóa bất kỳ bài học nào**.
+- **Học từ tài liệu của bạn:** dán email, đoạn tin hoặc transcript thật tại máy để tách câu luyện `GuidedShadowing` (5 tốc độ, A-B loop, 3 mức rút gợi ý) và đẩy vào SRS.
+- **Kiến trúc đa ngôn ngữ (`src/domain/language/language_config.ts`):** tách cấu hình `targetLanguage`, `nativeLanguage`, locale TTS/STT và bộ đếm `word` vs `character` (sẵn sàng mở rộng sang `ja`, `zh`, `ko`, `es`, `fr`, `de`).
+
 ### Progress, review và backup
 
 - Resume section hoặc learning phase an toàn sau khi reload; output session-only không được phục dựng giả.

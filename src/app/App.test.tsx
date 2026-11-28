@@ -98,6 +98,17 @@ describe('capability-first app shell', () => {
     expect(screen.getByText(/viết \(writing\)/i)).toBeTruthy()
   })
 
+  it('opens Bring Your Own Material session from Today and returns cleanly', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /học từ tài liệu của bạn/i }))
+    expect(screen.getByRole('heading', { name: /học từ tài liệu của bạn/i })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /quay lại today/i }))
+    expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
+  })
+
   it('keeps axe color contrast enabled and has no detectable accessibility violations', async () => {
     const { container } = render(<App />)
     const result = await axe.run(container)

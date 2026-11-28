@@ -434,12 +434,20 @@ export const ReviewPolicySchema = z.object({
   })
 })
 
+export const CefrLevelSchema = z.enum(['A2', 'B1', 'B2', 'C1'])
+export const TargetLanguageSchema = z.enum(['en', 'ja', 'zh', 'ko', 'es', 'fr', 'de'])
+export const NativeLanguageSchema = z.enum(['vi', 'en'])
+export const LessonTrackSchema = z.enum(['software-engineer', 'core-80-20', 'custom-material'])
+
 export const LessonV3Schema = z.object({
   schemaVersion: z.literal('v3'),
   lessonId: IdSchema,
   title: NonEmptyString,
   summary: NonEmptyString,
-  cefrLevel: z.enum(['B1', 'B2', 'C1']),
+  cefrLevel: CefrLevelSchema,
+  targetLanguage: TargetLanguageSchema.optional(),
+  nativeLanguage: NativeLanguageSchema.optional(),
+  track: LessonTrackSchema.optional(),
   durationMinutes: z.number().int().min(5).max(30),
   learningObjectives: z.array(NonEmptyString).min(1),
   capabilities: z.array(CapabilityIdSchema).length(1),
@@ -590,12 +598,20 @@ export type CanonicalPerformanceTaskV3 =
       readingLadder?: CanonicalReadingLadderV1
     })
 
+export type CefrLevel = z.infer<typeof CefrLevelSchema>
+export type TargetLanguage = z.infer<typeof TargetLanguageSchema>
+export type NativeLanguage = z.infer<typeof NativeLanguageSchema>
+export type LessonTrack = z.infer<typeof LessonTrackSchema>
+
 export interface CanonicalLesson {
   sourceSchemaVersion: 'v1' | 'v2' | 'v3'
   lessonId: string
   title: string
   summary: string
-  cefrLevel: 'B1' | 'B2' | 'C1'
+  cefrLevel: CefrLevel
+  targetLanguage?: TargetLanguage
+  nativeLanguage?: NativeLanguage
+  track?: LessonTrack
   durationMinutes: number
   learningObjectives: string[]
   capabilities: CapabilityId[]

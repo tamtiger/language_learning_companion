@@ -84,7 +84,8 @@ Completion count và streak chỉ là metadata phụ. App không suy diễn prof
 - Model audio cho chọn `0.75×/0.9×/1×/1.15×/1.25×`, hỗ trợ lặp đoạn `Lặp A–B`, `Ngắt nhịp 3s` và hiển thị requested locale. Đây là
   synthetic device voice exposure, không phải human accent sample hoặc bằng chứng
   người học đã nghe hiểu accent quốc tế.
-- Các công cụ tăng tốc tiếp thu cục bộ gồm **Chunk & Vocab SRS** (active recall 3 phút, tạo bộ thẻ 3 cách, chuỗi `T2–CN`), **Phản xạ 60–45–30s**, **Nghe điền nối âm**, **rút dần gợi ý Dễ/Vừa/Khó** và **Tra cứu nhanh 1–4 từ** (Speaking vs Writing + lỗi người Việt hay gặp).
+- Các công cụ tăng tốc tiếp thu cục bộ gồm **Chunk & Vocab SRS** (active recall 3 phút, tạo bộ thẻ 3 cách, chuỗi `T2–CN`), **Phản xạ 60–45–30s**, **Nghe điền nối âm**, **rút dần gợi ý Dễ/Vừa/Khó**, **Tra cứu nhanh 1–4 từ** (Speaking vs Writing + lỗi người Việt hay gặp), **Core 80/20 Track (A2–C1)** song song track SWE, **Quick Placement + Kiểm tra vượt cấp (Test-out không khóa bài)** và **Học từ tài liệu của bạn**.
+- Cấu hình ngôn ngữ mục tiêu (`targetLanguage`, mặc định `'en'`, sẵn sàng `ja`/`zh`/`ko`/`es`/`fr`/`de`), `nativeLanguage` (`'vi'`/`'en'`), locale TTS/STT và chế độ đếm đơn vị (`word` vs `character`) được tách khỏi UI hardcode.
 - Pronunciation trong capability loop chỉ dạy tối đa hai cue làm thay đổi khả
   năng nghe hiểu hoặc ý nghĩa; IPA hỗ trợ cue, không phải syllabus bắt buộc độc lập.
 - Schema v3 là authoring contract mới; JSON dưới `content/**/*.json` là executable source of truth.

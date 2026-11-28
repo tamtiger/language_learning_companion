@@ -93,6 +93,23 @@ describe('TodayPage job-first shortcuts', () => {
     expect(onStartFluencyDrill).toHaveBeenCalledWith('daily-standup-b1')
   })
 
+  it('exposes Quick Placement/Test-out modal and Bring Your Own Material launch button', async () => {
+    const user = userEvent.setup()
+    const onStartCustomMaterial = vi.fn()
+    render(
+      <TodayPage
+        onStartLesson={() => undefined}
+        onStartCustomMaterial={onStartCustomMaterial}
+      />
+    )
+
+    await user.click(screen.getByRole('button', { name: /học từ tài liệu của bạn/i }))
+    expect(onStartCustomMaterial).toHaveBeenCalledOnce()
+
+    await user.click(screen.getByRole('button', { name: /định vị \/ vượt cấp/i }))
+    expect(screen.getByRole('heading', { name: /định vị trình độ & kiểm tra vượt cấp/i })).toBeTruthy()
+  })
+
   it('derives mission progress from the durable current phase', () => {
     useAppStore.setState({
       lessonProgress: {

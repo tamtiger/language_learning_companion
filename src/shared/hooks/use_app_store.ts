@@ -7,7 +7,15 @@ import {
 } from 'zustand/middleware'
 import { z } from 'zod'
 import { getBundledCatalog } from '../../content/catalog'
-import type { CanonicalLesson } from '../../content/schema'
+import { CORE_80_20_LESSONS } from '../../content/core_80_20_track'
+import type { CanonicalLesson, CefrLevel } from '../../content/schema'
+import {
+  loadLearnerPreferences,
+  resetLearnerPreferences,
+  saveLearnerPreferences,
+  type LearnerPreferences,
+  type TestOutLevel
+} from '../../infrastructure/storage/learner_preferences'
 import {
   appendAttempt,
   applyReviewResult,
@@ -56,17 +64,20 @@ function getSafeStorage(): StateStorage {
 
 export interface AppState {
   theme: 'dark' | 'light'
-  currentCefrLevel: 'B1' | 'B2' | 'C1' | null
+  currentCefrLevel: CefrLevel | null
   activeLessonId: string | null
   lessons: CanonicalLesson[]
   contentErrors: typeof catalog.errors
+  learnerPreferences: LearnerPreferences
   lessonProgress: ProgressByLesson
   srsProgress: Record<string, SrsCardState>
   savedCardIds: string[]
   customDecks: CustomDeck[]
   dailyStreak: DailyStreak
   setTheme: (theme: 'dark' | 'light') => void
-  setCefrLevel: (level: 'B1' | 'B2' | 'C1' | null) => void
+  setCefrLevel: (level: CefrLevel | null) => void
+  updateLearnerPreferences: (partial: Partial<LearnerPreferences>) => void
+  recordTestOut: (level: TestOutLevel) => void
   setActiveLessonId: (lessonId: string | null) => void
   setCurrentSection: (lessonId: string, sectionId: string | null) => void
   setActivePhase: (lessonId: string, phase: DurableCapabilityPhase | null) => void
@@ -137,7 +148,7 @@ function createAppPersistStorage(): PersistStorage<PersistedAppState | null> | u
 
 const PersistedAppStateMetadataSchema = z.object({
   theme: z.enum(['dark', 'light']),
-  currentCefrLevel: z.enum(['B1', 'B2', 'C1']).nullable().default(null),
+  currentCefrLevel: z.enum(['A2', 'B1', 'B2', 'C1']).nullable().default(null),
   activeLessonId: z.string().nullable().default(null),
   lessonProgress: z.record(z.unknown()),
   srsProgress: z.record(z.unknown()).optional(),
@@ -227,8 +238,9 @@ export const useAppStore = create<AppState>()(
       theme: 'dark',
       currentCefrLevel: null,
       activeLessonId: null,
-      lessons: catalog.lessons,
+      lessons: [...catalog.lessons, ...CORE_80_20_LESSONS],
       contentErrors: catalog.errors,
+      learnerPreferences: loadLearnerPreferences(),
       lessonProgress: {},
       srsProgress: {},
       savedCardIds: [],
@@ -237,6 +249,26 @@ export const useAppStore = create<AppState>()(
 
       setTheme: (theme) => set({ theme }),
       setCefrLevel: (currentCefrLevel) => set({ currentCefrLevel, activeLessonId: null }),
+      updateLearnerPreferences: (partial) => set((state) => {
+        const next: LearnerPreferences = {
+          ...state.learnerPreferences,
+          ...partial,
+          testedOutLevels: partial.testedOutLevels ?? state.learnerPreferences.testedOutLevels
+        }
+        saveLearnerPreferences(next)
+        return { learnerPreferences: next }
+      }),
+      recordTestOut: (level) => set((state) => {
+        const testedOutLevels = state.learnerPreferences.testedOutLevels.includes(level)
+          ? state.learnerPreferences.testedOutLevels
+          : [...state.learnerPreferences.testedOutLevels, level]
+        const next: LearnerPreferences = {
+          ...state.learnerPreferences,
+          testedOutLevels
+        }
+        saveLearnerPreferences(next)
+        return { learnerPreferences: next }
+      }),
       setActiveLessonId: (activeLessonId) => set({ activeLessonId }),
       setCurrentSection: (lessonId, currentSectionId) => set((state) => {
         const current = state.lessonProgress[lessonId] ?? createEmptyLessonProgress()
@@ -484,9 +516,11 @@ export const useAppStore = create<AppState>()(
       resetProgress: () => {
         allowPersistenceRecovery()
         clearByokApiKey()
+        resetLearnerPreferences()
         set({
           currentCefrLevel: null,
           activeLessonId: null,
+          learnerPreferences: loadLearnerPreferences(),
           lessonProgress: {},
           srsProgress: {},
           savedCardIds: [],
