@@ -645,7 +645,7 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
       {phase === 'input' ? (
         <div className="space-y-6">
           {task.mode === 'spoken' && task.learningLoop && !inputPracticeReady && (
-            <LearningLoopPractice loop={task.learningLoop} onComplete={(process, summary) => {
+            <LearningLoopPractice lessonId={lesson.lessonId} loop={task.learningLoop} onComplete={(process, summary) => {
               setProcessEvidence(process)
               setActiveProcessEvidence(lesson.lessonId, process)
               setLearningLoopSummary(summary)

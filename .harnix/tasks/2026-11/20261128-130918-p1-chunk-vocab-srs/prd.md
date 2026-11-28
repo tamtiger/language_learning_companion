@@ -1,22 +1,20 @@
-# PRD: P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày
+# PRD — P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày
 
-## 1. Context & Problem Statement (Bối cảnh & Vấn đề)
-Xây dựng hệ thống Spaced Repetition (SRS) ở cấp độ cụm câu (sentence chunks) và từ vựng, tự động gom từ bài học cộng thêm nút lưu cụm khó để tạo phiên ôn tập chủ động (active recall) 3 phút mỗi ngày ngay trên TodayPage.
+## 1. Bối cảnh & Mục tiêu
+- Người học ngoại ngữ cần gặp lại từ vựng, cụm câu chức năng (`sentence chunks`) và câu ví dụ đúng thời điểm sắp quên để biến kiến thức thành phản xạ bật ra tự động.
+- Bổ sung mô hình `+ Ôn tập` 1-click trên từ/cụm/câu ví dụ và tạo bộ thẻ cá nhân 3 cách (Nhập tay, Dán danh sách, Nhập file) cùng chuỗi ngày học nhẹ `T2–CN`.
 
-## 2. Scope & Boundaries (Phạm vi & Ranh giới)
-- **In-Scope**:
-  - P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày
-- **Out-of-Scope (Non-Goals)**:
-  - Không gửi dữ liệu thẻ học lên server
-  - Chưa tích hợp STT hoặc AI chấm câu (P2)
+## 2. Giả định & Ràng buộc
+- `validated`: `progress_storage.ts` dùng `.strict()` trên mọi envelope, cần nâng một bước lên `storageVersion: 6` và giữ migration `v3/v4/v5 -> v6`, từ chối `v1/v2/v7+`.
+- `validated`: Toàn bộ domain SRS chạy thuần trong `src/domain/progress/srs.ts` nhận `Date` (clock), không dùng `window` hoặc `localStorage`.
+- Giữ local-only privacy: không gửi thẻ học hoặc bản nháp ôn tập ra ngoài; giữ bảng màu WCAG AA.
 
-## 3. Anchored Acceptance Criteria (Tiêu chí Nghiệm thu Cốt lõi)
-- **ac-1**: Domain SRS thuần (nhận clock) tính lịch ôn và phân loại trạng thái nhớ (Quên / Khó / Nhớ tốt) cho từng cụm câu/từ vựng từ dữ liệu bài học.
-- **ac-2**: Lưu trữ tiến độ SRS tương thích ngược với local storage/backup v5 và có nút 'Lưu để ôn' ngay trên các cụm câu/từ vựng trong SectionRenderer và GuidedShadowing.
-- **ac-3**: Phiên ôn nhanh 3 phút dạng active recall (nghe/gợi ý tiếng Việt -> tự nói hoặc gõ lại cụm tiếng Anh) hoạt động từ TodayPage; toàn bộ test, lint và build pass.
-- **ac-4**: Hỗ trợ nút '+ Ôn tập' 1-click trên cả từ vựng, cụm câu lẫn câu ví dụ trong bài học; cho phép tự tạo bộ thẻ cá nhân bằng 3 cách (Nhập tay, Dán danh sách từ Word/Excel/Docs, Nhập file CSV/JSON); hiển thị chuỗi ngày học nhẹ (T2–CN) ghi nhận khi hoàn tất phiên ôn thẻ 3 phút.
+## 3. Acceptance Criteria
+- `ac-1`: Domain SRS thuần tính lịch ôn (`forgot`/`hard`/`good`), trích xuất thẻ từ bài học, dựng hàng đợi ôn 3 phút, parse bộ thẻ dán/file và tính chuỗi ngày `T2–CN`.
+- `ac-2`: Storage/backup nâng lên `storageVersion: 6` tương thích ngược `v3/v4/v5 -> v6`; nút `+ Ôn tập` hoạt động ngay trên từ vựng, cụm câu, câu ví dụ trong `SectionRenderer` và `GuidedShadowing`.
+- `ac-3`: Phiên ôn nhanh 3 phút active recall chạy từ `TodayPage` & `App.tsx`; toàn bộ test, lint và build pass.
+- `ac-4`: Modal tạo bộ thẻ hỗ trợ Nhập tay, Dán danh sách (Word/Excel/Docs), Nhập file (CSV/JSON) tới 5000 thẻ tự tạo; dải `T2–CN` trên `TodayPage` cập nhật khi hoàn tất ôn thẻ.
 
-## 4. Architectural & Safety Constraints (Ràng buộc Kiến trúc & An toàn)
-- Bảo đảm ranh giới kiến trúc và tính toàn vẹn của mã nguồn.
-- Giữ vững các invariant hiện tại, tuân thủ TDD và phòng ngừa hồi quy (regression).
-- Mọi thay đổi tuân thủ AGENTS.md và các guide trong .harnix/spec/guides/ của dự án, và không để lọt rò rỉ bảo mật.
+## 4. Non-goals
+- Không đồng bộ server hay yêu cầu tài khoản.
+- Chưa tích hợp STT hoặc AI Coach (thuộc P2).

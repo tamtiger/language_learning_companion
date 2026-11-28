@@ -100,9 +100,51 @@ const ProgressBackupV4Schema = ProgressEnvelopeV4Schema.extend({
   exportedAt: z.string().datetime()
 }).strict()
 
-export const ProgressEnvelopeSchema = z.object({
+export const SrsCardStateSchema = z.object({
+  box: z.number().int().nonnegative(),
+  intervalDays: z.number().int().nonnegative(),
+  easeFactor: z.number().min(1.3).max(3.0),
+  lapses: z.number().int().nonnegative(),
+  lastReviewedAt: z.string().datetime(),
+  nextReviewAt: z.string().datetime()
+}).strict()
+
+export const CustomDeckCardSchema = z.object({
+  id: z.string().min(1),
+  front: z.string().min(1),
+  back: z.string().min(1)
+}).strict()
+
+export const CustomDeckSchema = z.object({
+  deckId: z.string().min(1),
+  name: z.string().min(1),
+  createdAt: z.string().datetime(),
+  cards: z.array(CustomDeckCardSchema)
+}).strict()
+
+export const DailyStreakSchema = z.object({
+  currentDays: z.number().int().nonnegative(),
+  lastStudyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  activeWeekDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+}).strict()
+
+export const ProgressEnvelopeV5Schema = z.object({
   storageVersion: z.literal(5),
   lessonProgress: z.record(LessonProgressSchema),
+  settings: z.object({ theme: z.enum(['dark', 'light']) }).strict()
+}).strict()
+
+const ProgressBackupV5Schema = ProgressEnvelopeV5Schema.extend({
+  exportedAt: z.string().datetime()
+}).strict()
+
+export const ProgressEnvelopeSchema = z.object({
+  storageVersion: z.literal(6),
+  lessonProgress: z.record(LessonProgressSchema),
+  srsProgress: z.record(SrsCardStateSchema),
+  savedCardIds: z.array(z.string().min(1)),
+  customDecks: z.array(CustomDeckSchema),
+  dailyStreak: DailyStreakSchema,
   settings: z.object({ theme: z.enum(['dark', 'light']) }).strict()
 }).strict()
 
@@ -125,8 +167,26 @@ function formatZodError(error: z.ZodError): string {
     .join('\n')
 }
 
-function migrateV3Envelope(legacy: z.infer<typeof ProgressEnvelopeV3Schema>): ProgressEnvelope {
+function emptyV6Fields() {
+  return {
+    srsProgress: {},
+    savedCardIds: [],
+    customDecks: [],
+    dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] }
+  }
+}
+
+function migrateV5Envelope(legacy: z.infer<typeof ProgressEnvelopeV5Schema>): ProgressEnvelope {
   return ProgressEnvelopeSchema.parse({
+    storageVersion: 6,
+    lessonProgress: legacy.lessonProgress,
+    settings: legacy.settings,
+    ...emptyV6Fields()
+  })
+}
+
+function migrateV3Envelope(legacy: z.infer<typeof ProgressEnvelopeV3Schema>): ProgressEnvelope {
+  return migrateV5Envelope(ProgressEnvelopeV5Schema.parse({
     storageVersion: 5,
     settings: legacy.settings,
     lessonProgress: Object.fromEntries(
@@ -139,11 +199,11 @@ function migrateV3Envelope(legacy: z.infer<typeof ProgressEnvelopeV3Schema>): Pr
         }
       ])
     )
-  })
+  }))
 }
 
 function migrateV4Envelope(legacy: z.infer<typeof ProgressEnvelopeV4Schema>): ProgressEnvelope {
-  return ProgressEnvelopeSchema.parse({
+  return migrateV5Envelope(ProgressEnvelopeV5Schema.parse({
     storageVersion: 5,
     settings: legacy.settings,
     lessonProgress: Object.fromEntries(
@@ -161,7 +221,7 @@ function migrateV4Envelope(legacy: z.infer<typeof ProgressEnvelopeV4Schema>): Pr
         }
       ])
     )
-  })
+  }))
 }
 
 /**
@@ -175,10 +235,16 @@ export function migrateProgressEnvelope(input: unknown): EnvelopeMigrationResult
       return { success: false, error: formatZodError(versionResult.error) }
     }
 
-    if (versionResult.data.storageVersion === 5) {
+    if (versionResult.data.storageVersion === 6) {
       const result = ProgressEnvelopeSchema.safeParse(input)
       return result.success
         ? { success: true, data: result.data }
+        : { success: false, error: formatZodError(result.error) }
+    }
+    if (versionResult.data.storageVersion === 5) {
+      const result = ProgressEnvelopeV5Schema.safeParse(input)
+      return result.success
+        ? { success: true, data: migrateV5Envelope(result.data) }
         : { success: false, error: formatZodError(result.error) }
     }
     if (versionResult.data.storageVersion === 4) {
@@ -220,13 +286,15 @@ export function parseBackup(input: unknown): BackupParseResult {
     const versionResult = z.object({ storageVersion: z.number().int() }).passthrough().safeParse(candidate)
     if (!versionResult.success) return { success: false, error: formatZodError(versionResult.error) }
 
-    const backupResult = versionResult.data.storageVersion === 5
+    const backupResult = versionResult.data.storageVersion === 6
       ? ProgressBackupSchema.safeParse(candidate)
-      : versionResult.data.storageVersion === 4
-        ? ProgressBackupV4Schema.safeParse(candidate)
-        : versionResult.data.storageVersion === 3
-          ? ProgressBackupV3Schema.safeParse(candidate)
-          : null
+      : versionResult.data.storageVersion === 5
+        ? ProgressBackupV5Schema.safeParse(candidate)
+        : versionResult.data.storageVersion === 4
+          ? ProgressBackupV4Schema.safeParse(candidate)
+          : versionResult.data.storageVersion === 3
+            ? ProgressBackupV3Schema.safeParse(candidate)
+            : null
     if (!backupResult) {
       return {
         success: false,

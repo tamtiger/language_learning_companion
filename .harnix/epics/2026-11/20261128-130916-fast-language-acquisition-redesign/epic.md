@@ -13,14 +13,14 @@ Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả re
 
 ## Next task
 
-- `20261128-130918-p1-chunk-vocab-srs` — P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày (`planning`)
+- `20261128-130919-p1-fluency-drill-and-listening-player` — P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player (`planning`)
 
 ## Members (5 tasks)
 
 | # | Task ID | Title | Mode | Status |
 |---|---------|-------|------|--------|
 | 1 | `20261128-130917-p0-frictionless-practice-ux` | P0: Cắt ma sát UI, đưa thực hành lên màn hình đầu và sửa GuidedShadowing | `full` | `completed` |
-| 2 | `20261128-130918-p1-chunk-vocab-srs` | P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày | `full` | `planning` |
+| 2 | `20261128-130918-p1-chunk-vocab-srs` | P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày | `full` | `completed` |
 | 3 | `20261128-130919-p1-fluency-drill-and-listening-player` | P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player | `full` | `planning` |
 | 4 | `20261128-130920-p2-stt-and-opt-in-ai-coach` | P2: Phản hồi sửa lỗi thực chất bằng Local STT và Opt-in AI Coach | `full` | `planning` |
 | 5 | `20261128-130921-p3-real-material-tracks-and-multilang-core` | P3: Nội dung 80/20, học từ tài liệu thật và kiến trúc đa ngôn ngữ | `full` | `planning` |
@@ -35,8 +35,8 @@ Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả re
 
 ### 2. `20261128-130918-p1-chunk-vocab-srs` — P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày
 
-- **Trạng thái:** `planning`
-- **Mục tiêu:** Xây dựng hệ thống Spaced Repetition (SRS) ở cấp độ cụm câu (sentence chunks) và từ vựng, tự động gom từ bài học cộng thêm nút lưu cụm khó để tạo phiên ôn tập chủ động (active recall) 3 phút mỗi ngày ngay trên TodayPage.
+- **Trạng thái:** `completed`
+- **Mục tiêu:** Xây dựng hệ thống Spaced Repetition (SRS) ở cấp độ cụm câu (sentence chunks) và từ vựng, tự động gom từ bài học cộng thêm nút '+ Ôn tập' 1-click và tạo bộ thẻ 3 cách (Nhập tay, Dán danh sách, Nhập file) để chạy phiên ôn tập chủ động 3 phút mỗi ngày kèm chuỗi ngày học nhẹ T2–CN ngay trên TodayPage.
 - **Tiêu chí nghiệm thu:** 4 tiêu chí
 
 ### 3. `20261128-130919-p1-fluency-drill-and-listening-player` — P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player

@@ -65,6 +65,17 @@ describe('capability-first app shell', () => {
     expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
   })
 
+  it('launches the 3-minute SRS review session from Today and navigates back cleanly', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /ôn thẻ srs/i }))
+    expect(screen.getByRole('heading', { name: /ôn nhanh 3 phút/i })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /quay lại today/i }))
+    expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
+  })
+
   it('keeps axe color contrast enabled and has no detectable accessibility violations', async () => {
     const { container } = render(<App />)
     const result = await axe.run(container)

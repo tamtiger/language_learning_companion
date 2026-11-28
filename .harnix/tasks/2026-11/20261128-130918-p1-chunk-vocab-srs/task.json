@@ -5,9 +5,9 @@
   "epicId": "20261128-130916-fast-language-acquisition-redesign",
   "title": "P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày",
   "mode": "full",
-  "status": "planning",
-  "checkpoint": "planning",
-  "goal": "Xây dựng hệ thống Spaced Repetition (SRS) ở cấp độ cụm câu (sentence chunks) và từ vựng, tự động gom từ bài học cộng thêm nút lưu cụm khó để tạo phiên ôn tập chủ động (active recall) 3 phút mỗi ngày ngay trên TodayPage.",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Xây dựng hệ thống Spaced Repetition (SRS) ở cấp độ cụm câu (sentence chunks) và từ vựng, tự động gom từ bài học cộng thêm nút '+ Ôn tập' 1-click và tạo bộ thẻ 3 cách (Nhập tay, Dán danh sách, Nhập file) để chạy phiên ôn tập chủ động 3 phút mỗi ngày kèm chuỗi ngày học nhẹ T2–CN ngay trên TodayPage.",
   "nonGoals": [
     "Không gửi dữ liệu thẻ học lên server",
     "Chưa tích hợp STT hoặc AI chấm câu (P2)"
@@ -15,34 +15,65 @@
   "acceptanceCriteria": [
     {
       "id": "ac-1",
-      "text": "Domain SRS thuần (nhận clock) tính lịch ôn và phân loại trạng thái nhớ (Quên / Khó / Nhớ tốt) cho từng cụm câu/từ vựng từ dữ liệu bài học.",
-      "status": "pending",
-      "evidenceIds": []
+      "text": "Domain SRS thuần (nhận clock) tính lịch ôn cho 3 mức (Quên / Khó / Nhớ tốt), trích xuất thẻ từ bài học, dựng hàng đợi ôn 3 phút và tính chuỗi ngày học T2–CN.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-srs-focused-1"
+      ]
     },
     {
       "id": "ac-2",
-      "text": "Lưu trữ tiến độ SRS tương thích ngược với local storage/backup v5 và có nút 'Lưu để ôn' ngay trên các cụm câu/từ vựng trong SectionRenderer và GuidedShadowing.",
-      "status": "pending",
-      "evidenceIds": []
+      "text": "Nâng cấp schema lưu trữ và backup lên storageVersion: 6 (tương thích ngược v3/v4/v5 -> v6) giữ srsProgress, savedCardIds, customDecks và dailyStreak hoàn toàn cục bộ; thêm nút '+ Ôn tập' 1-click trên từ vựng, cụm câu, câu ví dụ trong SectionRenderer và GuidedShadowing.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-srs-focused-1"
+      ]
     },
     {
       "id": "ac-3",
-      "text": "Phiên ôn nhanh 3 phút dạng active recall (nghe/gợi ý tiếng Việt -> tự nói hoặc gõ lại cụm tiếng Anh) hoạt động từ TodayPage; toàn bộ test, lint và build pass.",
-      "status": "pending",
-      "evidenceIds": []
+      "text": "Phiên ôn nhanh 3 phút dạng active recall (gợi ý tiếng Việt + audio mẫu -> gõ/nói thử -> hiện đáp án -> chấm Quên/Khó/Nhớ tốt) hoạt động từ TodayPage; toàn bộ test, lint và build pass.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-build-lint-2",
+        "ev-chk-srs-focused-1"
+      ]
     },
     {
       "id": "ac-4",
-      "text": "Hỗ trợ nút '+ Ôn tập' 1-click trên cả từ vựng, cụm câu lẫn câu ví dụ trong bài học; cho phép tự tạo bộ thẻ cá nhân bằng 3 cách (Nhập tay, Dán danh sách từ Word/Excel/Docs, Nhập file CSV/JSON); hiển thị chuỗi ngày học nhẹ (T2–CN) ghi nhận khi hoàn tất phiên ôn thẻ 3 phút.",
-      "status": "pending",
-      "evidenceIds": []
+      "text": "Hỗ trợ tự tạo bộ thẻ cá nhân bằng 3 cách (Nhập tay, Dán danh sách từ Word/Excel/Docs, Nhập file CSV/JSON) với giới hạn tối đa 5000 thẻ tự tạo; hiển thị chuỗi ngày học nhẹ (T2–CN) cập nhật khi hoàn tất phiên ôn thẻ.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-srs-focused-1"
+      ]
     }
   ],
   "relevantPaths": [
-    "src/domain/progress/progress.ts",
+    "CHANGELOG.md",
+    "package-lock.json",
+    "package.json",
+    "scripts/check-release.mjs",
+    "src/app/App.test.tsx",
+    "src/app/App.tsx",
+    "src/domain/progress/srs.test.ts",
+    "src/domain/progress/srs.ts",
+    "src/features/lesson/SectionRenderer.test.tsx",
     "src/features/lesson/SectionRenderer.tsx",
+    "src/features/practice/CustomDeckModal.tsx",
+    "src/features/practice/GuidedShadowing.test.tsx",
+    "src/features/practice/GuidedShadowing.tsx",
+    "src/features/practice/SrsReviewSession.test.tsx",
+    "src/features/practice/SrsReviewSession.tsx",
+    "src/features/settings/Settings.test.tsx",
+    "src/features/settings/Settings.tsx",
+    "src/features/today/TodayPage.test.tsx",
     "src/features/today/TodayPage.tsx",
+    "src/infrastructure/storage/progress_storage.test.ts",
     "src/infrastructure/storage/progress_storage.ts",
+    "src/shared/hooks/use_app_store.test.ts",
     "src/shared/hooks/use_app_store.ts",
     "src/types/progress.ts"
   ],
@@ -53,8 +84,8 @@
   "validationPlan": [
     {
       "id": "chk-srs-focused",
-      "description": "Kiểm thử domain SRS, storage migration và luồng ôn nhanh trên TodayPage",
-      "command": "npx vitest run src/domain/progress/progress.test.ts src/infrastructure/storage/progress_storage.test.ts src/features/today/TodayPage.test.tsx",
+      "description": "Kiểm thử domain SRS, storage v6 migration, nút + Ôn tập, phiên ôn 3 phút, bộ thẻ 3 cách và TodayPage",
+      "command": "npx vitest run src/domain/progress/srs.test.ts src/infrastructure/storage/progress_storage.test.ts src/shared/hooks/use_app_store.test.ts src/features/settings/Settings.test.tsx src/features/lesson/SectionRenderer.test.tsx src/features/practice/GuidedShadowing.test.tsx src/features/practice/SrsReviewSession.test.tsx src/features/today/TodayPage.test.tsx src/app/App.test.tsx",
       "scope": "focused",
       "required": true,
       "criterionIds": [
@@ -64,28 +95,15 @@
         "ac-4"
       ],
       "inputs": [
+        "src/app/**",
         "src/domain/progress/**",
         "src/features/lesson/**",
+        "src/features/practice/**",
+        "src/features/settings/**",
         "src/features/today/**",
         "src/infrastructure/storage/**",
         "src/shared/hooks/**",
         "src/types/**"
-      ]
-    },
-    {
-      "id": "check-suite",
-      "description": "Chạy toàn bộ Vitest suite của dự án",
-      "command": "npm run test",
-      "scope": "full",
-      "required": true,
-      "criterionIds": [
-        "ac-1",
-        "ac-2",
-        "ac-3",
-        "ac-4"
-      ],
-      "inputs": [
-        "**"
       ]
     },
     {
@@ -104,11 +122,24 @@
         "scripts/**",
         "src/**"
       ]
+    },
+    {
+      "id": "check-suite",
+      "description": "Chạy toàn bộ Vitest suite của dự án",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "**"
+      ]
     }
   ],
-  "evidence": [],
-  "createdAt": "2026-11-28T13:09:16.191+07:00",
-  "updatedAt": "2026-11-28T13:56:36.496+07:00",
   "decisions": [
     {
       "id": "dec-ffs-1",
@@ -120,5 +151,57 @@
       "text": "Thiết kế một lần nâng cấp lên storageVersion: 6 ngay tại P1a (migrate sạch v3/v4/v5 -> v6) để dùng chung cho cả P1a, P2 và P3",
       "rationale": "Tránh sinh ra 3 tầng migration liên tiếp (v6 -> v7 -> v8) do Zod schema .strict() trong progress_storage.ts."
     }
-  ]
+  ],
+  "residualRisks": [
+    {
+      "id": "risk-v6-migration",
+      "severity": "medium",
+      "text": "Cần giữ test migrate backward-compatible v3/v4/v5 -> v6 và quarantine cho future version (>=7) trong progress_storage.test.ts và use_app_store.test.ts."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-build-lint-1",
+      "checkId": "chk-build-lint",
+      "recordedAt": "2026-11-28T15:36:55.327+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "lint, tsc/vite build, and check-release v1.3.0 passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "8d55e47c33329d27b70e5306fde15b8786b6b539cede3d1a72b915baef386cd1"
+    },
+    {
+      "id": "ev-chk-build-lint-2",
+      "checkId": "chk-build-lint",
+      "recordedAt": "2026-11-28T15:37:43.718+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "lint, tsc/vite build, and check-release v1.3.0 passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "a3eedc494e1482ea72506fc4e67452f3649b5ec84a51d42c6d8fe44977846645"
+    },
+    {
+      "id": "ev-chk-srs-focused-1",
+      "checkId": "chk-srs-focused",
+      "recordedAt": "2026-11-28T15:37:56.877+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "All 9 P1a focused test files (61 tests) passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "f5038b0ffc67b034858f6db81e01785a83589675f477d1e991b08628d8afb016"
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-11-28T15:38:33.612+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "Full vitest test suite passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "30b2a93634add6bc9cf7257a30678b17f84fe4b96bf55d53522b646558ef94f6"
+    }
+  ],
+  "createdAt": "2026-11-28T13:09:16.191+07:00",
+  "updatedAt": "2026-11-28T15:38:35.437+07:00",
+  "completedAt": "2026-11-28T15:38:35.437+07:00"
 }

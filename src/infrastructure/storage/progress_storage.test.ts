@@ -32,8 +32,8 @@ function measuredAttempt() {
   }
 }
 
-describe('progress storage v5', () => {
-  it('rejects v2 and migrates a valid v3 backup without learner output', () => {
+describe('progress storage v6', () => {
+  it('rejects v2 and migrates a valid v3 backup into v6 without learner output', () => {
     expect(ProgressEnvelopeSchema.safeParse({
       storageVersion: 2,
       lessonProgress: {},
@@ -55,8 +55,11 @@ describe('progress storage v5', () => {
     const migrated = parseBackup(legacy)
     expect(migrated.success).toBe(true)
     if (migrated.success) {
-      expect(migrated.data.storageVersion).toBe(5)
+      expect(migrated.data.storageVersion).toBe(6)
       expect(migrated.data.lessonProgress.mission.recentAttempts[0].process).toBeNull()
+      expect(migrated.data.savedCardIds).toEqual([])
+      expect(migrated.data.customDecks).toEqual([])
+      expect(migrated.data.dailyStreak.currentDays).toBe(0)
     }
   })
 
@@ -70,8 +73,12 @@ describe('progress storage v5', () => {
       recentAttempts: [measuredAttempt()]
     }
     const result = ProgressEnvelopeSchema.safeParse({
-      storageVersion: 5,
+      storageVersion: 6,
       lessonProgress: { mission: progress },
+      srsProgress: {},
+      savedCardIds: [],
+      customDecks: [],
+      dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
       settings: { theme: 'dark' }
     })
 
@@ -86,15 +93,37 @@ describe('progress storage v5', () => {
     expect(ProgressEnvelopeSchema.safeParse(missingWordCount).success).toBe(false)
   })
 
-  it('exports only strict allowlisted metadata', () => {
+  it('exports only strict allowlisted metadata including SRS and custom decks', () => {
     const envelope = ProgressEnvelopeSchema.parse({
-      storageVersion: 5,
+      storageVersion: 6,
       lessonProgress: {
         mission: {
           ...createEmptyLessonProgress(),
           attemptCount: 1,
           recentAttempts: [measuredAttempt()]
         }
+      },
+      srsProgress: {
+        'chunk:mission:c1': {
+          box: 1,
+          intervalDays: 1,
+          easeFactor: 2.5,
+          lapses: 0,
+          lastReviewedAt: '2026-11-28T08:00:00.000Z',
+          nextReviewAt: '2026-11-29T08:00:00.000Z'
+        }
+      },
+      savedCardIds: ['chunk:mission:c1'],
+      customDecks: [{
+        deckId: 'deck-1',
+        name: 'Daily verbs',
+        createdAt: '2026-11-28T08:00:00.000Z',
+        cards: [{ id: 'custom:deck-1:1', front: 'roll back', back: 'khôi phục lại' }]
+      }],
+      dailyStreak: {
+        currentDays: 1,
+        lastStudyDate: '2026-11-28',
+        activeWeekDates: ['2026-11-28']
       },
       settings: { theme: 'dark' }
     })
@@ -126,10 +155,14 @@ describe('progress storage v5', () => {
     }
     const attempt = { ...measuredAttempt(), process }
     const valid = ProgressEnvelopeSchema.safeParse({
-      storageVersion: 5,
+      storageVersion: 6,
       lessonProgress: {
         mission: { ...createEmptyLessonProgress(), attemptCount: 1, recentAttempts: [attempt] }
       },
+      srsProgress: {},
+      savedCardIds: [],
+      customDecks: [],
+      dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
       settings: { theme: 'dark' }
     })
     expect(valid.success).toBe(true)
@@ -137,15 +170,19 @@ describe('progress storage v5', () => {
     const unsafe = structuredClone(attempt) as Record<string, unknown>
     unsafe.audioUrl = 'blob:private-recording'
     expect(ProgressEnvelopeSchema.safeParse({
-      storageVersion: 5,
+      storageVersion: 6,
       lessonProgress: {
         mission: { ...createEmptyLessonProgress(), attemptCount: 1, recentAttempts: [unsafe] }
       },
+      srsProgress: {},
+      savedCardIds: [],
+      customDecks: [],
+      dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
       settings: { theme: 'dark' }
     }).success).toBe(false)
   })
 
-  it('migrates a v4 backup with no active process evidence into v5', () => {
+  it('migrates v4 and v5 backups into v6 cleanly', () => {
     const legacyProcess = {
       perceptionPretestCorrect: 2,
       perceptionPretestTotal: 4,
@@ -162,7 +199,7 @@ describe('progress storage v5', () => {
     }
     const legacyProgress = structuredClone(createEmptyLessonProgress()) as unknown as Record<string, unknown>
     delete legacyProgress.activeProcessEvidence
-    const legacy = {
+    const legacyV4 = {
       storageVersion: 4,
       exportedAt: '2026-08-18T10:00:00.000Z',
       lessonProgress: {
@@ -174,12 +211,32 @@ describe('progress storage v5', () => {
       },
       settings: { theme: 'dark' }
     }
-    const migrated = parseBackup(legacy)
-    expect(migrated.success).toBe(true)
-    if (migrated.success) {
-      expect(migrated.data.storageVersion).toBe(5)
-      expect(migrated.data.lessonProgress.mission.activeProcessEvidence).toBeNull()
-      expect(migrated.data.lessonProgress.mission.recentAttempts[0].process?.listenBackChecklistCompleted).toBe(false)
+    const migratedV4 = parseBackup(legacyV4)
+    expect(migratedV4.success).toBe(true)
+    if (migratedV4.success) {
+      expect(migratedV4.data.storageVersion).toBe(6)
+      expect(migratedV4.data.lessonProgress.mission.activeProcessEvidence).toBeNull()
+      expect(migratedV4.data.lessonProgress.mission.recentAttempts[0].process?.listenBackChecklistCompleted).toBe(false)
+    }
+
+    const legacyV5 = {
+      storageVersion: 5,
+      exportedAt: '2026-08-28T10:00:00.000Z',
+      lessonProgress: {
+        mission: {
+          ...createEmptyLessonProgress(),
+          attemptCount: 1,
+          recentAttempts: [measuredAttempt()]
+        }
+      },
+      settings: { theme: 'light' }
+    }
+    const migratedV5 = parseBackup(legacyV5)
+    expect(migratedV5.success).toBe(true)
+    if (migratedV5.success) {
+      expect(migratedV5.data.storageVersion).toBe(6)
+      expect(migratedV5.data.settings.theme).toBe('light')
+      expect(migratedV5.data.savedCardIds).toEqual([])
     }
   })
 
@@ -215,18 +272,23 @@ describe('progress storage v5', () => {
 
     expect(migrated.success).toBe(true)
     if (migrated.success) {
+      expect(migrated.data.storageVersion).toBe(6)
       expect(migrated.data.lessonProgress.mission.activeProcessEvidence).toBeNull()
       expect(migrated.data.lessonProgress.mission.recentAttempts[0].process?.listenBackChecklistCompleted).toBe(false)
       expect(() => createBackup(migrated.data, '2026-08-18T10:00:00.000Z')).not.toThrow()
     }
 
     expect(migrateProgressEnvelope({
-      storageVersion: 5,
+      storageVersion: 6,
       lessonProgress: { mission: { status: 'completed' } },
+      srsProgress: {},
+      savedCardIds: [],
+      customDecks: [],
+      dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
       settings: { theme: 'dark' }
     }).success).toBe(false)
     expect(migrateProgressEnvelope({
-      storageVersion: 6,
+      storageVersion: 7,
       lessonProgress: {},
       settings: { theme: 'dark' }
     }).success).toBe(false)

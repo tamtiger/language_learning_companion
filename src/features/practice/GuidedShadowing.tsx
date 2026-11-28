@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { LearningLoopV1 } from '../../content/schema'
+import { useAppStore } from '../../shared/hooks/use_app_store'
 import { ModelAudioPlayer } from './ModelAudioPlayer'
 
 const STEP_LABEL: Record<LearningLoopV1['shadowingSteps'][number], string> = {
@@ -26,7 +27,8 @@ function buildVariationPreview(
   })
 }
 
-export function GuidedShadowing({ chunks, steps, onComplete }: {
+export function GuidedShadowing({ lessonId, chunks, steps, onComplete }: {
+  lessonId?: string
   chunks: LearningLoopV1['chunks']
   steps: LearningLoopV1['shadowingSteps']
   onComplete: (stepIds: string[]) => void
@@ -34,9 +36,14 @@ export function GuidedShadowing({ chunks, steps, onComplete }: {
   const [stepIndex, setStepIndex] = useState(0)
   const [chunkIndex, setChunkIndex] = useState(0)
   const [slotValues, setSlotValues] = useState<Record<string, string>>({})
+  const savedCardIds = useAppStore((state) => state.savedCardIds)
+  const toggleSavedCard = useAppStore((state) => state.toggleSavedCard)
+
   const step = steps[stepIndex]
   const safeChunkIndex = Math.min(chunkIndex, Math.max(0, chunks.length - 1))
   const chunk = chunks[safeChunkIndex]
+  const chunkCardId = lessonId ? `chunk:${lessonId}:${chunk.id}` : null
+  const isSaved = chunkCardId ? savedCardIds.includes(chunkCardId) : false
   const last = stepIndex === steps.length - 1
   const transcriptVisible = step === 'chunk-shadow' || step === 'full-shadow'
   const chunkVisible = transcriptVisible || step === 'variation'
@@ -51,10 +58,26 @@ export function GuidedShadowing({ chunks, steps, onComplete }: {
           <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Luyện theo cụm câu</p>
           <h3 id="shadowing-title" className="mt-1 text-xl font-black">{STEP_LABEL[step]}</h3>
         </div>
-        <p aria-live="polite" className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-300">
-          <span className="rounded-md bg-zinc-800 px-2 py-1">Chunk {safeChunkIndex + 1}/{chunks.length}</span>
-          <span className="rounded-md bg-zinc-800 px-2 py-1">Bước {stepIndex + 1}/{steps.length}</span>
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {chunkCardId && (
+            <button
+              type="button"
+              aria-pressed={isSaved}
+              aria-label={isSaved ? 'Đã lưu ôn cụm câu này' : '+ Ôn tập cụm câu này'}
+              onClick={() => toggleSavedCard(chunkCardId)}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold ${isSaved
+                ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
+                : 'border-zinc-700 text-zinc-200 hover:border-cyan-400/60 hover:text-cyan-200'}`}
+            >
+              {isSaved ? <BookmarkCheck aria-hidden="true" className="h-3.5 w-3.5" /> : <Bookmark aria-hidden="true" className="h-3.5 w-3.5" />}
+              {isSaved ? 'Đã lưu ôn' : '+ Ôn tập'}
+            </button>
+          )}
+          <p aria-live="polite" className="flex flex-wrap gap-2 text-xs font-semibold text-zinc-300">
+            <span className="rounded-md bg-zinc-800 px-2 py-1">Chunk {safeChunkIndex + 1}/{chunks.length}</span>
+            <span className="rounded-md bg-zinc-800 px-2 py-1">Bước {stepIndex + 1}/{steps.length}</span>
+          </p>
+        </div>
       </div>
 
       {chunks.length > 1 && (

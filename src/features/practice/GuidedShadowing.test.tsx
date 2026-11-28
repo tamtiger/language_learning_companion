@@ -46,4 +46,24 @@ describe('GuidedShadowing', () => {
     await user.click(screen.getByRole('button', { name: /hoàn thành sentence chunks/i }))
     expect(onComplete).toHaveBeenCalledWith(steps)
   })
+
+  it('allows saving the current chunk to SRS in one click when lessonId is provided', async () => {
+    const user = userEvent.setup()
+    const { useAppStore } = await import('../../shared/hooks/use_app_store')
+    useAppStore.getState().resetProgress()
+    const chunks: LearningLoopV1['chunks'] = [{
+      id: 'stand-chunk-1',
+      function: 'completed outcome',
+      text: 'Yesterday, I completed ___.',
+      meaning: 'Nêu kết quả đã hoàn thành.',
+      slots: ['work'],
+      modelAudio: { kind: 'speech-synthesis', text: 'Yesterday, I completed validation.', locale: 'en-US', voiceHints: ['English'] }
+    }]
+
+    render(<GuidedShadowing lessonId="daily-standup-b1" chunks={chunks} steps={['chunk-shadow']} onComplete={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /\+ ôn tập cụm câu này/i }))
+
+    expect(useAppStore.getState().savedCardIds).toContain('chunk:daily-standup-b1:stand-chunk-1')
+    expect(screen.getByRole('button', { name: /đã lưu ôn/i })).toBeTruthy()
+  })
 })

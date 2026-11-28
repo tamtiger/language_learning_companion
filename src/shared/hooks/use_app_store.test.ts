@@ -111,15 +111,36 @@ describe('v5 app store', () => {
     expect(JSON.stringify(progress)).not.toMatch(/responseText|audio|blob/i)
   })
 
-  it('round-trips v5 backup and rejects v2 without replacing state', () => {
+  it('round-trips v6 backup and rejects v2 without replacing state', () => {
     useAppStore.setState({
       lessonProgress: { mission: { ...createEmptyLessonProgress(), activePhase: 'performance' } }
     })
     const backup = createCapabilityBackup(useAppStore.getState(), '2026-08-18T09:00:00.000Z')
-    expect(backup.storageVersion).toBe(5)
+    expect(backup.storageVersion).toBe(6)
     expect(parseCapabilityBackup(JSON.stringify(backup))).toEqual({ success: true, data: backup })
     expect(parseCapabilityBackup({ ...backup, storageVersion: 2 }).success).toBe(false)
     expect(useAppStore.getState().lessonProgress.mission.activePhase).toBe('performance')
+  })
+
+  it('toggles saved SRS cards, records reviews, manages custom decks, and updates streak', () => {
+    const store = useAppStore.getState()
+    store.toggleSavedCard('chunk:daily-standup-b1:stand-chunk-1')
+    expect(useAppStore.getState().savedCardIds).toEqual(['chunk:daily-standup-b1:stand-chunk-1'])
+
+    store.recordSrsReview('chunk:daily-standup-b1:stand-chunk-1', 'good', new Date('2026-11-28T08:00:00.000Z'))
+    expect(useAppStore.getState().srsProgress['chunk:daily-standup-b1:stand-chunk-1']?.intervalDays).toBe(1)
+
+    const created = store.addCustomDeck('Standup verbs', [{ front: 'follow up', back: 'theo dõi tiếp' }], new Date('2026-11-28T08:00:00.000Z'))
+    expect(created).toBe(true)
+    expect(useAppStore.getState().customDecks).toHaveLength(1)
+
+    store.recordDailyStudyActivity(new Date(2026, 10, 28, 9, 0, 0))
+    expect(useAppStore.getState().dailyStreak.currentDays).toBe(1)
+
+    store.resetProgress()
+    expect(useAppStore.getState().savedCardIds).toEqual([])
+    expect(useAppStore.getState().customDecks).toEqual([])
+    expect(useAppStore.getState().dailyStreak.currentDays).toBe(0)
   })
 
   it('restart clears lesson progress including completed exercises', () => {
@@ -271,7 +292,7 @@ describe('v5 app store', () => {
     expect(() => createCapabilityBackup(useAppStore.getState(), '2026-08-18T09:00:00.000Z')).not.toThrow()
     expect(persistedWrites).toHaveLength(1)
     expect(persistedValue).toMatchObject({
-      version: 5,
+      version: 6,
       state: {
         theme: 'light',
         currentCefrLevel: 'B1',
@@ -344,15 +365,19 @@ describe('v5 app store', () => {
     await useAppStore.persist.rehydrate()
 
     useAppStore.getState().restoreEnvelope({
-      storageVersion: 5,
+      storageVersion: 6,
       lessonProgress: {},
+      srsProgress: {},
+      savedCardIds: [],
+      customDecks: [],
+      dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
       settings: { theme: 'light' }
     })
 
     expect(persistedWrites).toHaveLength(1)
     expect(persistedValue).not.toBe(futureValue)
     expect(persistedValue).toMatchObject({
-      version: 5,
+      version: 6,
       state: { theme: 'light', activeLessonId: null, lessonProgress: {} }
     })
   })
@@ -374,7 +399,7 @@ describe('v5 app store', () => {
 
     expect(persistedWrites).toHaveLength(2)
     expect(persistedValue).toMatchObject({
-      version: 5,
+      version: 6,
       state: {
         theme: 'light',
         currentCefrLevel: null,
@@ -451,7 +476,7 @@ describe('v5 app store', () => {
     useAppStore.getState().setTheme('light')
 
     expect(asyncWrites).toHaveLength(2)
-    expect(asyncWrites[1]).toMatchObject({ version: 5, state: { theme: 'light' } })
+    expect(asyncWrites[1]).toMatchObject({ version: 6, state: { theme: 'light' } })
   })
 
   it('ignores a stale async hydration failure after a newer valid hydration succeeds', async () => {
@@ -467,12 +492,16 @@ describe('v5 app store', () => {
           return new Promise((resolve) => { staleRequest.resolve = resolve })
         }
         return {
-          version: 5,
+          version: 6,
           state: {
             theme: 'dark',
             currentCefrLevel: null,
             activeLessonId: null,
-            lessonProgress: {}
+            lessonProgress: {},
+            srsProgress: {},
+            savedCardIds: [],
+            customDecks: [],
+            dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] }
           }
         }
       },
@@ -493,12 +522,12 @@ describe('v5 app store', () => {
         activeLessonId: 'future',
         lessonProgress: {}
       }
-    })
+    } as unknown as StorageValue<PersistedAppState | null>)
     await staleHydration
 
     useAppStore.getState().setTheme('light')
 
     expect(asyncWrites).toHaveLength(1)
-    expect(asyncWrites[0]).toMatchObject({ version: 5, state: { theme: 'light' } })
+    expect(asyncWrites[0]).toMatchObject({ version: 6, state: { theme: 'light' } })
   })
 })

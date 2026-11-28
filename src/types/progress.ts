@@ -9,3 +9,12 @@ export type {
   TransferAssessment,
   TransferReason
 } from '../domain/progress/progress'
+export type {
+  CustomDeck,
+  CustomDeckCard,
+  DailyStreak,
+  SrsCard,
+  SrsCardKind,
+  SrsCardState,
+  SrsRating
+} from '../domain/progress/srs'

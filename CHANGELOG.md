@@ -2,6 +2,18 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo cấu trúc của [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dự án hiện chưa phát hành version công khai.
 
+## [1.3.0] - 2026-11-28
+
+### Added
+
+- Xây dựng lõi **Chunk & Vocab SRS** (`src/domain/progress/srs.ts`) với 3 mức chấm nhớ (`Quên / Khó / Nhớ tốt`), trích xuất tự động từ vựng, cụm câu và câu ví dụ từ các bài học.
+- Thêm nút **+ Ôn tập** 1-click trên từ vựng, cụm câu và câu ví dụ trong `SectionRenderer` và `GuidedShadowing`.
+- Thêm phiên **Ôn nhanh 3 phút** dạng active recall (`SrsReviewSession`) cùng modal tạo bộ thẻ cá nhân 3 cách (**Nhập tay**, **Dán danh sách** từ Word/Excel/Docs, **Nhập từ file** CSV/JSON, tối đa 5.000 thẻ) và dải chuỗi ngày học `T2–CN` trên `Today`.
+
+### Changed
+
+- Nâng cấp `ProgressEnvelope` và `useAppStore` lên `storageVersion: 6`, giữ nguyên tương thích migrate ngược từ backup/state `v3`, `v4` và `v5`.
+
 ## [1.2.0] - 2026-11-28
 
 ### Added

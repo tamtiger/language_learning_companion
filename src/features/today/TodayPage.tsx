@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   ArrowRight,
   AudioLines,
@@ -6,10 +7,13 @@ import {
   Check,
   ChevronDown,
   Flag,
+  Flame,
   GraduationCap,
+  Layers,
   MessageCircleQuestion,
   MessageSquareQuote,
   Network,
+  Plus,
   RotateCcw,
   Target,
   Trophy,
@@ -23,12 +27,19 @@ import {
   type LessonProgress,
   type TodayQueueItem
 } from '../../domain/progress/progress'
+import {
+  buildDueSrsQueue,
+  buildSrsCardCatalog,
+  getCurrentWeekDays
+} from '../../domain/progress/srs'
 import { useAppStore } from '../../shared/hooks/use_app_store'
 import { CAPABILITY_LABELS } from '../catalog/CatalogPage'
+import { CustomDeckModal } from '../practice/CustomDeckModal'
 
 export interface TodayPageProps {
   onStartLesson: (lessonId: string) => void
   onStartQuickPractice?: (lessonId: string) => void
+  onStartSrsReview?: () => void
 }
 
 const KIND_LABEL = {
@@ -154,13 +165,15 @@ function buildWorkIntentCandidates(
   })
 }
 
-export function TodayPage({ onStartLesson, onStartQuickPractice }: TodayPageProps) {
-  const { lessons, lessonProgress, startLessonRepeat } = useAppStore()
+export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview }: TodayPageProps) {
+  const { lessons, lessonProgress, srsProgress, savedCardIds, customDecks, dailyStreak, startLessonRepeat } = useAppStore()
+  const [showDeckModal, setShowDeckModal] = useState(false)
+  const now = new Date()
   const queue = buildTodayQueue(lessons.map((lesson) => ({
     lessonId: lesson.lessonId,
     capabilityId: lesson.capabilities[0],
     hasPerformanceTask: lesson.performanceTask !== undefined
-  })), lessonProgress, new Date())
+  })), lessonProgress, now)
   const actionable = queue.filter((item) =>
     item.kind !== 'new' || lessons.find((lesson) => lesson.lessonId === item.lessonId)?.performanceTask
   )
@@ -175,14 +188,50 @@ export function TodayPage({ onStartLesson, onStartQuickPractice }: TodayPageProp
     ? buildMissionState(next.kind, lessonProgress[next.lessonId])
     : null
 
+  const srsCatalog = buildSrsCardCatalog(lessons, customDecks)
+  const srsQueue = buildDueSrsQueue(srsCatalog, savedCardIds, srsProgress, now, 10)
+  const weekDays = getCurrentWeekDays(dailyStreak, now)
+
   return (
     <section aria-labelledby="today-title" className="space-y-8 sm:space-y-10">
       <div className="border-b border-zinc-800 pb-6 sm:pb-8">
-        <p className="text-sm font-bold uppercase text-cyan-300">Chọn thời lượng phù hợp · đúng việc bạn sắp làm</p>
-        <h1 id="today-title" className="mt-2 max-w-3xl text-3xl font-black sm:text-4xl">Luyện việc thật hôm nay</h1>
-        <p className="mt-2 max-w-2xl text-zinc-300">Chỉ rảnh vài phút thì vào phiên nhanh cụm câu; có 10–15 phút thì hoàn tất tình huống thực tế.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-bold uppercase text-cyan-300">Chọn thời lượng phù hợp · đúng việc bạn sắp làm</p>
+            <h1 id="today-title" className="mt-2 max-w-3xl text-3xl font-black sm:text-4xl">Luyện việc thật hôm nay</h1>
+          </div>
+          <div aria-label="Chuỗi ngày học trong tuần" className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-3 text-xs font-bold">
+              <span className="inline-flex items-center gap-1 text-amber-300">
+                <Flame aria-hidden="true" className="h-4 w-4" />{dailyStreak.currentDays} ngày liên tiếp
+              </span>
+              <span className="text-zinc-400">Ôn thẻ / bài</span>
+            </div>
+            <ul className="mt-2 flex gap-1.5">
+              {weekDays.map((day) => (
+                <li
+                  key={day.date}
+                  className={`grid h-7 w-7 place-items-center rounded-md border text-xs font-bold ${day.active
+                    ? 'border-amber-400 bg-amber-400/20 text-amber-200'
+                    : day.isToday
+                      ? 'border-cyan-400/60 text-cyan-200'
+                      : 'border-zinc-800 text-zinc-400'}`}
+                >
+                  {day.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <p className="mt-2 max-w-2xl text-zinc-300">Chỉ rảnh vài phút thì ôn thẻ SRS hoặc vào phiên nhanh cụm câu; có 10–15 phút thì hoàn tất tình huống thực tế.</p>
 
-        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.85fr)] lg:items-stretch sm:mt-6">
+        {showDeckModal && (
+          <div className="mt-5">
+            <CustomDeckModal onClose={() => setShowDeckModal(false)} />
+          </div>
+        )}
+
+        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(19rem,0.9fr)] lg:items-stretch sm:mt-6">
           {nextLesson && next && mission ? (
             <div className="flex flex-col overflow-hidden rounded-lg border border-cyan-500/35 bg-zinc-900/75">
               <div className="border-b border-zinc-800 p-4 sm:p-5">
@@ -271,27 +320,49 @@ export function TodayPage({ onStartLesson, onStartQuickPractice }: TodayPageProp
             </div>
           )}
 
-          {quickSpokenLesson && (
-            <div className="flex flex-col justify-between rounded-lg border border-purple-500/35 bg-zinc-900/60 p-4 sm:p-5">
-              <div>
-                <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-amber-300">
-                  <Zap aria-hidden="true" className="h-4 w-4" />
-                  Ít thời gian · Vào nói ngay
-                </p>
-                <h2 className="mt-1 text-lg font-black text-white sm:text-xl">Phiên nhanh 3–5 phút</h2>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-                  Mở thẳng cụm câu phản xạ (<strong>{quickSpokenLesson.title}</strong>), nghe mẫu và thay dữ kiện nói ngay trong 1 click.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => (onStartQuickPractice ?? onStartLesson)(quickSpokenLesson.lessonId)}
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-3 font-bold text-white hover:bg-purple-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
-              >
-                Bắt đầu phiên nhanh <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </button>
+          <div className="flex flex-col justify-between gap-3 rounded-lg border border-purple-500/35 bg-zinc-900/60 p-4 sm:p-5">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-amber-300">
+                <Zap aria-hidden="true" className="h-4 w-4" />
+                Ít thời gian · Nhớ sâu & phản xạ
+              </p>
+              <h2 className="mt-1 text-lg font-black text-white sm:text-xl">Phiên nhanh 3–5 phút</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+                {srsQueue.usingSuggestedFallback
+                  ? `Có ${srsQueue.dueCards.length} cụm gợi ý sẵn sàng ôn active recall trong 3 phút.`
+                  : `Có ${srsQueue.dueCards.length} thẻ đến hạn ôn (${srsQueue.totalSaved} thẻ đã lưu).`}
+              </p>
             </div>
-          )}
+
+            <div className="space-y-2.5">
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => onStartSrsReview?.()}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-3.5 py-2.5 text-sm font-black text-zinc-950 hover:bg-cyan-300"
+                >
+                  <Layers aria-hidden="true" className="h-4 w-4" />Ôn thẻ SRS ({srsQueue.dueCards.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeckModal((open) => !open)}
+                  className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
+                >
+                  <Plus aria-hidden="true" className="h-4 w-4" />Bộ thẻ
+                </button>
+              </div>
+
+              {quickSpokenLesson && (
+                <button
+                  type="button"
+                  onClick={() => (onStartQuickPractice ?? onStartLesson)(quickSpokenLesson.lessonId)}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-purple-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
+                >
+                  Bắt đầu phiên nhanh ({quickSpokenLesson.title}) <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

@@ -38,7 +38,7 @@ describe('Settings data safety flows', () => {
     })], 'backup.json', { type: 'application/json' })
     await user.upload(screen.getByLabelText(/chọn file import/i), valid)
 
-    expect(await screen.findByText(/đã validate backup v5/i)).toBeTruthy()
+    expect(await screen.findByText(/đã validate backup v6/i)).toBeTruthy()
     const confirmImport = screen.getByRole('button', { name: /xác nhận import/i })
     expect(document.activeElement).toBe(confirmImport)
     expect(useAppStore.getState().lessonProgress['old-progress']).toBeTruthy()

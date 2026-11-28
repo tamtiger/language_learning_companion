@@ -55,6 +55,29 @@ describe('TodayPage job-first shortcuts', () => {
     expect(onStartQuickPractice).toHaveBeenCalledWith('daily-standup-b1')
   })
 
+  it('shows the T2–CN streak strip and launches the 3-minute SRS review and custom deck modal', async () => {
+    const user = userEvent.setup()
+    const onStartSrsReview = vi.fn()
+    useAppStore.getState().toggleSavedCard('chunk:daily-standup-b1:stand-chunk-1')
+    useAppStore.getState().recordDailyStudyActivity(new Date())
+
+    render(
+      <TodayPage
+        onStartLesson={() => undefined}
+        onStartQuickPractice={() => undefined}
+        onStartSrsReview={onStartSrsReview}
+      />
+    )
+
+    expect(screen.getByLabelText(/chuỗi ngày học trong tuần/i)).toBeTruthy()
+    expect(screen.getByText('T2')).toBeTruthy()
+    expect(screen.getByText('CN')).toBeTruthy()
+    expect(screen.getByText(/1 ngày liên tiếp/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /ôn thẻ srs/i }))
+    expect(onStartSrsReview).toHaveBeenCalledOnce()
+  })
+
   it('derives mission progress from the durable current phase', () => {
     useAppStore.setState({
       lessonProgress: {

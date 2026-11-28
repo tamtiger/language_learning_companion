@@ -90,7 +90,8 @@ export function LearningLoopProgress({ stage, pronunciationStatus }: {
   )
 }
 
-export function LearningLoopPractice({ loop, onComplete }: {
+export function LearningLoopPractice({ lessonId, loop, onComplete }: {
+  lessonId?: string
   loop: LearningLoopV1
   onComplete: (process: AttemptProcessEvidence, summary: LearningLoopSummary) => void
 }) {
@@ -152,7 +153,7 @@ export function LearningLoopPractice({ loop, onComplete }: {
       setTransitionError(null)
     }} />
   } else if (learningState.stage === 'guided-shadowing') {
-    practice = <GuidedShadowing chunks={loop.chunks} steps={loop.shadowingSteps} onComplete={(stepIds) => {
+    practice = <GuidedShadowing lessonId={lessonId} chunks={loop.chunks} steps={loop.shadowingSteps} onComplete={(stepIds) => {
       let nextState
       try {
         nextState = advanceLearningLoop(learningState, { type: 'COMPLETE_SHADOWING', stepIds })
