@@ -55,10 +55,12 @@ Completion count và streak chỉ là metadata phụ. App không suy diễn prof
 
 ## Offline-first và privacy
 
-- Toàn bộ learning flow chạy local-only trong browser.
-- Không account, cloud sync, server analytics, AI scoring hoặc paid API.
-- Audio, written response, transcript và free-text note chỉ sống trong session; không persist và không xuất backup.
-- Progress backup chỉ chứa allowlisted metadata, được validate trước khi import.
+- Toàn bộ learning flow cốt lõi chạy local-only trong browser (100% không phát sinh request mạng khi tắt opt-in).
+- Không bắt buộc account, cloud sync hay paid API.
+- Audio, written response, live STT transcript, WPM và phản hồi sửa câu chỉ sống trong session; không persist vào `ProgressEnvelope` và không xuất ra JSON backup.
+- **Opt-in Browser STT & AI Coach (tùy chọn):** người học có thể chủ động bật Speech-to-Text trình duyệt (tính WPM và đối chiếu từ khóa trong phiên) và/hoặc AI Coach (Local LLM endpoint hoặc BYOK HTTPS API key) để nhận 3 ý sửa lỗi, Personalized Rewrite và bảng nâng cấp cụm từ.
+- **Tách biệt bí mật:** cấu hình endpoint/model lưu cục bộ riêng biệt, BYOK API key chỉ giữ trong `sessionStorage` của phiên hiện tại và tuyệt đối không xuất ra file backup JSON; khi tắt hoặc lỗi mạng luôn fallback 100% cục bộ offline.
+- Progress backup (`storageVersion: 6`) chỉ chứa allowlisted metadata (`lessonProgress`, `srsProgress`, `savedCardIds`, `customDecks`, `dailyStreak`, `settings`), được validate trước khi import.
 - Media permission chỉ được hỏi sau thao tác rõ ràng của người dùng và luôn có timer-only fallback.
 - Model audio ưu tiên nguồn đóng gói có provenance; pilot hiện dùng speech
   synthesis tại thiết bị, được gắn nhãn rõ và không gửi text ra dịch vụ của app.
@@ -79,9 +81,10 @@ Completion count và streak chỉ là metadata phụ. App không suy diễn prof
 - Bốn mission đọc docs/log thuộc `technical-reading` và `technology-learning`
   chạy `ReadingLadderV1`: read once rồi ẩn source → trích action/constraint/evidence
   → explain/apply → unseen transfer → delayed retrieval bằng source mới.
-- Model audio cho chọn 0.85×/1×/1.15× và hiển thị requested locale. Đây là
+- Model audio cho chọn `0.75×/0.9×/1×/1.15×/1.25×`, hỗ trợ lặp đoạn `Lặp A–B`, `Ngắt nhịp 3s` và hiển thị requested locale. Đây là
   synthetic device voice exposure, không phải human accent sample hoặc bằng chứng
   người học đã nghe hiểu accent quốc tế.
+- Các công cụ tăng tốc tiếp thu cục bộ gồm **Chunk & Vocab SRS** (active recall 3 phút, tạo bộ thẻ 3 cách, chuỗi `T2–CN`), **Phản xạ 60–45–30s**, **Nghe điền nối âm**, **rút dần gợi ý Dễ/Vừa/Khó** và **Tra cứu nhanh 1–4 từ** (Speaking vs Writing + lỗi người Việt hay gặp).
 - Pronunciation trong capability loop chỉ dạy tối đa hai cue làm thay đổi khả
   năng nghe hiểu hoặc ý nghĩa; IPA hỗ trợ cue, không phải syllabus bắt buộc độc lập.
 - Schema v3 là authoring contract mới; JSON dưới `content/**/*.json` là executable source of truth.
@@ -113,7 +116,7 @@ capability flow chuẩn mà không làm mất progress V5.
 
 - Gamification là mục tiêu chính.
 - Dạy toàn bộ general English hoặc sản xuất hàng chục lesson trong một increment.
-- Upload dữ liệu học tập, thu âm hoặc response ra dịch vụ bên thứ ba.
+- Tự động upload dữ liệu học tập, thu âm hoặc response khi người dùng chưa bật opt-in AI Coach hoặc lưu bất kỳ API key nào vào progress backup.
 - Tự động tuyên bố người học đạt B1/B2/C1 từ self-rubric.
 
 ## Source of truth

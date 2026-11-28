@@ -530,4 +530,24 @@ describe('v5 app store', () => {
     expect(asyncWrites).toHaveLength(1)
     expect(asyncWrites[0]).toMatchObject({ version: 6, state: { theme: 'light' } })
   })
+
+  it('saves coach/lookup SRS cards without duplication and clears session BYOK keys on reset', () => {
+    useAppStore.getState().resetProgress()
+    const id1 = useAppStore.getState().saveCoachSrsCard(
+      'trade-off',
+      'Sự đánh đổi giữa hai phương án kỹ thuật.'
+    )
+    const id2 = useAppStore.getState().saveCoachSrsCard(
+      'trade-off',
+      'Trùng từ sẽ tái dùng thẻ cũ'
+    )
+    expect(id1).toBeTruthy()
+    expect(id2).toBe(id1)
+    expect(useAppStore.getState().savedCardIds).toContain(id1)
+    expect(useAppStore.getState().customDecks[0]?.cards).toHaveLength(1)
+
+    sessionStorage.setItem('language-companion-ai-byok-key-session', 'sk-temp')
+    useAppStore.getState().resetProgress()
+    expect(sessionStorage.getItem('language-companion-ai-byok-key-session')).toBeNull()
+  })
 })

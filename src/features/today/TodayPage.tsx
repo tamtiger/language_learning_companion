@@ -15,6 +15,7 @@ import {
   Network,
   Plus,
   RotateCcw,
+  Search,
   Target,
   Timer,
   Trophy,
@@ -36,6 +37,7 @@ import {
 import { useAppStore } from '../../shared/hooks/use_app_store'
 import { CAPABILITY_LABELS } from '../catalog/CatalogPage'
 import { CustomDeckModal } from '../practice/CustomDeckModal'
+import { PhraseLookupPanel } from '../practice/PhraseLookupPanel'
 
 export interface TodayPageProps {
   onStartLesson: (lessonId: string) => void
@@ -170,6 +172,7 @@ function buildWorkIntentCandidates(
 export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill }: TodayPageProps) {
   const { lessons, lessonProgress, srsProgress, savedCardIds, customDecks, dailyStreak, startLessonRepeat } = useAppStore()
   const [showDeckModal, setShowDeckModal] = useState(false)
+  const [showLookupModal, setShowLookupModal] = useState(false)
   const now = new Date()
   const queue = buildTodayQueue(lessons.map((lesson) => ({
     lessonId: lesson.lessonId,
@@ -230,6 +233,12 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
         {showDeckModal && (
           <div className="mt-5">
             <CustomDeckModal onClose={() => setShowDeckModal(false)} />
+          </div>
+        )}
+
+        {showLookupModal && (
+          <div className="mt-5">
+            <PhraseLookupPanel onClose={() => setShowLookupModal(false)} />
           </div>
         )}
 
@@ -364,14 +373,24 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => onStartFluencyDrill?.(quickSpokenLesson?.lessonId)}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-amber-400/50 bg-amber-400/15 px-3.5 py-2.5 text-sm font-bold text-amber-100 hover:bg-amber-400/25"
-              >
-                <Timer aria-hidden="true" className="h-4 w-4 shrink-0" />
-                Phản xạ 60–45–30s
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => onStartFluencyDrill?.(quickSpokenLesson?.lessonId)}
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-amber-400/50 bg-amber-400/15 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-400/25"
+                >
+                  <Timer aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  Phản xạ 60–45–30s
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowLookupModal((open) => !open)}
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
+                >
+                  <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  Tra cứu 1–4 từ
+                </button>
+              </div>
             </div>
           </div>
         </div>

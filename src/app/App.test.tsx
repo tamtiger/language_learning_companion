@@ -87,6 +87,17 @@ describe('capability-first app shell', () => {
     expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
   })
 
+  it('opens the 1-4 word contextual lookup panel from Today and looks up Speaking vs Writing differences', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /tra cứu 1–4 từ/i }))
+    expect(screen.getByRole('heading', { name: /tra cứu nhanh cụm 1–4 từ/i })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'trade-off' }))
+    expect(screen.getByText(/nói \(speaking\)/i)).toBeTruthy()
+    expect(screen.getByText(/viết \(writing\)/i)).toBeTruthy()
+  })
+
   it('keeps axe color contrast enabled and has no detectable accessibility violations', async () => {
     const { container } = render(<App />)
     const result = await axe.run(container)

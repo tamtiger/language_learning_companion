@@ -130,4 +130,57 @@ describe('SpokenResponse measured local capture', () => {
     expect(screen.getByText(/mục tiêu 45s/i)).toBeTruthy()
     expect(screen.getByText(/còn 45s/i)).toBeTruthy()
   })
+
+  it('keeps SpeechRecognition off by default and shows live transcript, WPM, and keywords when opted in', async () => {
+    const startMock = vi.fn()
+    const stopMock = vi.fn()
+    class FakeSpeechRecognition {
+      continuous = false
+      interimResults = false
+      lang = ''
+      onresult: ((event: unknown) => void) | null = null
+      onerror: ((event: unknown) => void) | null = null
+      start() {
+        startMock()
+        queueMicrotask(() => {
+          this.onresult?.({
+            results: [
+              { isFinal: true, 0: { transcript: 'Yesterday I resolved the payment blocker and scheduled deploy.' } }
+            ]
+          })
+        })
+      }
+      stop() { stopMock() }
+      abort() { stopMock() }
+    }
+    vi.stubGlobal('SpeechRecognition', FakeSpeechRecognition)
+
+    const user = userEvent.setup()
+    const onReady = vi.fn()
+    render(<SpokenResponse expectedKeywords={['blocker', 'deploy', 'owner']} onReady={onReady} />)
+
+    // Default opt-in is unchecked, SpeechRecognition is not started on timer-only unless checked
+    const sttToggle = screen.getByRole('checkbox', { name: /chép lời trực tiếp/i }) as HTMLInputElement
+    expect(sttToggle.checked).toBe(false)
+
+    await user.click(sttToggle)
+    await user.click(screen.getByRole('button', { name: /bắt đầu timer-only/i }))
+
+    expect(startMock).toHaveBeenCalledOnce()
+    await screen.findByLabelText(/bản chép lời trực tiếp/i)
+    expect(screen.getByText(/resolved the payment blocker/i)).toBeTruthy()
+    expect(screen.getByText(/từ khóa đạt: blocker, deploy/i)).toBeTruthy()
+
+    await waitFor(() => {
+      expect((screen.getByRole('button', { name: /tôi đã nói xong/i }) as HTMLButtonElement).disabled).toBe(false)
+    }, { timeout: 1_500 })
+    await user.click(screen.getByRole('button', { name: /tôi đã nói xong/i }))
+
+    expect(stopMock).toHaveBeenCalled()
+    expect(onReady).toHaveBeenCalledWith(expect.objectContaining({
+      kind: 'spoken',
+      transcript: 'Yesterday I resolved the payment blocker and scheduled deploy.'
+    }))
+    vi.unstubAllGlobals()
+  })
 })

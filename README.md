@@ -48,13 +48,14 @@ baseline → input → auto-check → performance → self-feedback
   kiện độc lập của task, gồm giới hạn hint và việc không dùng tiếng Việt, bản
   dịch hoặc model answer.
 
-### Speaking và writing
+### Speaking, writing, STT & AI Coach (Opt-in)
 
-- Trình soạn written response có đếm số từ.
-- Ghi âm cục bộ và nghe lại trong phiên hiện tại.
+- Trình soạn written response có đếm số từ; công cụ **Tra cứu 1–4 từ** phân biệt Speaking vs Writing + lỗi người Việt hay gặp + lưu SRS 1-click.
+- Ghi âm cục bộ và nghe lại trong phiên hiện tại; opt-in Speech-to-Text trình duyệt (tính WPM & đối chiếu từ khóa).
+- Phản hồi sửa câu 3 ý, **Personalized Rewrite** và bảng nâng cấp cụm từ ở chế độ offline cục bộ hoặc opt-in AI Coach (Local LLM / BYOK API key lưu riêng theo phiên `sessionStorage`).
 - Timer-only fallback khi microphone không khả dụng hoặc bị từ chối.
 - Rubric, independence signals và retry focus được lưu dưới dạng metadata;
-  response, transcript và audio không được persist.
+  response, transcript, audio và BYOK API key không bao giờ lưu vào progress backup.
 
 ### Technical reading ladder
 
@@ -81,18 +82,19 @@ perception pretest → training có feedback → posttest
 
 - Dạy 4–6 functional chunks theo chức năng giao tiếp, không bắt học IPA toàn bộ.
 - Chỉ hiện tối đa hai pronunciation cue có rủi ro làm sai nghĩa; IPA là ký hiệu hỗ trợ.
-- Model audio dùng Web Speech API tại máy, cho chọn 0.85×/1×/1.15× và ghi rõ
+- Model audio dùng Web Speech API tại máy, cho chọn `0.75×/0.9×/1×/1.15×/1.25×`, hỗ trợ lặp đoạn `Lặp A–B`, `Ngắt nhịp 3s` và ghi rõ
   requested locale. Đây là synthetic device voice, không phải human accent sample.
+- Hỗ trợ rút dần gợi ý 3 mức (`Dễ / Vừa / Khó`), **Phản xạ 60–45–30s**, **Nghe điền nối âm** và **Chunk/Vocab SRS** (active recall 3 phút, bộ thẻ 3 cách, chuỗi `T2–CN`).
 - Người học có thể bỏ qua perception nếu audio không phù hợp và vẫn làm nhiệm vụ.
 - App lưu count/flag của process, không lưu câu trả lời, transcript hoặc audio.
 
 ### Progress, review và backup
 
 - Resume section hoặc learning phase an toàn sau khi reload; output session-only không được phục dựng giả.
-- Lưu tối đa 50 attempt metadata gần nhất cho mỗi lesson.
+- Lưu tối đa 50 attempt metadata gần nhất cho mỗi lesson cùng dữ liệu SRS `storageVersion: 6`.
 - Tự đưa review đến hạn vào Today queue.
-- Export/import backup v5 bằng allowlisted metadata; backup v3/v4 được migrate
-  sang v5 qua cùng canonical migration, còn v1/v2 và future version bị từ chối.
+- Export/import backup v6 bằng allowlisted metadata; backup v3/v4/v5 được migrate
+  sang v6 qua cùng canonical migration, còn v1/v2 và future version bị từ chối.
 - Import có schema validation, preview và xác nhận trước khi thay state.
 - Dữ liệu malformed hoặc sai version bị từ chối theo cơ chế fail-closed.
 

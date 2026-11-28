@@ -4,12 +4,21 @@ import {
   startLocalAudioRecording,
   type LocalAudioSession
 } from '../lesson-player/media_recorder'
+import {
+  analyzeKeywordCoverage,
+  computeWordsPerMinute,
+  isSpeechRecognitionSupported,
+  startLiveSpeechRecognition,
+  type SpeechRecognitionHandle
+} from './speech_recognition'
 
 export interface SpokenAttemptSnapshot {
   kind: 'spoken'
   durationSeconds: number
-  wordCount: null
+  wordCount: number | null
   audioUrl: string | null
+  transcript?: string | null
+  wordsPerMinute?: number | null
   release?: () => void
 }
 
@@ -17,11 +26,13 @@ type CaptureState = 'idle' | 'running' | 'ready'
 
 export function SpokenResponse({
   targetSeconds,
+  expectedKeywords,
   onReady,
   onStarted,
   onListenedBack
 }: {
   targetSeconds?: number
+  expectedKeywords?: string[]
   onReady: (snapshot: SpokenAttemptSnapshot | null) => void
   onStarted?: () => void
   onListenedBack?: () => void
@@ -30,10 +41,16 @@ export function SpokenResponse({
   const [status, setStatus] = useState('Sẵn sàng. Chọn ghi âm hoặc timer-only để bắt đầu.')
   const [seconds, setSeconds] = useState(0)
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
+  const [sttOptIn, setSttOptIn] = useState(false)
+  const [liveTranscript, setLiveTranscript] = useState('')
   const session = useRef<LocalAudioSession | null>(null)
+  const recognitionRef = useRef<SpeechRecognitionHandle | null>(null)
+  const liveTranscriptRef = useRef('')
   const requestGeneration = useRef(0)
   const transferred = useRef(false)
   const startedAt = useRef<number | null>(null)
+
+  const sttSupported = isSpeechRecognitionSupported()
 
   useEffect(() => {
     if (captureState !== 'running') return
@@ -45,16 +62,40 @@ export function SpokenResponse({
 
   useEffect(() => () => {
     requestGeneration.current += 1
+    recognitionRef.current?.stop()
+    recognitionRef.current = null
     if (!transferred.current) session.current?.dispose()
   }, [])
 
+  const stopRecognition = () => {
+    recognitionRef.current?.stop()
+    recognitionRef.current = null
+  }
+
+  const maybeStartRecognition = () => {
+    stopRecognition()
+    liveTranscriptRef.current = ''
+    setLiveTranscript('')
+    if (!sttOptIn || !sttSupported) return
+    recognitionRef.current = startLiveSpeechRecognition({
+      lang: 'en-US',
+      onTranscript: (text) => {
+        liveTranscriptRef.current = text
+        setLiveTranscript(text)
+      }
+    })
+  }
+
   const resetCapture = () => {
     requestGeneration.current += 1
+    stopRecognition()
     session.current?.dispose()
     session.current = null
     transferred.current = false
     setAudioUrl(null)
     setSeconds(0)
+    liveTranscriptRef.current = ''
+    setLiveTranscript('')
     startedAt.current = null
     setCaptureState('idle')
     setStatus('Sẵn sàng. Chọn ghi âm hoặc timer-only để bắt đầu.')
@@ -71,6 +112,7 @@ export function SpokenResponse({
     startedAt.current = Date.now()
     setCaptureState('running')
     setStatus('Timer-only đang chạy. Hãy bắt đầu nói.')
+    maybeStartRecognition()
     onStarted?.()
   }
 
@@ -85,6 +127,7 @@ export function SpokenResponse({
     startedAt.current = Date.now()
     setCaptureState('running')
     setStatus('Đang yêu cầu microphone…')
+    maybeStartRecognition()
     onStarted?.()
     try {
       const nextSession = await startLocalAudioRecording()
@@ -104,6 +147,7 @@ export function SpokenResponse({
 
   const finish = async () => {
     if (captureState !== 'running' || seconds < 1) return
+    stopRecognition()
     const durationSeconds = Math.max(1, Math.ceil((Date.now() - (startedAt.current ?? Date.now())) / 1_000))
     const generation = requestGeneration.current + 1
     requestGeneration.current = generation
@@ -129,16 +173,25 @@ export function SpokenResponse({
 
     if (requestGeneration.current !== generation) return
     transferred.current = Boolean(ownedSession)
+    const transcriptText = liveTranscriptRef.current.trim()
+    const wordsCount = transcriptText ? transcriptText.split(/\s+/u).length : null
+    const wpm = transcriptText ? computeWordsPerMinute(transcriptText, durationSeconds) : null
+
     onReady({
       kind: 'spoken',
       durationSeconds,
-      wordCount: null,
+      wordCount: wordsCount,
       audioUrl: nextAudioUrl,
+      ...(transcriptText ? { transcript: transcriptText, wordsPerMinute: wpm } : {}),
       ...(ownedSession ? { release: () => ownedSession.dispose() } : {})
     })
   }
 
   const remainingSeconds = targetSeconds !== undefined ? Math.max(0, targetSeconds - seconds) : null
+  const wpm = liveTranscript ? computeWordsPerMinute(liveTranscript, Math.max(1, seconds)) : 0
+  const keywordReport = liveTranscript && expectedKeywords?.length
+    ? analyzeKeywordCoverage(liveTranscript, expectedKeywords)
+    : null
 
   return (
     <div className="rounded-xl border border-zinc-700 bg-zinc-950/60 p-4">
@@ -151,6 +204,44 @@ export function SpokenResponse({
           </p>
         )}
       </div>
+
+      {sttSupported && (
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
+          <input
+            type="checkbox"
+            checked={sttOptIn}
+            disabled={captureState === 'running'}
+            onChange={(event) => setSttOptIn(event.target.checked)}
+            className="h-4 w-4 accent-cyan-400"
+          />
+          Bật chép lời trực tiếp (STT trình duyệt · chỉ lưu trong phiên)
+        </label>
+      )}
+
+      {sttOptIn && liveTranscript && (
+        <div className="mt-3 space-y-2 rounded-lg border border-cyan-500/30 bg-zinc-900/70 p-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold uppercase tracking-wider text-cyan-300">Live STT (chỉ trong phiên)</span>
+            <span className="font-mono font-bold text-amber-200">Tốc độ: {wpm} từ/phút</span>
+          </div>
+          <p aria-label="Bản chép lời trực tiếp" className="leading-6 text-zinc-100">{liveTranscript}</p>
+          {keywordReport && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {keywordReport.matched.length > 0 && (
+                <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-200">
+                  Từ khóa đạt: {keywordReport.matched.join(', ')}
+                </span>
+              )}
+              {keywordReport.missing.length > 0 && (
+                <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-200">
+                  Cần bổ sung: {keywordReport.missing.join(', ')}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="mt-4 flex flex-wrap gap-2">
         {captureState === 'idle' && (
           <>

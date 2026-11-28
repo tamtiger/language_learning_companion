@@ -1,7 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { CheckCircle2, Download, ShieldAlert, Trash2, Upload } from 'lucide-react'
+import { Bot, CheckCircle2, Download, ShieldAlert, Trash2, Upload } from 'lucide-react'
 import { createCapabilityBackup, parseCapabilityBackup, useAppStore } from '../../shared/hooks/use_app_store'
 import type { ProgressEnvelope } from '../../infrastructure/storage/progress_storage'
+import {
+  clearByokApiKey,
+  loadAiCoachConfig,
+  loadByokApiKey,
+  saveAiCoachConfig,
+  saveByokApiKey,
+  validateAiCoachConfig,
+  type AiCoachMode
+} from '../../infrastructure/ai/ai_coach_config'
 
 export function Settings() {
   const store = useAppStore()
@@ -9,6 +18,14 @@ export function Settings() {
   const [isReading, setIsReading] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
+
+  const initialCoach = loadAiCoachConfig()
+  const [coachMode, setCoachMode] = useState<AiCoachMode>(initialCoach.mode)
+  const [coachEndpoint, setCoachEndpoint] = useState(initialCoach.endpoint)
+  const [coachModel, setCoachModel] = useState(initialCoach.model)
+  const [byokKey, setByokKey] = useState(() => loadByokApiKey())
+  const [coachStatus, setCoachStatus] = useState<string | null>(null)
+
   const readGeneration = useRef(0)
   const messageRef = useRef<HTMLDivElement>(null)
   const confirmImportRef = useRef<HTMLButtonElement>(null)
@@ -71,13 +88,42 @@ export function Settings() {
     setMessage(`Đã import backup v6 từ ${pending.fileName} sau khi validate và xác nhận.`)
   }
 
+  const saveCoachSettings = () => {
+    const nextConfig = {
+      enabled: coachMode !== 'off',
+      mode: coachMode,
+      endpoint: coachEndpoint.trim(),
+      model: coachModel.trim()
+    }
+    const validation = validateAiCoachConfig(nextConfig, byokKey)
+    if (!validation.valid) {
+      setCoachStatus(validation.error ?? 'Cấu hình AI Coach chưa hợp lệ.')
+      return
+    }
+    saveAiCoachConfig(nextConfig)
+    if (coachMode === 'byok') {
+      saveByokApiKey(byokKey)
+    } else {
+      clearByokApiKey()
+      setByokKey('')
+    }
+    setCoachStatus(
+      coachMode === 'off'
+        ? 'Đã tắt AI Coach — app chạy 100% offline, không phát sinh request mạng.'
+        : coachMode === 'local-llm'
+          ? 'Đã lưu cấu hình Local LLM (chỉ gửi khi bạn bấm yêu cầu nhận xét).'
+          : 'Đã lưu cấu hình BYOK (API key chỉ lưu trong sessionStorage, không xuất ra backup JSON).'
+    )
+  }
+
   return (
     <section aria-labelledby="settings-title" className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 id="settings-title" className="text-3xl font-black">Cài đặt và dữ liệu local</h1>
-        <p className="mt-2 text-zinc-400">Backup chỉ chứa progress metadata; không có audio, transcript hoặc nội dung trả lời.</p>
+        <p className="mt-2 text-zinc-400">Backup chỉ chứa progress metadata; không có audio, transcript, nội dung trả lời hoặc API key.</p>
       </div>
       {message && <div ref={messageRef} tabIndex={-1} role="status" className="rounded-xl border border-purple-500/30 bg-purple-500/10 p-4 text-sm">{message}</div>}
+
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-6">
         <h2 className="flex items-center gap-2 text-xl font-bold"><Download className="h-5 w-5 text-purple-400" />Backup version 6</h2>
         <p className="mt-2 text-sm text-zinc-400">Nhận backup v6 và tự migrate backup v3/v4/v5; backup v1/v2 hoặc version tương lai bị từ chối.</p>
@@ -98,6 +144,107 @@ export function Settings() {
           </div>
         )}
       </div>
+
+      <section aria-labelledby="ai-coach-settings-title" className="space-y-4 rounded-2xl border border-cyan-500/30 bg-zinc-900/30 p-6">
+        <div>
+          <h2 id="ai-coach-settings-title" className="flex items-center gap-2 text-xl font-bold text-white">
+            <Bot className="h-5 w-5 text-cyan-300" />
+            AI Coach tùy chọn (Opt-in)
+          </h2>
+          <p className="mt-1 text-sm text-zinc-300">
+            Mặc định tắt hoàn toàn. Nếu bật, AI Coach trả nhận xét 3 ý, bản viết lại từ ý của bạn và bảng từ nâng cấp.
+          </p>
+        </div>
+
+        <label className="block text-sm font-semibold text-zinc-200">
+          Chế độ AI Coach
+          <select
+            aria-label="Chế độ AI Coach"
+            value={coachMode}
+            onChange={(event) => {
+              const nextMode = event.target.value as AiCoachMode
+              setCoachMode(nextMode)
+              setCoachStatus(null)
+              if (nextMode === 'local-llm' && coachEndpoint.startsWith('https://api.openai.com')) {
+                setCoachEndpoint('http://127.0.0.1:11434/v1/chat/completions')
+                setCoachModel('llama3.2')
+              } else if (nextMode === 'byok' && coachEndpoint.startsWith('http://127.0.0.1')) {
+                setCoachEndpoint('https://api.openai.com/v1/chat/completions')
+                setCoachModel('gpt-4o-mini')
+              }
+            }}
+            className="mt-1.5 block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm font-normal text-white"
+          >
+            <option value="off">Tắt — 100% Offline (không gửi dữ liệu)</option>
+            <option value="local-llm">Local LLM (Ollama / endpoint cục bộ)</option>
+            <option value="byok">BYOK API Key (HTTPS endpoint)</option>
+          </select>
+        </label>
+
+        {coachMode !== 'off' && (
+          <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+            <label className="block text-xs font-semibold text-zinc-300">
+              Endpoint AI Coach
+              <input
+                type="url"
+                value={coachEndpoint}
+                onChange={(event) => setCoachEndpoint(event.target.value)}
+                className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-normal text-white"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-zinc-300">
+              Model AI Coach
+              <input
+                type="text"
+                value={coachModel}
+                onChange={(event) => setCoachModel(event.target.value)}
+                className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-normal text-white"
+              />
+            </label>
+
+            {coachMode === 'byok' && (
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-zinc-300">
+                  BYOK API key (chỉ lưu trong sessionStorage của phiên hiện tại)
+                  <input
+                    type="password"
+                    value={byokKey}
+                    onChange={(event) => setByokKey(event.target.value)}
+                    placeholder="sk-..."
+                    className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-normal text-white"
+                  />
+                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+                  <span>API key không bao giờ lưu vào progress backup JSON.</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearByokApiKey()
+                      setByokKey('')
+                      setCoachStatus('Đã xóa BYOK API key khỏi phiên hiện tại.')
+                    }}
+                    className="rounded-lg border border-zinc-700 px-2.5 py-1 font-semibold text-zinc-200 hover:bg-zinc-800"
+                  >
+                    Xóa API key
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={saveCoachSettings}
+            className="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-black text-zinc-950 hover:bg-cyan-300"
+          >
+            Lưu cấu hình AI Coach
+          </button>
+          {coachStatus && <p className="text-xs font-semibold text-cyan-200">{coachStatus}</p>}
+        </div>
+      </section>
+
       <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-6">
         <h2 className="flex items-center gap-2 text-xl font-bold text-red-300"><ShieldAlert className="h-5 w-5" />Danger zone</h2>
         <p className="mt-2 text-sm text-zinc-400">Reset xóa progress local và không thể hoàn tác nếu chưa export backup.</p>

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Search } from 'lucide-react'
 import type { CanonicalLesson } from '../../content/schema'
 import { useAppStore } from '../../shared/hooks/use_app_store'
 import { CapabilityTask } from '../practice/CapabilityTask'
+import { PhraseLookupPanel } from '../practice/PhraseLookupPanel'
 import { SectionRenderer } from './SectionRenderer'
 
 export function LessonFlow({ lesson, onBack }: { lesson: CanonicalLesson; onBack: () => void }) {
@@ -13,6 +14,7 @@ export function LessonFlow({ lesson, onBack }: { lesson: CanonicalLesson; onBack
   const restartLesson = useAppStore((state) => state.restartLesson)
   const initialIndex = Math.max(0, lesson.sections.findIndex((section) => section.id === storedSection))
   const [sectionIndex, setSectionIndex] = useState(initialIndex)
+  const [lookupOpen, setLookupOpen] = useState(false)
   const section = lesson.sections[sectionIndex]
   const requiredExerciseIds = lesson.sections.flatMap((item) => item.type === 'auto-check'
     ? item.exercises.map((exercise) => exercise.id)
@@ -43,11 +45,21 @@ export function LessonFlow({ lesson, onBack }: { lesson: CanonicalLesson; onBack
         <button type="button" onClick={onBack} className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-zinc-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400">
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />Quay lại
         </button>
-        <div className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wider text-purple-400">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-400">
+          <button
+            type="button"
+            aria-expanded={lookupOpen}
+            onClick={() => setLookupOpen((open) => !open)}
+            className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 px-2.5 py-1 text-xs font-bold normal-case tracking-normal text-zinc-200 hover:border-cyan-400 hover:text-cyan-200"
+          >
+            <Search aria-hidden="true" className="h-3.5 w-3.5" />
+            Tra cứu 1–4 từ
+          </button>
           <span>{lesson.cefrLevel}</span>
           <span>· {lesson.durationMinutes} phút</span>
         </div>
       </div>
+      {lookupOpen && <PhraseLookupPanel onClose={() => setLookupOpen(false)} />}
       <header className="border-b border-zinc-800 pb-3">
         <h1 className="text-2xl font-black sm:text-3xl">{lesson.title}</h1>
         {!lesson.performanceTask && <p className="mt-1.5 text-sm text-zinc-400">{lesson.summary}</p>}

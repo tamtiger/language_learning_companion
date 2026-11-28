@@ -22,6 +22,7 @@ import {
 } from '../../domain/progress/progress'
 import { useAppStore } from '../../shared/hooks/use_app_store'
 import { SectionRenderer } from '../lesson/SectionRenderer'
+import { AiCoachPanel } from './AiCoachPanel'
 import { SpokenResponse, type SpokenAttemptSnapshot } from './SpokenResponse'
 import { InteractionPractice } from './InteractionPractice'
 import {
@@ -207,10 +208,22 @@ function LearnerOutput({ snapshot }: { snapshot: SessionAttemptSnapshot }) {
       <p className="text-xs font-bold uppercase tracking-wider text-sky-300">Bài làm của bạn · chỉ lưu trong phiên này</p>
       {snapshot.kind === 'written' ? (
         <p className="mt-2 whitespace-pre-wrap leading-7 text-zinc-200">{snapshot.text}</p>
-      ) : snapshot.audioUrl ? (
-        <audio className="mt-3 w-full" controls src={snapshot.audioUrl} aria-label="Output nói của bạn" />
       ) : (
-        <p className="mt-2 text-zinc-300">Lượt nói timer-only: {snapshot.durationSeconds} giây.</p>
+        <div className="mt-2 space-y-2">
+          {snapshot.audioUrl ? (
+            <audio className="w-full" controls src={snapshot.audioUrl} aria-label="Output nói của bạn" />
+          ) : (
+            <p className="text-zinc-300">Lượt nói timer-only: {snapshot.durationSeconds} giây.</p>
+          )}
+          {snapshot.transcript && (
+            <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
+              <p className="font-bold text-cyan-300">
+                Bản chép STT trong phiên{snapshot.wordsPerMinute ? ` · ${snapshot.wordsPerMinute} từ/phút` : ''}:
+              </p>
+              <p className="mt-1 text-zinc-200">{snapshot.transcript}</p>
+            </div>
+          )}
+        </div>
       )}
     </div>
   )
@@ -533,7 +546,13 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
       )}
       {task.mode === 'spoken' ? (
         <div className="space-y-3">
-          <SpokenResponse key={`${lesson.lessonId}:${phase}`} onStarted={handleSpokenStarted} onReady={handleSpokenReady} onListenedBack={() => setListenedBack(true)} />
+          <SpokenResponse
+            key={`${lesson.lessonId}:${phase}`}
+            expectedKeywords={task.outputContract.requiredElements}
+            onStarted={handleSpokenStarted}
+            onReady={handleSpokenReady}
+            onListenedBack={() => setListenedBack(true)}
+          />
           {task.learningLoop && requiresPilotListenerCheck && spokenSnapshot?.audioUrl && (
             <ListenBackChecklist items={task.learningLoop.listenBackChecklist} checked={listenBackChecks}
               playbackCompleted={listenedBack} onChange={setListenBackChecks} />
@@ -700,6 +719,14 @@ export function CapabilityTask({ lesson, task }: { lesson: CanonicalLesson; task
               <p className="mt-2 leading-7 text-zinc-300">{task.modelResponse}</p>
             </div>
           </div>
+          <AiCoachPanel
+            learnerText={learnerOutput.kind === 'written' ? learnerOutput.text : (learnerOutput.transcript ?? '')}
+            mode={task.mode}
+            scenario={task.scenario}
+            prompt={task.performancePrompt}
+            modelResponse={task.modelResponse}
+            requiredElements={task.outputContract.requiredElements}
+          />
           <RubricEditor task={task} answers={rubric} setAnswers={setRubric} />
           {allRated && notMetCriterionIds.length > 0 ? (
             <fieldset className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">

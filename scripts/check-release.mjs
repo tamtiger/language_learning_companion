@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-const expectedVersion = '1.4.0'
+const expectedVersion = '1.5.0'
 const expectedHeading = `## [${expectedVersion}] - 2026-11-28`
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'))
 const packageLock = JSON.parse(readFileSync('package-lock.json', 'utf8'))

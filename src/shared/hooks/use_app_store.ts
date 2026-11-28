@@ -36,6 +36,7 @@ import {
   type ProgressBackup,
   type ProgressEnvelope
 } from '../../infrastructure/storage/progress_storage'
+import { clearByokApiKey } from '../../infrastructure/ai/ai_coach_config'
 
 const catalog = getBundledCatalog()
 const memoryValues = new Map<string, string>()
@@ -76,6 +77,7 @@ export interface AppState {
   toggleSavedCard: (cardId: string) => void
   recordSrsReview: (cardId: string, rating: SrsRating, now?: Date) => void
   addCustomDeck: (name: string, cards: Array<{ front: string; back: string }>, now?: Date) => boolean
+  saveCoachSrsCard: (front: string, back: string, deckName?: string) => string | null
   deleteCustomDeck: (deckId: string) => void
   recordDailyStudyActivity: (now?: Date) => void
   restoreEnvelope: (envelope: ProgressEnvelope) => void
@@ -383,6 +385,53 @@ export const useAppStore = create<AppState>()(
         }))
         return true
       },
+      saveCoachSrsCard: (front, back, deckName = 'Ghi chú sửa câu & Tra cứu') => {
+        const cleanFront = front.trim()
+        const cleanBack = back.trim()
+        if (!cleanFront || !cleanBack) return null
+
+        const state = get()
+        const normalizedFront = cleanFront.toLowerCase()
+        for (const deck of state.customDecks) {
+          const existing = deck.cards.find((card) => card.front.trim().toLowerCase() === normalizedFront)
+          if (existing) {
+            if (!state.savedCardIds.includes(existing.id)) {
+              set((curr) => ({ savedCardIds: [...curr.savedCardIds, existing.id] }))
+            }
+            return existing.id
+          }
+        }
+
+        if (countCustomDeckCards(state.customDecks) >= MAX_CUSTOM_CARDS) {
+          return null
+        }
+
+        const now = new Date()
+        const targetDeck = state.customDecks.find((deck) => deck.name === deckName)
+        const deckId = targetDeck?.deckId ?? newDeckId(now)
+        const nextOrdinal = (targetDeck?.cards.length ?? 0) + 1
+        const cardId = `custom:${deckId}:${nextOrdinal}-${now.getTime()}`
+        const newCard = { id: cardId, front: cleanFront, back: cleanBack }
+
+        set((curr) => {
+          const hasDeck = curr.customDecks.some((deck) => deck.deckId === deckId)
+          const nextDecks = hasDeck
+            ? curr.customDecks.map((deck) => deck.deckId === deckId
+                ? { ...deck, cards: [...deck.cards, newCard] }
+                : deck)
+            : [
+                ...curr.customDecks,
+                { deckId, name: deckName, createdAt: now.toISOString(), cards: [newCard] }
+              ]
+          return {
+            customDecks: nextDecks,
+            savedCardIds: curr.savedCardIds.includes(cardId)
+              ? curr.savedCardIds
+              : [...curr.savedCardIds, cardId]
+          }
+        })
+        return cardId
+      },
       deleteCustomDeck: (deckId) => set((state) => {
         const removedIds = new Set(
           state.customDecks.find((deck) => deck.deckId === deckId)?.cards.map((card) => card.id) ?? []
@@ -434,6 +483,7 @@ export const useAppStore = create<AppState>()(
       }),
       resetProgress: () => {
         allowPersistenceRecovery()
+        clearByokApiKey()
         set({
           currentCefrLevel: null,
           activeLessonId: null,

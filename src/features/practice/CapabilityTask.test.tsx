@@ -583,4 +583,31 @@ describe('CapabilityTask session evidence', () => {
       nextReviewAt: '2099-01-01T00:00:00.000Z'
     })
   })
+
+  it('shows offline 3-point coach feedback, personalized rewrite, and upgrade table at self-feedback and saves recurring card in 1 click', async () => {
+    const user = userEvent.setup()
+    const { lesson, task } = mission()
+    useAppStore.setState({
+      lessonProgress: {
+        [lesson.lessonId]: {
+          ...createEmptyLessonProgress(),
+          status: 'in-progress',
+          activePhase: 'performance'
+        }
+      }
+    })
+    render(<CapabilityTask lesson={lesson} task={task} />)
+
+    await user.type(screen.getByRole('textbox'), 'Yesterday I fix the timeout issue and wait for review.')
+    await user.click(screen.getByRole('button', { name: /đối chiếu rubric/i }))
+
+    await user.click(screen.getByRole('button', { name: /nhận xét nhanh cục bộ/i }))
+    expect(screen.getByText(/1\. đạt ý chưa:/i)).toBeTruthy()
+    expect(screen.getByText(/personalized rewrite/i)).toBeTruthy()
+    expect(screen.getByText(/nâng cấp tự nhiên/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /\+ lưu lỗi vào srs/i }))
+    expect(screen.getByRole('button', { name: /đã lưu vào srs/i })).toBeTruthy()
+    expect(useAppStore.getState().savedCardIds.length).toBeGreaterThanOrEqual(1)
+  })
 })

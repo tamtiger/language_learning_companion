@@ -2,6 +2,18 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo cấu trúc của [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dự án hiện chưa phát hành version công khai.
 
+## [1.5.0] - 2026-11-28
+
+### Added
+
+- Thêm **Live Speech-to-Text (opt-in)** trên `SpokenResponse` (`src/features/practice/speech_recognition.ts`) hiển thị live transcript chỉ trong phiên, tốc độ nói (WPM) và đối chiếu từ khóa chính.
+- Thêm **AI Coach tùy chọn (Opt-in)** (`src/infrastructure/ai/`, `src/domain/learning/ai_coach_feedback.ts`, `AiCoachPanel`) cho phép bật Local LLM endpoint hoặc BYOK HTTPS API key trong `Settings`, trả nhận xét sửa câu 3 ý kèm `+ Lưu lỗi vào SRS` 1-click, **Personalized Rewrite** dựa trên ý người học và bảng cụm từ nâng cấp; giữ nguyên fallback 100% cục bộ không request mạng khi tắt.
+- Thêm công cụ **Tra cứu nhanh cụm 1–4 từ** (`src/domain/learning/phrase_lookup.ts`, `PhraseLookupPanel`) phân biệt cách dùng Speaking vs Writing, lỗi người Việt hay gặp, câu mẫu và nút `+ Ôn tập` 1-click gắn trực tiếp trên `Today` và `LessonFlow`.
+
+### Changed
+
+- Đồng bộ tài liệu `PRODUCT.md`, `ARCHITECTURE.md` và `README.md` về ranh giới `storageVersion: 6`, opt-in STT, opt-in AI Coach và cơ chế tách biệt BYOK API key (`sessionStorage` theo phiên, không bao giờ xuất ra backup JSON).
+
 ## [1.4.0] - 2026-11-28
 
 ### Added

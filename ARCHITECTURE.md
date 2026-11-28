@@ -18,10 +18,11 @@ Không component nào đọc raw JSON shape. Không domain module nào import Re
 
 - `src/content`: Zod raw schemas, source-registry validation, `CanonicalLesson`,
   migration/normalization và catalog validation.
-- `src/domain/learning`: phase transitions, rubric và completion rules.
-- `src/domain/progress`: attempt evidence, capability aggregation, review scheduling và Today selectors.
-- `src/infrastructure/storage`: `ProgressEnvelope` với `storageVersion: 5`, validated
-  import/export/reset và canonical migration V3/V4 → V5.
+- `src/domain/learning`: phase transitions, rubric, fluency 60-45-30s, hint fading, AI coach prompt/parser và contextual phrase lookup.
+- `src/domain/progress`: attempt evidence, SRS scheduling, streak T2–CN, capability aggregation, review scheduling và Today selectors.
+- `src/infrastructure/storage`: `ProgressEnvelope` với `storageVersion: 6`, validated
+  import/export/reset và canonical migration V3/V4/V5 → V6.
+- `src/infrastructure/ai`: tách biệt cấu hình opt-in (`language-companion-ai-coach-v1`) và BYOK API key (`sessionStorage` theo phiên), đảm bảo 0 request mạng khi opt-in tắt.
 - `src/app`: semantic app shell và typed in-memory navigation.
 - `src/features/catalog`, `today`, `lesson`, `practice`, `progress`: UI orchestration.
 - `src/shared`: UI primitives, media adapters và generic hooks; không chứa business rules.
@@ -64,9 +65,11 @@ Spoken v3 task có thể khai báo `LearningLoopV1`. Model audio được resolv
 adapter local: bundled relative asset hoặc browser speech synthesis. Adapter
 không fetch URL bên ngoài; TTS được gắn nhãn và voice count thực tế được đưa vào
 process evidence thay vì suy diễn speaker/accent coverage.
-Player truyền playback rate 0.85/1/1.15 thật cho Web Speech hoặc bundled audio.
+Player truyền playback rate `0.75/0.9/1/1.15/1.25` thật cho Web Speech hoặc bundled audio, hỗ trợ lặp đoạn `Lặp A–B` và `Ngắt nhịp 3s`.
 Locale/hints chỉ là yêu cầu chọn device voice và UI công khai fallback; không có
 network fetch hoặc human-accent claim.
+
+Tùy chọn `SpeechRecognition` (opt-in trong `SpokenResponse`) chạy cục bộ trên trình duyệt để tính WPM, đối chiếu từ khóa và cấp transcript cho `AiCoachPanel` trong bộ nhớ phiên hiện tại — không bao giờ đi vào `AttemptEvidence` hay persistence.
 
 ## Learning state machine
 
@@ -99,20 +102,19 @@ lưu bằng ID có cấu trúc, không dùng free-text feedback.
 
 ## Progress và privacy
 
-`ProgressEnvelope` V5 lưu status/current section, `activePhase`, các exercise đã đúng,
+`ProgressEnvelope` V6 lưu status/current section, `activePhase`, các exercise đã đúng,
 aggregate count, tối đa 50 attempt metadata gần nhất, optional `focusCriterionId`,
-transfer flag, review stage/`nextReviewAt`, `activeProcessEvidence` và settings.
+transfer flag, review stage/`nextReviewAt`, `activeProcessEvidence`, `srsProgress`, `savedCardIds`, `customDecks`, `dailyStreak` và settings.
 Mỗi attempt bắt buộc có duration dương, `wordCount` nullable và preparation time
 đo từ phiên.
 
-Attempt V5 có optional process metadata đã allowlist: perception counts,
+Attempt V5/V6 có optional process metadata đã allowlist: perception counts,
 training/shadowing/interaction completion IDs, listen-back cùng trạng thái hoàn tất
 checklist nghe lại, cue latency, audio variant count/qualification và opt-out. Không
-lưu answer, transcript, response, audio URL/blob hoặc pronunciation score. Backup
+lưu answer, live STT transcript, WPM, written response, audio URL/blob, pronunciation score hay BYOK API key. Backup
 V3 hợp lệ được migrate với `process: null`; backup V4 được bổ sung
-`listenBackChecklistCompleted: false`; cả hai được thêm
-`activeProcessEvidence: null`. Local persist giữ cùng storage key và dùng middleware
-version 5.
+`listenBackChecklistCompleted: false`; backup V3/V4/V5 được nâng lên `storageVersion: 6` với dữ liệu SRS rỗng mặc định. Local persist giữ cùng storage key và dùng middleware
+version 6.
 
 Pure progress selectors định nghĩa `qualifying transfer` là completed transfer có
 rubric không rỗng và toàn bộ `met`, không dùng tiếng Việt, translation, model answer
@@ -120,8 +122,8 @@ và không vượt content-owned `maxHints`, time limit hoặc output length. Pr
 hiển thị riêng attempts, transfer attempts, qualifying transfers và reason codes;
 không đếm một independent baseline/retry như transfer đạt.
 
-Không lưu audio/blob URL, transcript, written response hoặc free-text. Backup import
-và Zustand hydration cùng đi qua canonical migration: parse v5 hoặc migrate v3/v4
+Không lưu audio/blob URL, transcript, written response, free-text hoặc API key. Backup import
+và Zustand hydration cùng đi qua canonical migration: parse v6 hoặc migrate v3/v4/v5
 → validate → preview → explicit confirm → atomic replace. Import malformed,
 v1/v2/future version giữ nguyên state và trả recoverable error; không reset ngầm.
 
