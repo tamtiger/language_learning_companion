@@ -114,18 +114,19 @@ perception pretest → training có feedback → posttest
 
 ## Nội dung hiện có
 
-Có 12 capability mission v3 — hai mission cho mỗi mục tiêu:
+Có **12 capability mission v3 (track Software Engineer)** — hai mission cho mỗi mục tiêu — cùng **4 bài Tiếng Anh 80/20 (A2–C1)** giao tiếp & công việc chung và **6 bài pronunciation tham khảo**:
 
-| Capability | Hai mission | Mode |
+| Track / Nhóm | Các bài học tiêu biểu | Level / Mode |
 |---|---|---|
-| Giao tiếp công việc | Actionable issue update; clarification request | Written |
-| Đọc tài liệu kỹ thuật | Documentation to actions; log diagnosis | Written |
-| Họp quốc tế | Daily Standup; disagree and recap | Spoken |
-| Giải thích kỹ thuật | Technical trade-off; architecture walkthrough | Spoken |
-| Phỏng vấn quốc tế | Technical decision; behavioral ownership | Spoken |
-| Học công nghệ bằng tiếng Anh | API learning plan; troubleshooting from docs | Written |
+| Giao tiếp công việc (SWE) | Actionable issue update; clarification request | B1–B2 · Written |
+| Đọc tài liệu kỹ thuật (SWE) | Documentation to actions; log diagnosis | B1 · Written |
+| Họp quốc tế (SWE) | Daily Standup; disagree and recap | B1–B2 · Spoken |
+| Giải thích kỹ thuật (SWE) | Technical trade-off; architecture walkthrough | B1–B2 · Spoken |
+| Phỏng vấn quốc tế (SWE) | Technical decision; behavioral ownership | B2 · Spoken |
+| Học công nghệ (SWE) | API learning plan; troubleshooting from docs | B1–B2 · Written |
+| Tiếng Anh 80/20 (A2–C1) | Giới thiệu & bắt chuyện (A2); Hẹn & dời lịch (A2); Báo cáo tiến độ & nhờ hỗ trợ (B1); Executive trade-off memo (C1) | A2–C1 · Spoken & Written |
 
-Ngoài 12 mission trên, sáu pronunciation lesson knowledge/reference vẫn chạy được
+Ngoài 12 mission SWE và 4 bài 80/20 trên, sáu pronunciation lesson knowledge/reference vẫn chạy được
 và chỉ hoàn thành khi mọi auto-check đều đúng; kết quả quiz không đánh giá phát âm
 khi nói. Taxonomy authoring đặt 12 mission v3 tại
 `content/missions/<primary-capability>/<lesson-id>.json` và 6 pronunciation lesson
@@ -143,17 +144,12 @@ ladders giúp kiểm
 chứng content contract và UI; dự án chưa tuyên bố hiệu quả học tập nếu chưa có
 thử nghiệm với người học mục tiêu và đánh giá người nghe độc lập.
 
-Rollout P0–P2 đã có executable flow và protocol. Dự án vẫn chưa có participant
-study; functional QA không được diễn giải thành learning efficacy.
-
 ## Privacy và giới hạn
 
-- App chạy local-only trong browser; không cần account hoặc backend.
-- Không upload audio, transcript, written response hoặc dữ liệu học tập.
-- Không có AI scoring, speech-to-text, cloud sync hoặc server analytics.
-- Self-rubric là evidence tự đánh giá, không phải chứng nhận trình độ B1/B2/C1.
-- Dự án tập trung vào sáu capability nghề nghiệp, không phải khóa general
-  English hoàn chỉnh.
+- App chạy local-only trong browser theo mặc định; **0 request mạng** khi chưa bật opt-in AI Coach và không cần account hay backend.
+- Audio, written response, live STT transcript, WPM và phản hồi sửa câu chỉ sống trong phiên; không lưu ổ cứng và không xuất ra backup JSON.
+- **Opt-in Browser STT & AI Coach:** người học tự chọn bật Speech-to-Text trình duyệt và/hoặc AI Coach (`Local LLM` như Ollama hoặc `BYOK HTTPS`). BYOK API key chỉ giữ trong `sessionStorage` theo phiên hiện tại và không bao giờ xuất vào JSON backup.
+- Self-rubric là evidence tự đánh giá, không phải chứng nhận trình độ A2/B1/B2/C1.
 
 ## Yêu cầu môi trường
 
@@ -168,7 +164,23 @@ npm install
 npm run dev
 ```
 
-Mở URL do Vite hiển thị trong terminal.
+Mở URL do Vite hiển thị trong terminal (mặc định `http://localhost:5173`, hoặc chạy `npm run dev -- --port 5174` nếu cần cổng khác).
+
+## Hướng dẫn sử dụng nhanh
+
+Ngay trên trang **Today**, có thể bấm nút **`? Cách học`** để mở bảng hướng dẫn tương tác bất cứ lúc nào:
+
+1. **Lần đầu (2 phút):** Bấm **`Định vị / Vượt cấp`** để làm **Định vị nhanh 2 phút** (chọn lộ trình `Tiếng Anh 80/20 (A2–C1)` hoặc `Software Engineer`) hoặc **Kiểm tra vượt cấp (Test-out)** chặng `A2/B1/B2` nhằm tìm đúng vùng *i+1* mà **không khóa** bất kỳ bài học nào khác.
+2. **Khi rảnh 3–5 phút (trên thẻ Phiên nhanh ở `Today`):**
+   - **`Ôn thẻ SRS`** + **`+ Bộ thẻ`**: ôn active recall theo lịch quên, chấm `Quên / Khó / Nhớ tốt`, tự tạo bộ thẻ bằng 3 cách (**Nhập tay**, **Dán danh sách**, **Nhập file CSV/JSON** tới 5.000 thẻ) và theo dõi chuỗi ngày `T2–CN`. Hoặc bấm **`+ Ôn tập`** 1-click ngay cạnh từng từ vựng/cụm câu trong bài học.
+   - **`Bắt đầu phiên nhanh`**: vào thẳng luyện cụm câu (`GuidedShadowing`) với 5 tốc độ (`0.75×`–`1.25×`), **`Lặp A–B`** theo đoạn, **`Ngắt nhịp 3s`**, 3 mức rút gợi ý (**`Dễ / Vừa / Khó`**) và **`Nghe điền nối âm`**.
+   - **`Phản xạ 60–45–30s`**: nói lặp cùng một ý qua 3 lượt rút dần `60s → 45s → 30s` để bỏ dịch ngầm trong đầu.
+   - **`Học từ tài liệu của bạn`**: dán email/tin nhắn/transcript thật tại máy để tách câu luyện shadowing và lưu SRS.
+   - **`Tra cứu 1–4 từ`** (trên `Today` và đầu mỗi bài học): xem nghĩa, cách dùng khác nhau giữa **Speaking** vs **Writing**, **Lỗi người Việt hay gặp** và lưu SRS 1-click.
+3. **Khi rảnh 10–15 phút & Tùy chọn nâng cao:**
+   - Mở **Nhiệm vụ hôm nay** hoặc chọn trong **`Catalog`** (lọc theo `Lộ trình`, `Capability`, `CEFR`). Có nút **`Vào thẳng Sentence chunks`** nếu muốn bỏ qua phần khởi động nghe TTS.
+   - Khi nói có thể tick **`Bật chép lời trực tiếp`** để hiện live transcript và tốc độ **WPM**.
+   - Vào **`Cài đặt`** để bật **AI Coach (Opt-in)** qua Local Ollama (`http://127.0.0.1:11434/v1/chat/completions`) hoặc **BYOK API key**, tải/nhập backup `version 6`, hoặc đổi **`Ngôn ngữ đang học`** (`en` mặc định, sẵn sàng `ja`/`zh`/`ko`/`es`/`fr`/`de`) & **`Ngôn ngữ hướng dẫn`**.
 
 ## Scripts
 
@@ -183,11 +195,11 @@ npm run preview  # xem production build ở local
 ## Kiến trúc ngắn gọn
 
 ```text
-content JSON v1/v3
-  → parse + validate + normalize
-  → Today / Catalog / Lesson / Progress
-  → pure learning + progress domain
-  → local storage v5 + validated backup/migration v3/v4
+content JSON v1/v3 + core_80_20_track
+  → parse + validate + normalize (en/multi-lang schema A2–C1)
+  → Today / Catalog / Lesson / Practice / Progress / Settings
+  → pure learning, fluency, SRS & language-config domain
+  → local storage v6 (+ v3/v4/v5 migration) + ai_coach_config / learner_preferences
 ```
 
 Stack chính: React 19, TypeScript, Vite, Zustand, Zod, Vitest và Testing

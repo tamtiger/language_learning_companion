@@ -214,6 +214,7 @@ export default function App() {
             onStartSrsReview={startSrsReview}
             onStartFluencyDrill={startFluencyDrill}
             onStartCustomMaterial={startCustomMaterial}
+            onOpenSettings={() => navigate('settings')}
           />
         ) : page === 'catalog' ? (
           <CatalogPage onStartLesson={startFullLesson} />

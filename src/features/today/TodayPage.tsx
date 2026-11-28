@@ -11,6 +11,7 @@ import {
   Flag,
   Flame,
   GraduationCap,
+  HelpCircle,
   Layers,
   MessageCircleQuestion,
   MessageSquareQuote,
@@ -41,6 +42,7 @@ import { CAPABILITY_LABELS } from '../catalog/CatalogPage'
 import { CustomDeckModal } from '../practice/CustomDeckModal'
 import { PhraseLookupPanel } from '../practice/PhraseLookupPanel'
 import { PlacementAndTestOutModal } from '../practice/PlacementAndTestOutModal'
+import { QuickGuidePanel } from './QuickGuidePanel'
 
 export interface TodayPageProps {
   onStartLesson: (lessonId: string) => void
@@ -48,6 +50,7 @@ export interface TodayPageProps {
   onStartSrsReview?: () => void
   onStartFluencyDrill?: (lessonId?: string) => void
   onStartCustomMaterial?: () => void
+  onOpenSettings?: () => void
 }
 
 const KIND_LABEL = {
@@ -173,11 +176,12 @@ function buildWorkIntentCandidates(
   })
 }
 
-export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill, onStartCustomMaterial }: TodayPageProps) {
+export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill, onStartCustomMaterial, onOpenSettings }: TodayPageProps) {
   const { lessons, lessonProgress, srsProgress, savedCardIds, customDecks, dailyStreak, currentCefrLevel, learnerPreferences, startLessonRepeat } = useAppStore()
   const [showDeckModal, setShowDeckModal] = useState(false)
   const [showLookupModal, setShowLookupModal] = useState(false)
   const [showPlacementModal, setShowPlacementModal] = useState(false)
+  const [showGuide, setShowGuide] = useState(false)
   const now = new Date()
   const scopedLessons = lessons.filter((lesson) => {
     const progress = lessonProgress[lesson.lessonId]
@@ -219,30 +223,58 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
             <p className="text-sm font-bold uppercase text-cyan-300">Chọn thời lượng phù hợp · đúng việc bạn sắp làm</p>
             <h1 id="today-title" className="mt-2 max-w-3xl text-3xl font-black sm:text-4xl">Luyện việc thật hôm nay</h1>
           </div>
-          <div aria-label="Chuỗi ngày học trong tuần" className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-3.5 py-2.5">
-            <div className="flex items-center justify-between gap-3 text-xs font-bold">
-              <span className="inline-flex items-center gap-1 text-amber-300">
-                <Flame aria-hidden="true" className="h-4 w-4" />{dailyStreak.currentDays} ngày liên tiếp
-              </span>
-              <span className="text-zinc-400">Ôn thẻ / bài</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              aria-expanded={showGuide}
+              onClick={() => setShowGuide((open) => !open)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${showGuide
+                ? 'border-cyan-400 bg-cyan-400/15 text-cyan-100'
+                : 'border-zinc-700 bg-zinc-900/70 text-zinc-200 hover:border-cyan-400 hover:text-cyan-100'}`}
+            >
+              <HelpCircle aria-hidden="true" className="h-4 w-4" />
+              ? Cách học
+            </button>
+            <div aria-label="Chuỗi ngày học trong tuần" className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-3 text-xs font-bold">
+                <span className="inline-flex items-center gap-1 text-amber-300">
+                  <Flame aria-hidden="true" className="h-4 w-4" />{dailyStreak.currentDays} ngày liên tiếp
+                </span>
+                <span className="text-zinc-400">Ôn thẻ / bài</span>
+              </div>
+              <ul className="mt-2 flex gap-1.5">
+                {weekDays.map((day) => (
+                  <li
+                    key={day.date}
+                    className={`grid h-7 w-7 place-items-center rounded-md border text-xs font-bold ${day.active
+                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
+                      : day.isToday
+                        ? 'border-cyan-400/60 text-cyan-200'
+                        : 'border-zinc-800 text-zinc-400'}`}
+                  >
+                    {day.label}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-2 flex gap-1.5">
-              {weekDays.map((day) => (
-                <li
-                  key={day.date}
-                  className={`grid h-7 w-7 place-items-center rounded-md border text-xs font-bold ${day.active
-                    ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                    : day.isToday
-                      ? 'border-cyan-400/60 text-cyan-200'
-                      : 'border-zinc-800 text-zinc-400'}`}
-                >
-                  {day.label}
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
         <p className="mt-2 max-w-2xl text-zinc-300">Chỉ rảnh vài phút thì ôn thẻ SRS hoặc vào phiên nhanh cụm câu; có 10–15 phút thì hoàn tất tình huống thực tế.</p>
+
+        {showGuide && (
+          <div className="mt-5">
+            <QuickGuidePanel
+              onClose={() => setShowGuide(false)}
+              onOpenPlacement={() => {
+                setShowGuide(false)
+                setShowPlacementModal(true)
+              }}
+              onStartSrsReview={onStartSrsReview}
+              onStartCustomMaterial={onStartCustomMaterial}
+              onOpenSettings={onOpenSettings}
+            />
+          </div>
+        )}
 
         {showDeckModal && (
           <div className="mt-5">

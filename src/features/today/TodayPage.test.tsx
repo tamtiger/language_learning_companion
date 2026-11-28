@@ -110,6 +110,30 @@ describe('TodayPage job-first shortcuts', () => {
     expect(screen.getByRole('heading', { name: /định vị trình độ & kiểm tra vượt cấp/i })).toBeTruthy()
   })
 
+  it('toggles a non-blocking quick study guide (? Cách học) with direct shortcuts and clean close', async () => {
+    const user = userEvent.setup()
+    const onOpenSettings = vi.fn()
+    render(
+      <TodayPage
+        onStartLesson={() => undefined}
+        onOpenSettings={onOpenSettings}
+      />
+    )
+
+    expect(screen.queryByRole('heading', { name: /hướng dẫn sử dụng nhanh/i })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /\? cách học/i }))
+    expect(screen.getByRole('heading', { name: /hướng dẫn sử dụng nhanh/i })).toBeTruthy()
+    expect(screen.getByText(/lần đầu \(2 phút\)/i)).toBeTruthy()
+    expect(screen.getByText(/rảnh 3–5 phút/i)).toBeTruthy()
+    expect(screen.getByText(/rảnh 10–15 phút & nâng cao/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /mở cài đặt ai coach/i }))
+    expect(onOpenSettings).toHaveBeenCalledOnce()
+
+    await user.click(screen.getByRole('button', { name: /đóng hướng dẫn sử dụng/i }))
+    expect(screen.queryByRole('heading', { name: /hướng dẫn sử dụng nhanh/i })).toBeNull()
+  })
+
   it('derives mission progress from the durable current phase', () => {
     useAppStore.setState({
       lessonProgress: {
