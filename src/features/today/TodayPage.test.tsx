@@ -78,6 +78,21 @@ describe('TodayPage job-first shortcuts', () => {
     expect(onStartSrsReview).toHaveBeenCalledOnce()
   })
 
+  it('launches the 60-45-30s fluency drill when clicked from the quick session card', async () => {
+    const user = userEvent.setup()
+    const onStartFluencyDrill = vi.fn()
+    render(
+      <TodayPage
+        onStartLesson={() => undefined}
+        onStartQuickPractice={() => undefined}
+        onStartFluencyDrill={onStartFluencyDrill}
+      />
+    )
+
+    await user.click(screen.getByRole('button', { name: /phản xạ 60–45–30s/i }))
+    expect(onStartFluencyDrill).toHaveBeenCalledWith('daily-standup-b1')
+  })
+
   it('derives mission progress from the durable current phase', () => {
     useAppStore.setState({
       lessonProgress: {

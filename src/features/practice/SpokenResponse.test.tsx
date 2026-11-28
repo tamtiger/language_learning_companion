@@ -124,4 +124,10 @@ describe('SpokenResponse measured local capture', () => {
     fireEvent.ended(playback)
     expect(onListenedBack).toHaveBeenCalledOnce()
   })
+
+  it('shows remaining target countdown when targetSeconds is provided', () => {
+    render(<SpokenResponse targetSeconds={45} onReady={vi.fn()} />)
+    expect(screen.getByText(/mục tiêu 45s/i)).toBeTruthy()
+    expect(screen.getByText(/còn 45s/i)).toBeTruthy()
+  })
 })

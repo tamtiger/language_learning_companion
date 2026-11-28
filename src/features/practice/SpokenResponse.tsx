@@ -16,10 +16,12 @@ export interface SpokenAttemptSnapshot {
 type CaptureState = 'idle' | 'running' | 'ready'
 
 export function SpokenResponse({
+  targetSeconds,
   onReady,
   onStarted,
   onListenedBack
 }: {
+  targetSeconds?: number
   onReady: (snapshot: SpokenAttemptSnapshot | null) => void
   onStarted?: () => void
   onListenedBack?: () => void
@@ -136,10 +138,19 @@ export function SpokenResponse({
     })
   }
 
+  const remainingSeconds = targetSeconds !== undefined ? Math.max(0, targetSeconds - seconds) : null
+
   return (
     <div className="rounded-xl border border-zinc-700 bg-zinc-950/60 p-4">
       <p aria-live="polite" className="text-sm text-zinc-300">{status}</p>
-      <p className="mt-2 font-mono text-2xl">{seconds}s</p>
+      <div className="mt-2 flex flex-wrap items-baseline gap-3">
+        <p className="font-mono text-2xl">{seconds}s</p>
+        {targetSeconds !== undefined && remainingSeconds !== null && (
+          <p className={`text-xs font-bold ${seconds >= targetSeconds ? 'text-amber-300' : 'text-cyan-300'}`}>
+            Mục tiêu {targetSeconds}s · Còn {remainingSeconds}s
+          </p>
+        )}
+      </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {captureState === 'idle' && (
           <>

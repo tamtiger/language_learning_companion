@@ -1,8 +1,11 @@
-import { useState } from 'react'
-import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Ear } from 'lucide-react'
 import type { LearningLoopV1 } from '../../content/schema'
+import { buildHintedChunkView, buildMicroDictationItem, type HintLevel } from '../../domain/learning/fluency'
 import { useAppStore } from '../../shared/hooks/use_app_store'
+import { MicroDictation } from './MicroDictation'
 import { ModelAudioPlayer } from './ModelAudioPlayer'
+import { modelAudioTranscript } from './model_audio'
 
 const STEP_LABEL: Record<LearningLoopV1['shadowingSteps'][number], string> = {
   listen: 'Nghe để hiểu ý',
@@ -12,20 +15,11 @@ const STEP_LABEL: Record<LearningLoopV1['shadowingSteps'][number], string> = {
   variation: 'Thay dữ kiện và tự nói'
 }
 
-function buildVariationPreview(
-  template: string,
-  slots: string[],
-  slotValues: Record<string, string>,
-  chunkId: string
-): string {
-  let slotIdx = 0
-  return template.replace(/___/gu, () => {
-    const slot = slots[slotIdx]
-    slotIdx += 1
-    const filled = slot ? slotValues[`${chunkId}:${slot}`]?.trim() : ''
-    return filled || '___'
-  })
-}
+const HINT_LEVEL_OPTIONS: Array<{ id: HintLevel; label: string }> = [
+  { id: 'easy', label: 'Dễ' },
+  { id: 'medium', label: 'Vừa' },
+  { id: 'hard', label: 'Khó' }
+]
 
 export function GuidedShadowing({ lessonId, chunks, steps, onComplete }: {
   lessonId?: string
@@ -35,6 +29,8 @@ export function GuidedShadowing({ lessonId, chunks, steps, onComplete }: {
 }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [chunkIndex, setChunkIndex] = useState(0)
+  const [hintLevel, setHintLevel] = useState<HintLevel>('easy')
+  const [dictationOpen, setDictationOpen] = useState(false)
   const [slotValues, setSlotValues] = useState<Record<string, string>>({})
   const savedCardIds = useAppStore((state) => state.savedCardIds)
   const toggleSavedCard = useAppStore((state) => state.toggleSavedCard)
@@ -45,11 +41,26 @@ export function GuidedShadowing({ lessonId, chunks, steps, onComplete }: {
   const chunkCardId = lessonId ? `chunk:${lessonId}:${chunk.id}` : null
   const isSaved = chunkCardId ? savedCardIds.includes(chunkCardId) : false
   const last = stepIndex === steps.length - 1
-  const transcriptVisible = step === 'chunk-shadow' || step === 'full-shadow'
-  const chunkVisible = transcriptVisible || step === 'variation'
-  const previewText = step === 'variation'
-    ? buildVariationPreview(chunk.text, chunk.slots, slotValues, chunk.id)
-    : chunk.text
+  const defaultShowTranscript = step === 'chunk-shadow' || step === 'full-shadow'
+  const defaultShowText = defaultShowTranscript || step === 'variation'
+
+  const hintedView = buildHintedChunkView(
+    chunk,
+    slotValues,
+    hintLevel,
+    defaultShowText,
+    defaultShowTranscript
+  )
+
+  const dictationItems = useMemo(
+    () => chunks.map((item) => buildMicroDictationItem(
+      `dict:${item.id}`,
+      modelAudioTranscript(item.modelAudio),
+      item.meaning,
+      item.modelAudio
+    )),
+    [chunks]
+  )
 
   return (
     <section aria-labelledby="shadowing-title" className="space-y-4 rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-4 sm:p-5">
@@ -59,6 +70,34 @@ export function GuidedShadowing({ lessonId, chunks, steps, onComplete }: {
           <h3 id="shadowing-title" className="mt-1 text-xl font-black">{STEP_LABEL[step]}</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Mức gợi ý" className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
+            {HINT_LEVEL_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={hintLevel === option.id}
+                onClick={() => setHintLevel(option.id)}
+                className={`rounded-md px-2.5 py-1 text-xs font-bold ${hintLevel === option.id
+                  ? 'bg-purple-700 text-white'
+                  : 'text-zinc-300 hover:bg-zinc-800'}`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={dictationOpen}
+            onClick={() => setDictationOpen((open) => !open)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold ${dictationOpen
+              ? 'border-cyan-400 bg-cyan-400/20 text-cyan-100'
+              : 'border-zinc-700 text-zinc-200 hover:border-cyan-400/60 hover:text-cyan-200'}`}
+          >
+            <Ear aria-hidden="true" className="h-3.5 w-3.5" />
+            Nghe điền nối âm
+          </button>
+
           {chunkCardId && (
             <button
               type="button"
@@ -97,10 +136,22 @@ export function GuidedShadowing({ lessonId, chunks, steps, onComplete }: {
         </div>
       )}
 
-      <ModelAudioPlayer source={chunk.modelAudio} transcriptVisible={transcriptVisible} />
-      {chunkVisible && <p className="leading-7"><strong>{chunk.function}:</strong> {previewText}</p>}
-      {chunkVisible && chunk.stressPattern && <p className="text-sm text-purple-200">Stress: {chunk.stressPattern}</p>}
-      {step === 'delayed-imitation' && <p className="text-sm text-zinc-300">Phát mẫu, chờ ba giây, sau đó nói mà không nhìn transcript.</p>}
+      <ModelAudioPlayer source={chunk.modelAudio} transcriptVisible={hintedView.showTranscript} />
+
+      {hintedView.displayText && (
+        <p className="leading-7"><strong>{chunk.function}:</strong> {hintedView.displayText}</p>
+      )}
+      {hintLevel !== 'easy' && (
+        <p className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-xs text-zinc-200">
+          <strong>Gợi ý ý nghĩa:</strong> ({chunk.function}) {hintedView.cueLabel}
+        </p>
+      )}
+      {hintedView.showStress && chunk.stressPattern && (
+        <p className="text-sm text-purple-200">Stress: {chunk.stressPattern}</p>
+      )}
+      {step === 'delayed-imitation' && (
+        <p className="text-sm text-zinc-300">Phát mẫu, chờ ba giây, sau đó nói mà không nhìn transcript.</p>
+      )}
       {step === 'variation' && (
         <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3.5">
           <p className="text-sm text-zinc-300">Điền dữ kiện thực tế của bạn vào các slot ({chunk.slots.join(', ')}) rồi tự nói to câu hoàn chỉnh:</p>
@@ -124,6 +175,11 @@ export function GuidedShadowing({ lessonId, chunks, steps, onComplete }: {
           </div>
         </div>
       )}
+
+      {dictationOpen && (
+        <MicroDictation items={dictationItems} />
+      )}
+
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={stepIndex === 0} onClick={() => setStepIndex(stepIndex - 1)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 font-bold disabled:opacity-30" aria-label="Quay lại bước trước">
           <ChevronLeft aria-hidden="true" className="h-4 w-4" />Quay lại

@@ -13,7 +13,7 @@ Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả re
 
 ## Next task
 
-- `20261128-130919-p1-fluency-drill-and-listening-player` — P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player (`planning`)
+- `20261128-130920-p2-stt-and-opt-in-ai-coach` — P2: Phản hồi sửa lỗi thực chất bằng Local STT và Opt-in AI Coach (`planning`)
 
 ## Members (5 tasks)
 
@@ -21,7 +21,7 @@ Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả re
 |---|---------|-------|------|--------|
 | 1 | `20261128-130917-p0-frictionless-practice-ux` | P0: Cắt ma sát UI, đưa thực hành lên màn hình đầu và sửa GuidedShadowing | `full` | `completed` |
 | 2 | `20261128-130918-p1-chunk-vocab-srs` | P1a: Lõi Chunk & Vocab SRS và hàng đợi ôn nhanh 3 phút mỗi ngày | `full` | `completed` |
-| 3 | `20261128-130919-p1-fluency-drill-and-listening-player` | P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player | `full` | `planning` |
+| 3 | `20261128-130919-p1-fluency-drill-and-listening-player` | P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player | `full` | `completed` |
 | 4 | `20261128-130920-p2-stt-and-opt-in-ai-coach` | P2: Phản hồi sửa lỗi thực chất bằng Local STT và Opt-in AI Coach | `full` | `planning` |
 | 5 | `20261128-130921-p3-real-material-tracks-and-multilang-core` | P3: Nội dung 80/20, học từ tài liệu thật và kiến trúc đa ngôn ngữ | `full` | `planning` |
 
@@ -41,7 +41,7 @@ Tái thiết kế trải nghiệm và lõi bài tập dựa trên kết quả re
 
 ### 3. `20261128-130919-p1-fluency-drill-and-listening-player` — P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player
 
-- **Trạng thái:** `planning`
+- **Trạng thái:** `completed`
 - **Mục tiêu:** Bổ sung bài tập Fluency Drill (nói lặp lại cùng một ý với thời gian rút dần 60s -> 45s -> 30s) để bỏ thói quen dịch ngầm trong đầu, đồng thời nâng cấp trình phát audio (tốc độ 0.75x–1.25x, lặp câu A-B loop, dictation cụm từ nối âm).
 - **Tiêu chí nghiệm thu:** 4 tiêu chí
 

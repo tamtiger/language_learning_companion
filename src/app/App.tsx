@@ -7,6 +7,7 @@ import { ProgressPage } from '../features/progress/ProgressPage'
 import { LessonFlow } from '../features/lesson/LessonFlow'
 import { GuidedShadowing } from '../features/practice/GuidedShadowing'
 import { SrsReviewSession } from '../features/practice/SrsReviewSession'
+import { FluencyDrillSession } from '../features/practice/FluencyDrillSession'
 import { Settings } from '../features/settings/Settings'
 
 type Page = 'today' | 'catalog' | 'progress' | 'settings'
@@ -23,6 +24,8 @@ export default function App() {
   const [quickPracticeLessonId, setQuickPracticeLessonId] = useState<string | null>(null)
   const [quickPracticeDone, setQuickPracticeDone] = useState(false)
   const [srsReviewOpen, setSrsReviewOpen] = useState(false)
+  const [fluencyDrillOpen, setFluencyDrillOpen] = useState(false)
+  const [fluencyLessonId, setFluencyLessonId] = useState<string | undefined>(undefined)
   const mainRef = useRef<HTMLElement>(null)
   const { lessons, activeLessonId, setActiveLessonId, contentErrors } = useAppStore()
   const activeLesson = lessons.find((lesson) => lesson.lessonId === activeLessonId)
@@ -30,7 +33,7 @@ export default function App() {
   const quickLoop = quickLesson?.performanceTask?.mode === 'spoken'
     ? quickLesson.performanceTask.learningLoop
     : undefined
-  const navigationKey = `${page}:${activeLessonId ?? ''}:${quickPracticeLessonId ?? ''}:${srsReviewOpen ? 'srs' : ''}`
+  const navigationKey = `${page}:${activeLessonId ?? ''}:${quickPracticeLessonId ?? ''}:${srsReviewOpen ? 'srs' : ''}:${fluencyDrillOpen ? 'fluency' : ''}`
   const previousNavigationKey = useRef(navigationKey)
 
   useEffect(() => {
@@ -50,6 +53,7 @@ export default function App() {
     setQuickPracticeLessonId(null)
     setQuickPracticeDone(false)
     setSrsReviewOpen(false)
+    setFluencyDrillOpen(false)
     setPage(nextPage)
   }
 
@@ -57,12 +61,14 @@ export default function App() {
     setQuickPracticeLessonId(null)
     setQuickPracticeDone(false)
     setSrsReviewOpen(false)
+    setFluencyDrillOpen(false)
     setActiveLessonId(lessonId)
   }
 
   const startQuickPractice = (lessonId: string) => {
     setActiveLessonId(null)
     setSrsReviewOpen(false)
+    setFluencyDrillOpen(false)
     setQuickPracticeDone(false)
     setQuickPracticeLessonId(lessonId)
   }
@@ -71,10 +77,20 @@ export default function App() {
     setActiveLessonId(null)
     setQuickPracticeLessonId(null)
     setQuickPracticeDone(false)
+    setFluencyDrillOpen(false)
     setSrsReviewOpen(true)
   }
 
-  const inFocusedFlow = Boolean(activeLesson || (quickLesson && quickLoop) || srsReviewOpen)
+  const startFluencyDrill = (lessonId?: string) => {
+    setActiveLessonId(null)
+    setQuickPracticeLessonId(null)
+    setQuickPracticeDone(false)
+    setSrsReviewOpen(false)
+    setFluencyLessonId(lessonId)
+    setFluencyDrillOpen(true)
+  }
+
+  const inFocusedFlow = Boolean(activeLesson || (quickLesson && quickLoop) || srsReviewOpen || fluencyDrillOpen)
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
@@ -120,6 +136,8 @@ export default function App() {
           <LessonFlow lesson={activeLesson} onBack={() => setActiveLessonId(null)} />
         ) : srsReviewOpen ? (
           <SrsReviewSession onBack={() => setSrsReviewOpen(false)} />
+        ) : fluencyDrillOpen ? (
+          <FluencyDrillSession initialLessonId={fluencyLessonId} onBack={() => setFluencyDrillOpen(false)} />
         ) : quickLesson && quickLoop ? (
           <article className="space-y-4">
             <button
@@ -176,6 +194,7 @@ export default function App() {
             onStartLesson={startFullLesson}
             onStartQuickPractice={startQuickPractice}
             onStartSrsReview={startSrsReview}
+            onStartFluencyDrill={startFluencyDrill}
           />
         ) : page === 'catalog' ? (
           <CatalogPage onStartLesson={startFullLesson} />

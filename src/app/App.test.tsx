@@ -76,6 +76,17 @@ describe('capability-first app shell', () => {
     expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
   })
 
+  it('launches the 60-45-30s fluency drill from Today and returns cleanly', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /phản xạ 60–45–30s/i }))
+    expect(screen.getByRole('heading', { name: /phản xạ 60–45–30s/i })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /quay lại today/i }))
+    expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
+  })
+
   it('keeps axe color contrast enabled and has no detectable accessibility violations', async () => {
     const { container } = render(<App />)
     const result = await axe.run(container)

@@ -5,8 +5,8 @@
   "epicId": "20261128-130916-fast-language-acquisition-redesign",
   "title": "P1b: Luyện phản xạ Fluency 60-45-30s và nâng cấp Listening/Shadowing Player",
   "mode": "full",
-  "status": "planning",
-  "checkpoint": "planning",
+  "status": "completed",
+  "checkpoint": "finishing",
   "goal": "Bổ sung bài tập Fluency Drill (nói lặp lại cùng một ý với thời gian rút dần 60s -> 45s -> 30s) để bỏ thói quen dịch ngầm trong đầu, đồng thời nâng cấp trình phát audio (tốc độ 0.75x–1.25x, lặp câu A-B loop, dictation cụm từ nối âm).",
   "nonGoals": [
     "Chưa tích hợp Speech-to-Text hoặc chấm AI (P2)"
@@ -15,33 +15,62 @@
     {
       "id": "ac-1",
       "text": "Chế độ Fluency Drill cho phép thực hiện 3 lượt nói liên tiếp cùng một chủ đề với bộ đếm rút dần 60s -> 45s -> 30s và ghi nhận thời lượng từng lượt.",
-      "status": "pending",
-      "evidenceIds": []
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-fluency-focused-1"
+      ]
     },
     {
       "id": "ac-2",
       "text": "ModelAudioPlayer hỗ trợ dải tốc độ 0.75x/0.9x/1x/1.15x/1.25x, nút lặp lại cụm/câu và tùy chọn ngắt nhịp để nhại theo mượt mà.",
-      "status": "pending",
-      "evidenceIds": []
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-fluency-focused-1"
+      ]
     },
     {
       "id": "ac-3",
       "text": "Có bài tập nghe điền cụm từ ngắn (micro-dictation) tập trung vào từ chức năng/nối âm; toàn bộ test, lint và build pass.",
-      "status": "pending",
-      "evidenceIds": []
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-build-lint-1",
+        "ev-chk-fluency-focused-1"
+      ]
     },
     {
       "id": "ac-4",
       "text": "Hỗ trợ 3 mức rút dần gợi ý (Dễ / Vừa / Khó) khi luyện cụm câu và phản xạ: Dễ giữ đủ mẫu và gợi ý, Vừa ẩn các slot chính để tự điền/nói, Khó chỉ giữ tình huống hoặc gợi ý tiếng Việt.",
-      "status": "pending",
-      "evidenceIds": []
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-fluency-focused-1"
+      ]
     }
   ],
   "relevantPaths": [
+    "CHANGELOG.md",
+    "package-lock.json",
+    "package.json",
+    "scripts/check-release.mjs",
+    "src/app/App.test.tsx",
+    "src/app/App.tsx",
+    "src/domain/learning/fluency.test.ts",
+    "src/domain/learning/fluency.ts",
+    "src/features/practice/FluencyDrillSession.test.tsx",
+    "src/features/practice/FluencyDrillSession.tsx",
+    "src/features/practice/GuidedShadowing.test.tsx",
     "src/features/practice/GuidedShadowing.tsx",
+    "src/features/practice/MicroDictation.tsx",
+    "src/features/practice/ModelAudioPlayer.test.tsx",
     "src/features/practice/ModelAudioPlayer.tsx",
+    "src/features/practice/SpokenResponse.test.tsx",
     "src/features/practice/SpokenResponse.tsx",
+    "src/features/practice/model_audio.test.ts",
     "src/features/practice/model_audio.ts",
+    "src/features/today/TodayPage.test.tsx",
     "src/features/today/TodayPage.tsx"
   ],
   "relevantSpecs": [
@@ -51,8 +80,8 @@
   "validationPlan": [
     {
       "id": "chk-fluency-focused",
-      "description": "Kiểm thử ModelAudioPlayer, GuidedShadowing và SpokenResponse/Fluency",
-      "command": "npx vitest run src/features/practice/ModelAudioPlayer.test.tsx src/features/practice/GuidedShadowing.test.tsx src/features/practice/SpokenResponse.test.tsx",
+      "description": "Kiểm thử domain fluency, ModelAudioPlayer, GuidedShadowing, SpokenResponse, FluencyDrillSession, TodayPage và App",
+      "command": "npx vitest run src/domain/learning/fluency.test.ts src/features/practice/model_audio.test.ts src/features/practice/ModelAudioPlayer.test.tsx src/features/practice/GuidedShadowing.test.tsx src/features/practice/SpokenResponse.test.tsx src/features/practice/FluencyDrillSession.test.tsx src/features/today/TodayPage.test.tsx src/app/App.test.tsx",
       "scope": "focused",
       "required": true,
       "criterionIds": [
@@ -62,6 +91,8 @@
         "ac-4"
       ],
       "inputs": [
+        "src/app/**",
+        "src/domain/learning/**",
         "src/features/practice/**",
         "src/features/today/**"
       ]
@@ -84,7 +115,7 @@
     },
     {
       "id": "chk-build-lint",
-      "description": "Kiểm tra lint, build và đồng bộ release/changelog",
+      "description": "Kiểm tra lint, build và đồng bộ release 1.4.0",
       "command": "npm run lint && npm run build && node scripts/check-release.mjs",
       "scope": "focused",
       "required": true,
@@ -100,14 +131,46 @@
       ]
     }
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "ev-chk-build-lint-1",
+      "checkId": "chk-build-lint",
+      "recordedAt": "2026-11-28T15:57:07.744+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "lint, tsc/vite build, and check-release v1.4.0 passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "7848318c848270e4d971599074fd714157a09045ac0bed534245ee079e1b6b5b"
+    },
+    {
+      "id": "ev-chk-fluency-focused-1",
+      "checkId": "chk-fluency-focused",
+      "recordedAt": "2026-11-28T15:57:21.837+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "All 8 P1b focused test files passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "2e799258e4c6159821a5a5046ca7f39568366079a1a4121321030e6c0187e9ce"
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-11-28T15:58:03.029+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "Full vitest test suite passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "616ebce3b717dec8eb5ebc77d0259fcdfa9d24c0b77b036996b4b0c1977b192d"
+    }
+  ],
   "createdAt": "2026-11-28T13:09:16.191+07:00",
-  "updatedAt": "2026-11-28T13:56:36.780+07:00",
+  "updatedAt": "2026-11-28T15:58:04.802+07:00",
   "decisions": [
     {
       "id": "dec-ffs-1",
       "text": "Áp dụng cơ chế rút dần gợi ý 3 mức độ (Dễ / Vừa / Khó) tham khảo từ lộ trình luyện tập của ForumFlash Study vào luyện cụm câu và phản xạ",
       "rationale": "Khảo sát https://www.forumflashstudy.com/roadmap/ngu-phap/a1 cho thấy chia 3 mức độ giữ gợi ý -> ẩn dần -> tự nhớ giúp người học chuyển mượt từ có scaffold sang nói độc lập."
     }
-  ]
+  ],
+  "completedAt": "2026-11-28T15:58:04.802+07:00"
 }

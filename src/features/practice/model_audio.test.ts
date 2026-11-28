@@ -1,15 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { playModelAudio } from './model_audio'
+import { MODEL_AUDIO_RATES, playModelAudio, splitAudioPhrases } from './model_audio'
 
-describe('playModelAudio playback rate', () => {
+describe('playModelAudio playback rate and phrase splitting', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('passes the selected rate to browser speech synthesis', () => {
+  it('exposes the 5 listening speeds from 0.75x to 1.25x', () => {
+    expect(MODEL_AUDIO_RATES).toEqual([0.75, 0.9, 1, 1.15, 1.25])
+  })
+
+  it('passes selected rate, textOverride, and onEnded callback to speech synthesis', () => {
     const speak = vi.fn()
+    const onEnded = vi.fn()
     class Utterance {
       lang = ''
       rate = 1
       voice: SpeechSynthesisVoice | null = null
+      onend: (() => void) | null = null
       text: string
       constructor(text: string) { this.text = text }
     }
@@ -19,11 +25,18 @@ describe('playModelAudio playback rate', () => {
       value: { getVoices: () => [], speak, cancel: vi.fn() }
     })
 
-    const source = { kind: 'speech-synthesis' as const, text: 'Deploy the fix.', locale: 'en-GB', voiceHints: ['English UK'] }
-    ;(playModelAudio as (value: typeof source, rate: number) => () => void)(source, 0.85)
+    const source = { kind: 'speech-synthesis' as const, text: 'First sentence. Second sentence.', locale: 'en-GB', voiceHints: ['English UK'] }
+    const stop = playModelAudio(source, 0.75, { textOverride: 'First sentence.', onEnded })
 
     expect(speak).toHaveBeenCalledOnce()
-    expect(speak.mock.calls[0][0]).toMatchObject({ text: 'Deploy the fix.', lang: 'en-GB', rate: 0.85 })
+    const spoken = speak.mock.calls[0][0] as Utterance
+    expect(spoken).toMatchObject({ text: 'First sentence.', lang: 'en-GB', rate: 0.75 })
+    spoken.onend?.()
+    expect(onEnded).toHaveBeenCalledOnce()
+
+    stop()
+    spoken.onend?.()
+    expect(onEnded).toHaveBeenCalledOnce()
   })
 
   it('prefers a voice from the requested locale over a generic voice hint', () => {
@@ -47,5 +60,16 @@ describe('playModelAudio playback rate', () => {
     playModelAudio(source)
 
     expect(speak.mock.calls[0][0].voice).toBe(auVoice)
+  })
+
+  it('splits multi-sentence or long clause transcripts cleanly for A-B segment looping', () => {
+    expect(splitAudioPhrases('Yesterday I fixed the timeout. Next I will add tests.')).toEqual([
+      'Yesterday I fixed the timeout.',
+      'Next I will add tests.'
+    ])
+    expect(splitAudioPhrases('Because the staging database timed out under load, we paused the rollout today.')).toEqual([
+      'Because the staging database timed out under load,',
+      'we paused the rollout today.'
+    ])
   })
 })

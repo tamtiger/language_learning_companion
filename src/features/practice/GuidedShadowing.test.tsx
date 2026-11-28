@@ -66,4 +66,37 @@ describe('GuidedShadowing', () => {
     expect(useAppStore.getState().savedCardIds).toContain('chunk:daily-standup-b1:stand-chunk-1')
     expect(screen.getByRole('button', { name: /đã lưu ôn/i })).toBeTruthy()
   })
+
+  it('supports 3-level hint fading (Dễ / Vừa / Khó) and inline micro-dictation practice', async () => {
+    const user = userEvent.setup()
+    const chunks: LearningLoopV1['chunks'] = [{
+      id: 'stand-chunk-1',
+      function: 'Nêu blocker',
+      text: 'I am waiting for ___ to unblock deployment.',
+      meaning: 'Tôi đang chờ ... để mở khóa deployment.',
+      slots: ['review'],
+      stressPattern: 'WAITing ...',
+      modelAudio: {
+        kind: 'speech-synthesis',
+        text: 'I am waiting for the review to unblock deployment.',
+        locale: 'en-US',
+        voiceHints: ['English']
+      }
+    }]
+
+    render(<GuidedShadowing lessonId="daily-standup-b1" chunks={chunks} steps={['chunk-shadow']} onComplete={vi.fn()} />)
+    expect(screen.getByText(/I am waiting for ___ to unblock deployment\./i)).toBeTruthy()
+    expect(screen.getByLabelText('Bản chép audio')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Vừa' }))
+    expect(screen.queryByLabelText('Bản chép audio')).toBeNull()
+    expect(screen.getByText(/Gợi ý ý nghĩa:/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Khó' }))
+    expect(screen.queryByText(/Stress:/i)).toBeNull()
+    expect(screen.getByText(/Tôi đang chờ \.\.\. để mở khóa deployment\./i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /nghe điền nối âm/i }))
+    expect(screen.getByLabelText(/điền cụm từ bạn nghe được/i)).toBeTruthy()
+  })
 })

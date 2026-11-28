@@ -2,6 +2,19 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo cấu trúc của [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dự án hiện chưa phát hành version công khai.
 
+## [1.4.0] - 2026-11-28
+
+### Added
+
+- Thêm phiên **Phản xạ 60–45–30s** (`FluencyDrillSession`, domain `src/domain/learning/fluency.ts`) cho phép luyện nói liên tiếp 3 lượt cùng một ý với thời lượng rút dần `60s -> 45s -> 30s`, đồng bộ đếm ngược trên `SpokenResponse` và ghi nhận thời lượng từng lượt kèm chuỗi ngày học.
+- Bổ sung cơ chế **rút dần gợi ý 3 mức độ (Dễ / Vừa / Khó)** trong `GuidedShadowing` và `FluencyDrillSession`, chuyển mượt từ đủ mẫu đến ẩn từ khóa rồi chỉ giữ tình huống tiếng Việt.
+- Thêm bài tập **Nghe điền nối âm (`MicroDictation`)** tập trung vào cụm từ chức năng/nối âm, có thể mở ngay từ `GuidedShadowing` hoặc tab chuyên biệt trong `FluencyDrillSession`.
+
+### Changed
+
+- Nâng cấp `ModelAudioPlayer` (`src/features/practice/model_audio.ts`, `ModelAudioPlayer.tsx`) hỗ trợ đủ 5 tốc độ (`0.75×`, `0.9×`, `1×`, `1.15×`, `1.25×`), lặp đoạn **Lặp A–B** theo câu/mệnh đề, tùy chọn **Ngắt nhịp 3s** và nút **Dừng**.
+- Thêm nút **Phản xạ 60–45–30s** ngay trên thẻ Phiên nhanh ở `Today` và nối luồng điều hướng trong `App`.
+
 ## [1.3.0] - 2026-11-28
 
 ### Added

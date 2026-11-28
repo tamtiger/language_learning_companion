@@ -16,6 +16,7 @@ import {
   Plus,
   RotateCcw,
   Target,
+  Timer,
   Trophy,
   UsersRound,
   Zap,
@@ -40,6 +41,7 @@ export interface TodayPageProps {
   onStartLesson: (lessonId: string) => void
   onStartQuickPractice?: (lessonId: string) => void
   onStartSrsReview?: () => void
+  onStartFluencyDrill?: (lessonId?: string) => void
 }
 
 const KIND_LABEL = {
@@ -165,7 +167,7 @@ function buildWorkIntentCandidates(
   })
 }
 
-export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview }: TodayPageProps) {
+export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill }: TodayPageProps) {
   const { lessons, lessonProgress, srsProgress, savedCardIds, customDecks, dailyStreak, startLessonRepeat } = useAppStore()
   const [showDeckModal, setShowDeckModal] = useState(false)
   const now = new Date()
@@ -361,6 +363,15 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
                   Bắt đầu phiên nhanh ({quickSpokenLesson.title}) <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => onStartFluencyDrill?.(quickSpokenLesson?.lessonId)}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-amber-400/50 bg-amber-400/15 px-3.5 py-2.5 text-sm font-bold text-amber-100 hover:bg-amber-400/25"
+              >
+                <Timer aria-hidden="true" className="h-4 w-4 shrink-0" />
+                Phản xạ 60–45–30s
+              </button>
             </div>
           </div>
         </div>
