@@ -108,4 +108,24 @@ describe('parseLesson and normalizeLesson', () => {
   it('returns a structured parsing error for unknown versions', () => {
     expect(() => parseLesson({ schemaVersion: 'v99' })).toThrow(/schemaVersion/i)
   })
+
+  it('normalizes an A2 non-English fixture with explicit targetLanguage and core-80-20 track metadata', () => {
+    const japaneseFixture = structuredClone(validWrittenMission) as any
+    japaneseFixture.lessonId = 'ja-a2-daily-greeting'
+    japaneseFixture.cefrLevel = 'A2'
+    japaneseFixture.targetLanguage = 'ja'
+    japaneseFixture.nativeLanguage = 'vi'
+    japaneseFixture.track = 'core-80-20'
+    japaneseFixture.performanceTask.rubric = japaneseFixture.performanceTask.rubric.map((item: Record<string, unknown>, index: number) => ({
+      ...item,
+      dimension: index === 0 ? 'accuracy' : 'task',
+      anchors: { met: 'Đạt tiêu chí này.', notMet: 'Chưa đạt tiêu chí này.' }
+    }))
+
+    const lesson = normalizeLesson(parseLesson(japaneseFixture))
+    expect(lesson.cefrLevel).toBe('A2')
+    expect(lesson.targetLanguage).toBe('ja')
+    expect(lesson.nativeLanguage).toBe('vi')
+    expect(lesson.track).toBe('core-80-20')
+  })
 })

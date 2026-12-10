@@ -187,4 +187,52 @@ describe('ProgressPage listening and long reading', () => {
     expect(within(readingItem).getByText(/chưa bắt đầu/i)).toBeTruthy()
     expect(within(block).getByText(/bài nghe: 1\/\d+ đã hoàn thành/i)).toBeTruthy()
   })
+
+  it('uses natural Vietnamese labels and distinguishes short spoken duration from short written word count', () => {
+    useAppStore.setState({
+      lessonProgress: {
+        'daily-standup-b1': {
+          ...createEmptyLessonProgress(),
+          attemptCount: 1,
+          recentAttempts: [{
+            attemptId: 'spoken-short',
+            lessonId: 'daily-standup-b1',
+            taskId: 'daily-standup-spoken-task',
+            capabilityId: 'international-meetings',
+            phase: 'transfer',
+            attemptedAt: '2026-08-18T08:00:00.000Z',
+            durationSeconds: 5,
+            wordCount: null,
+            rubric: { structure: 'met', specificity: 'met', actionability: 'met' },
+            independence: {
+              usedVietnamese: false,
+              usedTranslation: false,
+              usedModelAnswer: false,
+              hintCount: 0,
+              preparationSeconds: 10
+            },
+            process: null,
+            assessment: { qualifies: false, reasons: ['too-short'] },
+            completed: true
+          }]
+        },
+        'workplace-issue-update-b1': {
+          ...createEmptyLessonProgress(),
+          attemptCount: 1,
+          recentAttempts: [{
+            ...evidence('written-short', 'transfer', { 'evidence-boundary': 'met', impact: 'met', action: 'met' }),
+            wordCount: 12,
+            assessment: { qualifies: false, reasons: ['too-short'] }
+          }]
+        }
+      }
+    })
+
+    render(<ProgressPage />)
+
+    expect(screen.getByText(/bằng chứng thực hành/i)).toBeTruthy()
+    expect(screen.queryByText(/observed evidence/i)).toBeNull()
+    expect(screen.getByText(/thời lượng nói ngắn hơn yêu cầu/i)).toBeTruthy()
+    expect(screen.getByText(/bài viết ngắn hơn yêu cầu/i)).toBeTruthy()
+  })
 })

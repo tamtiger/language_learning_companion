@@ -6,7 +6,7 @@ const ROOT = join(process.cwd(), 'src', 'features', 'practice')
 const MAX_LINES = 300
 
 /** A folder may only import from folders with a lower rank (or from itself). */
-const RANK: Record<string, number> = { shared: 0, perception: 1, ladder: 1, spoken: 2, interaction: 3, task: 4 }
+const RANK: Record<string, number> = { shared: 0, perception: 1, ladder: 1, coach: 1, placement: 1, spoken: 2, interaction: 3, deck: 3, fluency: 3, task: 4 }
 
 function walk(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {

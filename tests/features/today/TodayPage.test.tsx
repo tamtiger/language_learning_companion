@@ -35,10 +35,14 @@ describe('TodayPage job-first shortcuts', () => {
     }
   }
 
-  it('frames the recommendation as a three-stage daily mission', () => {
-    render(<TodayPage onStartLesson={() => undefined} />)
+  it('frames the recommendation as a three-stage daily mission and separates the 3–5 minute quick session', async () => {
+    const user = userEvent.setup()
+    const onStartQuickPractice = vi.fn()
+    render(<TodayPage onStartLesson={() => undefined} onStartQuickPractice={onStartQuickPractice} />)
 
     expect(screen.getByRole('heading', { name: /nhiệm vụ hôm nay/i })).toBeTruthy()
+    expect(screen.getByText(/tình huống đầy đủ 10–15 phút/i)).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /phiên nhanh 3–5 phút/i })).toBeTruthy()
     expect(screen.getByText('Thử sức')).toBeTruthy()
     expect(screen.getByText('Luyện & sửa')).toBeTruthy()
     expect(screen.getByText('Vận dụng mới')).toBeTruthy()
@@ -47,6 +51,88 @@ describe('TodayPage job-first shortcuts', () => {
     const progress = screen.getByRole('progressbar', { name: /tiến trình nhiệm vụ/i })
     expect(progress.getAttribute('value')).toBe('0')
     expect(progress.getAttribute('max')).toBe('3')
+
+    await user.click(screen.getByRole('button', { name: /bắt đầu phiên nhanh/i }))
+    expect(onStartQuickPractice).toHaveBeenCalledWith('workplace-give-and-receive-feedback-b1')
+  })
+
+  it('shows the T2–CN streak strip and launches the 3-minute SRS review and custom deck modal', async () => {
+    const user = userEvent.setup()
+    const onStartSrsReview = vi.fn()
+    useAppStore.getState().toggleSavedCard('chunk:daily-standup-b1:stand-chunk-1')
+    useAppStore.getState().recordDailyStudyActivity(new Date())
+
+    render(
+      <TodayPage
+        onStartLesson={() => undefined}
+        onStartQuickPractice={() => undefined}
+        onStartSrsReview={onStartSrsReview}
+      />
+    )
+
+    expect(screen.getByLabelText(/chuỗi ngày học trong tuần/i)).toBeTruthy()
+    expect(screen.getByText('T2')).toBeTruthy()
+    expect(screen.getByText('CN')).toBeTruthy()
+    expect(screen.getByText(/1 ngày liên tiếp/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /ôn thẻ srs/i }))
+    expect(onStartSrsReview).toHaveBeenCalledOnce()
+  })
+
+  it('launches the 60-45-30s fluency drill when clicked from the quick session card', async () => {
+    const user = userEvent.setup()
+    const onStartFluencyDrill = vi.fn()
+    render(
+      <TodayPage
+        onStartLesson={() => undefined}
+        onStartQuickPractice={() => undefined}
+        onStartFluencyDrill={onStartFluencyDrill}
+      />
+    )
+
+    await user.click(screen.getByRole('button', { name: /phản xạ 60–45–30s/i }))
+    expect(onStartFluencyDrill).toHaveBeenCalledWith('workplace-give-and-receive-feedback-b1')
+  })
+
+  it('exposes Quick Placement/Test-out modal and Bring Your Own Material launch button', async () => {
+    const user = userEvent.setup()
+    const onStartCustomMaterial = vi.fn()
+    render(
+      <TodayPage
+        onStartLesson={() => undefined}
+        onStartCustomMaterial={onStartCustomMaterial}
+      />
+    )
+
+    await user.click(screen.getByRole('button', { name: /học từ tài liệu của bạn/i }))
+    expect(onStartCustomMaterial).toHaveBeenCalledOnce()
+
+    await user.click(screen.getByRole('button', { name: /định vị \/ vượt cấp/i }))
+    expect(screen.getByRole('heading', { name: /định vị trình độ & kiểm tra vượt cấp/i })).toBeTruthy()
+  })
+
+  it('toggles a non-blocking quick study guide (? Cách học) with direct shortcuts and clean close', async () => {
+    const user = userEvent.setup()
+    const onOpenSettings = vi.fn()
+    render(
+      <TodayPage
+        onStartLesson={() => undefined}
+        onOpenSettings={onOpenSettings}
+      />
+    )
+
+    expect(screen.queryByRole('heading', { name: /hướng dẫn sử dụng nhanh/i })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /\? cách học/i }))
+    expect(screen.getByRole('heading', { name: /hướng dẫn sử dụng nhanh/i })).toBeTruthy()
+    expect(screen.getByText(/lần đầu \(2 phút\)/i)).toBeTruthy()
+    expect(screen.getByText(/rảnh 3–5 phút/i)).toBeTruthy()
+    expect(screen.getByText(/rảnh 10–15 phút & nâng cao/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /mở cài đặt ai coach/i }))
+    expect(onOpenSettings).toHaveBeenCalledOnce()
+
+    await user.click(screen.getByRole('button', { name: /đóng hướng dẫn sử dụng/i }))
+    expect(screen.queryByRole('heading', { name: /hướng dẫn sử dụng nhanh/i })).toBeNull()
   })
 
   it('derives mission progress from the durable current phase', () => {
@@ -80,7 +166,7 @@ describe('TodayPage job-first shortcuts', () => {
     it('tells a new learner how long session 1 takes', () => {
       render(<TodayPage onStartLesson={() => undefined} />)
 
-      const card = screen.getByRole('heading', { name: /nhiệm vụ hôm nay/i }).closest('div')?.parentElement?.parentElement
+      const card = screen.getByRole('heading', { name: /nhiệm vụ hôm nay/i }).closest('section')
       expect(card).toBeTruthy()
       const lesson = lessonById('workplace-ask-for-help-a2')
       const minutes = Math.ceil(estimateSessionMinutes(lesson)[0])

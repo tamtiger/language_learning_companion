@@ -58,7 +58,7 @@ describe('axe: app screens in their main states', () => {
     const { container } = render(<CatalogPage onStartLesson={() => undefined} />)
     await expectNoViolations(container, 'catalog')
 
-    await user.selectOptions(within(container).getAllByRole('combobox')[0], 'international-meetings')
+    await user.selectOptions(within(container).getAllByRole('combobox')[1], 'international-meetings')
     await expectNoViolations(container, 'catalog filtered')
   })
 

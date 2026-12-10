@@ -136,15 +136,36 @@ describe('v5 app store', () => {
     expect(JSON.stringify(progress)).not.toMatch(/responseText|audio|blob/i)
   })
 
-  it('round-trips v5 backup and rejects v2 without replacing state', () => {
+  it('round-trips v6 backup and rejects v2 without replacing state', () => {
     useAppStore.setState({
       lessonProgress: { mission: { ...createEmptyLessonProgress(), activePhase: 'performance' } }
     })
     const backup = createCapabilityBackup(useAppStore.getState(), '2026-08-18T09:00:00.000Z')
-    expect(backup.storageVersion).toBe(6)
+    expect(backup.storageVersion).toBe(7)
     expect(parseCapabilityBackup(JSON.stringify(backup))).toEqual({ success: true, data: backup })
     expect(parseCapabilityBackup({ ...backup, storageVersion: 2 }).success).toBe(false)
     expect(useAppStore.getState().lessonProgress.mission.activePhase).toBe('performance')
+  })
+
+  it('toggles saved SRS cards, records reviews, manages custom decks, and updates streak', () => {
+    const store = useAppStore.getState()
+    store.toggleSavedCard('chunk:daily-standup-b1:stand-chunk-1')
+    expect(useAppStore.getState().savedCardIds).toEqual(['chunk:daily-standup-b1:stand-chunk-1'])
+
+    store.recordSrsReview('chunk:daily-standup-b1:stand-chunk-1', 'good', new Date('2026-11-28T08:00:00.000Z'))
+    expect(useAppStore.getState().srsProgress['chunk:daily-standup-b1:stand-chunk-1']?.intervalDays).toBe(1)
+
+    const created = store.addCustomDeck('Standup verbs', [{ front: 'follow up', back: 'theo dõi tiếp' }], new Date('2026-11-28T08:00:00.000Z'))
+    expect(created).toBe(true)
+    expect(useAppStore.getState().customDecks).toHaveLength(1)
+
+    store.recordDailyStudyActivity(new Date(2026, 10, 28, 9, 0, 0))
+    expect(useAppStore.getState().dailyStreak.currentDays).toBe(1)
+
+    store.resetProgress()
+    expect(useAppStore.getState().savedCardIds).toEqual([])
+    expect(useAppStore.getState().customDecks).toEqual([])
+    expect(useAppStore.getState().dailyStreak.currentDays).toBe(0)
   })
 
   it('restart clears lesson progress including completed exercises', () => {
@@ -297,7 +318,7 @@ describe('v5 app store', () => {
     expect(() => createCapabilityBackup(useAppStore.getState(), '2026-08-18T09:00:00.000Z')).not.toThrow()
     expect(persistedWrites).toHaveLength(1)
     expect(persistedValue).toMatchObject({
-      version: 6,
+      version: 7,
       state: {
         theme: 'light',
         currentCefrLevel: 'B1',
@@ -308,7 +329,7 @@ describe('v5 app store', () => {
 
   it('keeps current defaults when malformed v5 state is hydrated', async () => {
     persistedValue = {
-      version: 6,
+      version: 7,
       state: {
         theme: 'light',
         currentCefrLevel: 'B2',
@@ -374,8 +395,12 @@ describe('v5 app store', () => {
     await useAppStore.persist.rehydrate()
 
     useAppStore.getState().restoreEnvelope({
-      storageVersion: 6,
+      storageVersion: 7,
       lessonProgress: {},
+      srsProgress: {},
+      savedCardIds: [],
+      customDecks: [],
+      dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
       settings: { theme: 'light' },
       storyBank: []
     })
@@ -383,7 +408,7 @@ describe('v5 app store', () => {
     expect(persistedWrites).toHaveLength(1)
     expect(persistedValue).not.toBe(futureValue)
     expect(persistedValue).toMatchObject({
-      version: 6,
+      version: 7,
       state: { theme: 'light', activeLessonId: null, lessonProgress: {} }
     })
   })
@@ -406,7 +431,7 @@ describe('v5 app store', () => {
 
     expect(persistedWrites).toHaveLength(2)
     expect(persistedValue).toMatchObject({
-      version: 6,
+      version: 7,
       state: {
         theme: 'light',
         currentCefrLevel: null,
@@ -486,7 +511,7 @@ describe('v5 app store', () => {
     useAppStore.setState({ theme: 'light' })
 
     expect(asyncWrites).toHaveLength(2)
-    expect(asyncWrites[1]).toMatchObject({ version: 6, state: { theme: 'light' } })
+    expect(asyncWrites[1]).toMatchObject({ version: 7, state: { theme: 'light' } })
   })
 
   it('ignores a stale async hydration failure after a newer valid hydration succeeds', async () => {
@@ -502,12 +527,16 @@ describe('v5 app store', () => {
           return new Promise((resolve) => { staleRequest.resolve = resolve })
         }
         return {
-          version: 6,
+          version: 7,
           state: {
             theme: 'dark',
             currentCefrLevel: null,
             activeLessonId: null,
             lessonProgress: {},
+            srsProgress: {},
+            savedCardIds: [],
+            customDecks: [],
+            dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
             storyBank: []
           }
         }
@@ -530,13 +559,33 @@ describe('v5 app store', () => {
         lessonProgress: {},
         storyBank: []
       }
-    })
+    } as unknown as StorageValue<PersistedAppState | null>)
     await staleHydration
 
     useAppStore.setState({ theme: 'light' })
 
     expect(asyncWrites).toHaveLength(1)
-    expect(asyncWrites[0]).toMatchObject({ version: 6, state: { theme: 'light' } })
+    expect(asyncWrites[0]).toMatchObject({ version: 7, state: { theme: 'light' } })
+  })
+
+  it('saves coach/lookup SRS cards without duplication and clears session BYOK keys on reset', () => {
+    useAppStore.getState().resetProgress()
+    const id1 = useAppStore.getState().saveCoachSrsCard(
+      'trade-off',
+      'Sự đánh đổi giữa hai phương án kỹ thuật.'
+    )
+    const id2 = useAppStore.getState().saveCoachSrsCard(
+      'trade-off',
+      'Trùng từ sẽ tái dùng thẻ cũ'
+    )
+    expect(id1).toBeTruthy()
+    expect(id2).toBe(id1)
+    expect(useAppStore.getState().savedCardIds).toContain(id1)
+    expect(useAppStore.getState().customDecks[0]?.cards).toHaveLength(1)
+
+    sessionStorage.setItem('language-companion-ai-byok-key-session', 'sk-temp')
+    useAppStore.getState().resetProgress()
+    expect(sessionStorage.getItem('language-companion-ai-byok-key-session')).toBeNull()
   })
 
   describe('assessed completion', () => {
@@ -634,7 +683,7 @@ describe('v5 app store', () => {
       await useAppStore.persist.rehydrate()
       expect(useAppStore.getState().persistence.status).toBe('quarantined')
 
-      useAppStore.getState().restoreEnvelope({ storageVersion: 6, lessonProgress: {}, settings: { theme: 'light' }, storyBank: [] })
+      useAppStore.getState().restoreEnvelope({ storageVersion: 7, lessonProgress: {}, srsProgress: {}, savedCardIds: [], customDecks: [], dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] }, settings: { theme: 'light' }, storyBank: [] })
       expect(useAppStore.getState().persistence.status).toBe('ok')
     })
 
@@ -647,8 +696,8 @@ describe('v5 app store', () => {
 
     it('rehydrates when another tab changes the stored state', async () => {
       persistedValue = {
-        version: 6,
-        state: { theme: 'light', currentCefrLevel: null, activeLessonId: null, lessonProgress: {}, storyBank: [] }
+        version: 7,
+        state: { theme: 'light', currentCefrLevel: null, activeLessonId: null, lessonProgress: {}, storyBank: [], srsProgress: {}, savedCardIds: [], customDecks: [], dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] } }
       }
       await handleStorageEvent(new StorageEvent('storage', { key: 'language-learning-companion-storage-v6' }))
 
@@ -657,8 +706,8 @@ describe('v5 app store', () => {
 
     it('ignores unrelated keys and never rehydrates over quarantined data', async () => {
       persistedValue = {
-        version: 6,
-        state: { theme: 'light', currentCefrLevel: null, activeLessonId: null, lessonProgress: {}, storyBank: [] }
+        version: 7,
+        state: { theme: 'light', currentCefrLevel: null, activeLessonId: null, lessonProgress: {}, storyBank: [], srsProgress: {}, savedCardIds: [], customDecks: [], dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] } }
       }
       await handleStorageEvent(new StorageEvent('storage', { key: 'something-else' }))
       expect(useAppStore.getState().theme).toBe('dark')
@@ -666,8 +715,8 @@ describe('v5 app store', () => {
       persistedValue = futureValue
       await useAppStore.persist.rehydrate()
       persistedValue = {
-        version: 6,
-        state: { theme: 'light', currentCefrLevel: null, activeLessonId: null, lessonProgress: {}, storyBank: [] }
+        version: 7,
+        state: { theme: 'light', currentCefrLevel: null, activeLessonId: null, lessonProgress: {}, storyBank: [], srsProgress: {}, savedCardIds: [], customDecks: [], dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] } }
       }
       await handleStorageEvent(new StorageEvent('storage', { key: 'language-learning-companion-storage-v6' }))
       expect(useAppStore.getState().theme).toBe('dark')
@@ -752,7 +801,7 @@ describe('v5 app store', () => {
     it('travels through backup export and import', () => {
       useAppStore.getState().addStory({ label: 'Fixed the outage', competencyIds: ['ownership'] })
       const backup = createCapabilityBackup(useAppStore.getState(), '2026-08-18T09:00:00.000Z')
-      expect(backup.storageVersion).toBe(6)
+      expect(backup.storageVersion).toBe(7)
       expect(backup.storyBank).toHaveLength(1)
 
       const parsed = parseCapabilityBackup(JSON.stringify(backup))
@@ -765,7 +814,7 @@ describe('v5 app store', () => {
     })
   })
 
-  it('hydrates storage written by version 5 and brings it to version 6 without losing progress', async () => {
+  it('hydrates storage written by version 5 and brings it to version 7 without losing progress', async () => {
     const legacyProgress = structuredClone(createEmptyLessonProgress()) as unknown as Record<string, unknown>
     delete legacyProgress.contentRevision
     persistedValue = {
@@ -784,5 +833,5 @@ describe('v5 app store', () => {
     expect(state.theme).toBe('light')
     expect(state.storyBank).toEqual([])
     expect(state.lessonProgress.mission).toMatchObject({ status: 'in-progress', completedExerciseIds: ['e1'], contentRevision: 1 })
-    expect(persistedValue).toMatchObject({ version: 6 })
+    expect(persistedValue).toMatchObject({ version: 7 })
   })})

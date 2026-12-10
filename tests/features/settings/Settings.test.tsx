@@ -39,7 +39,7 @@ describe('Settings data safety flows', () => {
     })], 'backup.json', { type: 'application/json' })
     await user.upload(screen.getByLabelText(/chọn file import/i), valid)
 
-    expect(await screen.findByText(/đã validate backup v6/i)).toBeTruthy()
+    expect(await screen.findByText(/đã validate backup v7/i)).toBeTruthy()
     const confirmImport = screen.getByRole('button', { name: /xác nhận import/i })
     expect(document.activeElement).toBe(confirmImport)
     expect(useAppStore.getState().lessonProgress['old-progress']).toBeTruthy()
@@ -216,7 +216,32 @@ describe('Settings data safety flows', () => {
       expect(screen.queryByText(/lần xuất cuối: chưa từng/i)).toBeNull()
       expect(screen.getByText(/lần xuất cuối:/i)).toBeTruthy()
     })
-  })})
+  })
+
+  it('saves opt-in BYOK config into session-only secret storage and never exports API keys in backup JSON', async () => {
+    const user = userEvent.setup()
+    const { createCapabilityBackup } = await import('@/shared/hooks/useAppStore')
+    const { loadAiCoachConfig, loadByokApiKey, resetAiCoachConfig, clearByokApiKey } = await import('@/infrastructure/ai/aiCoachConfig')
+    resetAiCoachConfig()
+    clearByokApiKey()
+    render(<Settings />)
+
+    await user.selectOptions(screen.getByLabelText(/chế độ ai coach/i), 'byok')
+    await user.type(screen.getByLabelText(/byok api key/i), 'sk-never-export-me')
+    await user.click(screen.getByRole('button', { name: /lưu cấu hình ai coach/i }))
+
+    expect(loadAiCoachConfig().mode).toBe('byok')
+    expect(loadByokApiKey()).toBe('sk-never-export-me')
+    expect(screen.getByText(/đã lưu cấu hình byok/i)).toBeTruthy()
+
+    const backupJson = JSON.stringify(createCapabilityBackup(useAppStore.getState()))
+    expect(backupJson).not.toContain('sk-never-export-me')
+
+    await user.click(screen.getByRole('button', { name: /xóa api key/i }))
+    expect(loadByokApiKey()).toBe('')
+    resetAiCoachConfig()
+  })
+})
 
 function createEmptyProgress() {
   return {

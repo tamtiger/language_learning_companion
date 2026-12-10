@@ -24,7 +24,7 @@ export function InputPhase({ ctx }: { ctx: TaskContext }) {
         <SectionRenderer lessonId={lesson.lessonId} section={lesson.sections[sectionIndex]} headingLevel={3} />
       </div>
       {task.mode === 'spoken' && task.learningLoop && !inputPracticeReady && (
-        <LearningLoopPractice loop={task.learningLoop} initial={progress?.inputProgress}
+        <LearningLoopPractice lessonId={lesson.lessonId} loop={task.learningLoop} initial={progress?.inputProgress}
           onProgress={(inputProgress) => setInputProgress(lesson.lessonId, inputProgress)}
           onComplete={(process, summary) => {
           setInputProgress(lesson.lessonId, null)

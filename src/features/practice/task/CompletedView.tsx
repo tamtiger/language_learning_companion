@@ -1,8 +1,8 @@
-import { TRANSFER_REASON_LABELS } from './taskConstants'
+import { formatCompletionReason } from './taskConstants'
 import type { TaskContext } from './taskContext'
 
 export function CompletedView({ ctx }: { ctx: TaskContext }) {
-  const { lesson, confirmingRepeat, setConfirmingRepeat, completionAssessment, completionKind, taskTitleRef, beginRepeat } = ctx
+  const { lesson, task, confirmingRepeat, setConfirmingRepeat, completionAssessment, completionKind, taskTitleRef, beginRepeat } = ctx
   return (
     <section aria-labelledby="mission-complete-title" className="rounded-2xl border border-green-500/30 bg-green-500/10 p-8 text-center">
       <h2 ref={taskTitleRef} tabIndex={-1} id="mission-complete-title" className="text-2xl font-black">Mission hoàn thành</h2>
@@ -17,7 +17,7 @@ export function CompletedView({ ctx }: { ctx: TaskContext }) {
         <p role="status" aria-label="Kết quả review" className={`mt-4 rounded-xl p-4 text-sm ${completionAssessment.qualifies ? 'bg-green-500/10 text-green-200' : 'bg-amber-500/10 text-amber-200'}`}>
           {completionAssessment.qualifies
             ? 'Review đạt hợp đồng độc lập và output contract; lịch ôn chuyển sang chặng tiếp theo.'
-            : `Review đã lưu nhưng chưa đạt: ${completionAssessment.reasons.map((reason) => TRANSFER_REASON_LABELS[reason]).join(', ')}. Bài sẽ được ôn lại vào ngày kế tiếp.`}
+            : `Review đã lưu nhưng chưa đạt: ${completionAssessment.reasons.map((reason) => formatCompletionReason(reason, task.mode)).join(', ')}. Bài sẽ được ôn lại vào ngày kế tiếp.`}
         </p>
       )}
       {completionKind === 'transfer' && completionAssessment?.qualifies && (

@@ -1,0 +1,210 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261128-130921-p3-real-material-tracks-and-multilang-core",
+  "epicId": "20261128-130916-fast-language-acquisition-redesign",
+  "title": "P3: Nội dung 80/20, học từ tài liệu thật và kiến trúc đa ngôn ngữ",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Mở rộng app từ 12 bài SWE B1–B2 thành nền tảng học tiếng Anh 80/20 (A2–C1, giao tiếp & công việc chung song song track SWE), cho phép người học dán tài liệu thật vào để tự tạo bài shadowing/SRS cục bộ, và tách cấu hình ngôn ngữ để sẵn sàng mở rộng đa ngôn ngữ.",
+  "nonGoals": [
+    "Chưa sản xuất hàng loạt khóa học ngoại ngữ thứ hai ngoài tiếng Anh trong task này (chỉ chuẩn hóa kiến trúc và kiểm chứng bằng fixture)"
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Tách cấu hình targetLanguage (mặc định 'en'), nativeLanguage ('vi'), locale TTS và bộ đếm đơn vị (word vs character) khỏi component UI hardcode.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-multilang-focused-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Có luồng Quick Placement 2 phút chọn trình độ/mục tiêu và gói nội dung tiếng Anh giao tiếp & công việc 80/20 song song track Software Engineer hiện có.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-multilang-focused-1"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Tính năng 'Học từ tài liệu của bạn' cho phép dán đoạn text/email/transcript thật tại local để tách câu luyện nghe/shadowing và đẩy cụm câu vào SRS; toàn bộ test, lint và build pass.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-build-lint-2",
+        "ev-chk-multilang-focused-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Có Bài kiểm tra vượt cấp theo chặng/chủ đề (Test-out) bên cạnh Quick Placement để bỏ qua nội dung đã vững và gợi ý đúng trình độ i+1 mà không khóa cứng các bài học khác.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-multilang-focused-1"
+      ]
+    }
+  ],
+  "relevantPaths": [
+    "ARCHITECTURE.md",
+    "CHANGELOG.md",
+    "PRODUCT.md",
+    "README.md",
+    "package-lock.json",
+    "package.json",
+    "scripts/check-release.mjs",
+    "src/app/App.test.tsx",
+    "src/app/App.tsx",
+    "src/content/catalog.test.ts",
+    "src/content/core_80_20_track.ts",
+    "src/content/normalization.test.ts",
+    "src/content/normalization.ts",
+    "src/content/schema.ts",
+    "src/domain/language/language_config.test.ts",
+    "src/domain/language/language_config.ts",
+    "src/domain/learning/custom_material.test.ts",
+    "src/domain/learning/custom_material.ts",
+    "src/domain/learning/placement.test.ts",
+    "src/domain/learning/placement.ts",
+    "src/features/catalog/CatalogPage.test.tsx",
+    "src/features/catalog/CatalogPage.tsx",
+    "src/features/practice/CapabilityTask.tsx",
+    "src/features/practice/CustomMaterialSession.test.tsx",
+    "src/features/practice/CustomMaterialSession.tsx",
+    "src/features/practice/PlacementAndTestOutModal.test.tsx",
+    "src/features/practice/PlacementAndTestOutModal.tsx",
+    "src/features/practice/SpokenResponse.tsx",
+    "src/features/settings/Settings.tsx",
+    "src/features/today/TodayPage.test.tsx",
+    "src/features/today/TodayPage.tsx",
+    "src/infrastructure/storage/learner_preferences.ts",
+    "src/shared/hooks/use_app_store.ts"
+  ],
+  "relevantSpecs": [
+    "ARCHITECTURE.md",
+    "CONTENT.md",
+    "PRODUCT.md"
+  ],
+  "validationPlan": [
+    {
+      "id": "chk-multilang-focused",
+      "description": "Kiểm thử đa ngôn ngữ, placement/test-out, 80/20 track, custom material, Catalog, Today và App",
+      "command": "npx vitest run src/domain/language/language_config.test.ts src/domain/learning/placement.test.ts src/domain/learning/custom_material.test.ts src/content/schema.test.ts src/content/normalization.test.ts src/content/catalog.test.ts src/features/practice/CustomMaterialSession.test.tsx src/features/practice/PlacementAndTestOutModal.test.tsx src/features/catalog/CatalogPage.test.tsx src/features/today/TodayPage.test.tsx src/app/App.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "content/**",
+        "src/app/**",
+        "src/content/**",
+        "src/domain/language/**",
+        "src/domain/learning/**",
+        "src/features/catalog/**",
+        "src/features/practice/**",
+        "src/features/settings/**",
+        "src/features/today/**",
+        "src/infrastructure/storage/**",
+        "src/shared/hooks/**"
+      ]
+    },
+    {
+      "id": "check-suite",
+      "description": "Chạy toàn bộ Vitest suite của dự án",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "chk-build-lint",
+      "description": "Kiểm tra lint, build, docs và release 2.0.0",
+      "command": "npm run lint && npm run build && node scripts/check-release.mjs",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-3"
+      ],
+      "inputs": [
+        "ARCHITECTURE.md",
+        "CHANGELOG.md",
+        "PRODUCT.md",
+        "README.md",
+        "content/**",
+        "package-lock.json",
+        "package.json",
+        "scripts/**",
+        "src/**"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-build-lint-1",
+      "checkId": "chk-build-lint",
+      "recordedAt": "2026-11-28T16:18:18.430+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "lint, tsc/vite build, and check-release v2.0.0 passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "f222262c4387c336a4307936ed690b23ce7d46df61c4612d008d62cbfe7ec82f"
+    },
+    {
+      "id": "ev-chk-build-lint-2",
+      "checkId": "chk-build-lint",
+      "recordedAt": "2026-11-28T16:19:09.456+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "lint, tsc/vite build, and check-release v2.0.0 passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "2a1b36ba6d4220e7fd62db37f8df381300b444ab639ecec9da7f7b8c6b8e26ec"
+    },
+    {
+      "id": "ev-chk-multilang-focused-1",
+      "checkId": "chk-multilang-focused",
+      "recordedAt": "2026-11-28T16:19:21.605+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "All 11 P3 focused test files passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "13b26efae0b9acc80c9016a7ce06f7781405f6a4de967a33ebaf0bfe05edc99a"
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-11-28T16:20:02.890+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "Full vitest test suite passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "45f54ec666679bf28d3d427d8c6ecfd3a80a790ff223078787f03e2fe36a18ab"
+    }
+  ],
+  "createdAt": "2026-11-28T13:09:16.191+07:00",
+  "updatedAt": "2026-11-28T16:20:04.613+07:00",
+  "decisions": [
+    {
+      "id": "dec-ffs-1",
+      "text": "Áp dụng cơ chế Bài kiểm tra vượt cấp theo chặng/chủ đề (Test-out) của ForumFlash Study nhưng không khóa tuyến tính các bài học",
+      "rationale": "Khảo sát https://www.forumflashstudy.com/roadmap/ngu-phap/a1 cho thấy bài vượt cấp giúp người học có nền tảng bỏ qua phần đã biết để vào đúng vùng i+1, nhưng cần bỏ việc khóa bài tuyến tính để giữ tốc độ tự do cho người đi làm."
+    }
+  ],
+  "completedAt": "2026-11-28T16:20:04.613+07:00"
+}

@@ -54,7 +54,7 @@ describe('storage version 6', () => {
 
     expect(result.success).toBe(true)
     if (!result.success) return
-    expect(result.data.storageVersion).toBe(6)
+    expect(result.data.storageVersion).toBe(7)
     expect(result.data.storyBank).toEqual([])
     for (const [lessonId, migrated] of Object.entries(result.data.lessonProgress)) {
       const { contentRevision, ...rest } = migrated
@@ -66,19 +66,32 @@ describe('storage version 6', () => {
     expect(result.data.settings.theme).toBe('light')
   })
 
-  it('migrates v4 and v3 envelopes all the way to v6 without losing attempts', () => {
+  it('migrates v4 and v3 envelopes all the way to v7 without losing attempts', () => {
     for (const legacy of [v4(), v3()]) {
       const result = migrateProgressEnvelope(legacy)
       expect(result.success, `v${legacy.storageVersion}`).toBe(true)
       if (!result.success) continue
-      expect(result.data.storageVersion).toBe(6)
+      expect(result.data.storageVersion).toBe(7)
       expect(result.data.lessonProgress.mission.contentRevision).toBe(1)
       expect(result.data.lessonProgress.mission.recentAttempts).toHaveLength(1)
       expect(result.data.storyBank).toEqual([])
     }
   })
 
-  it('accepts a v6 envelope and keeps a recorded revision above one', () => {
+  it('migrates a v6 envelope without SRS fields by adding empty SRS, decks and streak', () => {
+    const migrated = migrateProgressEnvelope(v5())
+    if (!migrated.success) throw new Error('migration failed')
+    const { srsProgress: _s, savedCardIds: _c, customDecks: _d, dailyStreak: _k, ...rest } = migrated.data
+    const result = migrateProgressEnvelope({ ...rest, storageVersion: 6 })
+    expect(result.success).toBe(true)
+    if (!result.success) return
+    expect(result.data.storageVersion).toBe(7)
+    expect(result.data.srsProgress).toEqual({})
+    expect(result.data.customDecks).toEqual([])
+    expect(result.data.dailyStreak.currentDays).toBe(0)
+  })
+
+  it('accepts a v7 envelope and keeps a recorded revision above one', () => {
     const migrated = migrateProgressEnvelope(v5())
     if (!migrated.success) throw new Error('migration failed')
     const bumped = structuredClone(migrated.data)
@@ -89,7 +102,7 @@ describe('storage version 6', () => {
     if (again.success) expect(again.data.lessonProgress.mission.contentRevision).toBe(4)
   })
 
-  it('requires contentRevision on v6 lesson progress and a positive integer', () => {
+  it('requires contentRevision on v7 lesson progress and a positive integer', () => {
     const migrated = migrateProgressEnvelope(v5())
     if (!migrated.success) throw new Error('migration failed')
     const missing = structuredClone(migrated.data) as unknown as { lessonProgress: { mission: Record<string, unknown> } }
@@ -101,15 +114,15 @@ describe('storage version 6', () => {
     expect(ProgressEnvelopeSchema.safeParse(zero).success).toBe(false)
   })
 
-  it('rejects storage versions outside 3 to 6', () => {
-    for (const storageVersion of [2, 7, 99]) {
+  it('rejects storage versions outside 3 to 7', () => {
+    for (const storageVersion of [2, 8, 99]) {
       expect(migrateProgressEnvelope({ ...v5(), storageVersion }).success, String(storageVersion)).toBe(false)
     }
   })
 })
 
 describe('backups of every supported version', () => {
-  it('imports v3, v4, v5 and v6 backups and always returns a v6 backup', () => {
+  it('imports v3, v4, v5 and v6 backups and always returns a v7 backup', () => {
     const exportedAt = '2026-08-19T00:00:00.000Z'
     const v6Source = migrateProgressEnvelope(v5())
     if (!v6Source.success) throw new Error('migration failed')
@@ -118,7 +131,7 @@ describe('backups of every supported version', () => {
       const result = parseBackup({ ...envelope, exportedAt })
       expect(result.success, `v${envelope.storageVersion}`).toBe(true)
       if (!result.success) continue
-      expect(result.data.storageVersion).toBe(6)
+      expect(result.data.storageVersion).toBe(7)
       expect(result.data.exportedAt).toBe(exportedAt)
     }
   })

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, AudioLines, CheckCircle2, Clock3, MessageSquareQuote } from 'lucide-react'
-import type { CapabilityId } from '../../content/schema'
+import { ArrowRight, AudioLines, CheckCircle2, Clock3, MessageSquareQuote, Unlock } from 'lucide-react'
+import type { CapabilityId, CefrLevel, LessonTrack } from '../../content/schema'
 import { nextLessonAfter } from '../../domain/progress/pathway'
 import { useAppStore } from '../../shared/hooks/useAppStore'
 
@@ -13,23 +13,35 @@ const CAPABILITY_LABELS: Record<CapabilityId, string> = {
   'technology-learning': 'Học công nghệ bằng tiếng Anh'
 }
 
+const TRACK_LABELS: Record<LessonTrack, string> = {
+  'software-engineer': 'Software Engineer',
+  'core-80-20': '80/20 Giao tiếp',
+  'custom-material': 'Tài liệu riêng'
+}
+
 export interface CatalogPageProps { onStartLesson: (lessonId: string) => void }
 
 export function CatalogPage({ onStartLesson }: CatalogPageProps) {
   const lessons = useAppStore((state) => state.lessons)
   const lessonProgress = useAppStore((state) => state.lessonProgress)
+  const learnerPreferences = useAppStore((state) => state.learnerPreferences)
   const [capability, setCapability] = useState<CapabilityId | 'all'>('all')
-  const [level, setLevel] = useState<'all' | 'A2' | 'B1' | 'B2' | 'C1'>('all')
+  const [level, setLevel] = useState<'all' | CefrLevel>('all')
+  const [track, setTrack] = useState<'all' | LessonTrack>('all')
+
   const filtered = useMemo(() => lessons.filter((lesson) =>
     (capability === 'all' || lesson.capabilities.includes(capability))
     && (level === 'all' || lesson.cefrLevel === level)
-  ), [capability, lessons, level])
+    && (track === 'all' || (lesson.track ?? 'software-engineer') === track)
+  ), [capability, lessons, level, track])
+
   const hasProgress = Object.values(lessonProgress).some((progress) => progress.status !== 'not-started')
   const hasEntryLessons = lessons.some((lesson) => lesson.cefrLevel === 'A2')
-  const hasActiveFilters = capability !== 'all' || level !== 'all'
+  const hasActiveFilters = capability !== 'all' || level !== 'all' || track !== 'all'
   const clearFilters = () => {
     setCapability('all')
     setLevel('all')
+    setTrack('all')
   }
 
   return (
@@ -37,7 +49,9 @@ export function CatalogPage({ onStartLesson }: CatalogPageProps) {
       <div>
         <p className="text-sm font-bold uppercase tracking-widest text-cyan-400">Học theo tình huống thực tế</p>
         <h1 id="catalog-title" className="mt-2 text-3xl font-black">Thư viện bài học</h1>
-        <p className="mt-2 max-w-3xl text-zinc-400">Chọn kỹ năng bạn cần dùng trong công việc. Trình độ CEFR là bộ lọc phụ.</p>
+        <p className="mt-2 max-w-3xl text-zinc-400">
+          Chọn kỹ năng hoặc lộ trình (80/20 Giao tiếp & công việc chung song song track Software Engineer). Không khóa bài tuyến tính.
+        </p>
       </div>
       {!hasProgress && hasEntryLessons && level !== 'A2' && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-4">
@@ -47,7 +61,22 @@ export function CatalogPage({ onStartLesson }: CatalogPageProps) {
           </button>
         </div>
       )}
-      <div className="grid gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 sm:grid-cols-2">
+
+      {learnerPreferences.testedOutLevels.length > 0 && (
+        <p className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-100">
+          <Unlock aria-hidden="true" className="h-4 w-4 shrink-0" />
+          Đã vượt cấp: {learnerPreferences.testedOutLevels.join(', ')}. Mọi bài học vẫn mở tự do nếu bạn muốn ôn lại.
+        </p>
+      )}
+
+      <div className="grid gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 sm:grid-cols-3">
+        <label className="text-sm font-semibold">Lộ trình
+          <select aria-label="Lộ trình" value={track} onChange={(event) => setTrack(event.target.value as typeof track)} className="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2">
+            <option value="all">Tất cả lộ trình</option>
+            <option value="software-engineer">Software Engineer</option>
+            <option value="core-80-20">Tiếng Anh 80/20 (A2–C1)</option>
+          </select>
+        </label>
         <label className="text-sm font-semibold">Capability
           <select value={capability} onChange={(event) => setCapability(event.target.value as CapabilityId | 'all')} className="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2">
             <option value="all">Tất cả capability</option>
@@ -60,6 +89,7 @@ export function CatalogPage({ onStartLesson }: CatalogPageProps) {
           </select>
         </label>
       </div>
+
       <div className="grid gap-4 md:grid-cols-2">
         {filtered.length === 0 && (
           <div className="rounded-2xl border border-zinc-700 bg-zinc-900/40 p-6 text-center md:col-span-2">
@@ -88,6 +118,11 @@ export function CatalogPage({ onStartLesson }: CatalogPageProps) {
                 <span className="text-xs font-bold uppercase tracking-wider text-purple-400">{label}</span>
                 <span className="flex items-center gap-2">
                   {isEntry && <span className="rounded-md border border-cyan-400/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-bold text-cyan-100">Lối vào A2</span>}
+                  <span className={`rounded-md px-2 py-0.5 text-xs font-bold ${lesson.track === 'core-80-20'
+                    ? 'bg-emerald-500/15 text-emerald-200'
+                    : 'bg-zinc-800 text-zinc-300'}`}>
+                    {TRACK_LABELS[lesson.track ?? 'software-engineer']}
+                  </span>
                   {completed && <CheckCircle2 aria-label="Đã hoàn thành" className="h-5 w-5 text-green-400" />}
                 </span>
               </span>

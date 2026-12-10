@@ -40,7 +40,11 @@ function attemptFor(capabilityId: string) {
 
 function envelopeWith(capabilityId: string) {
   return {
-    storageVersion: 6,
+    storageVersion: 7,
+    srsProgress: {},
+    savedCardIds: [],
+    customDecks: [],
+    dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
     lessonProgress: {
       mission: { ...createEmptyLessonProgress(), attemptCount: 1, recentAttempts: [attemptFor(capabilityId)] }
     },

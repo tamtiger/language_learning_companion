@@ -5,12 +5,16 @@ import type { LearningLoopV1 } from '@/content/schema'
 import { GuidedShadowing } from '@/features/practice/spoken/GuidedShadowing'
 
 describe('GuidedShadowing', () => {
-  it('fades from listening through delayed imitation to variation', async () => {
+  it('keeps the selected chunk across all 5 steps, allows switching chunks, and fills variation slots interactively', async () => {
     const user = userEvent.setup()
     const onComplete = vi.fn()
     const steps: LearningLoopV1['shadowingSteps'] = ['listen', 'chunk-shadow', 'full-shadow', 'delayed-imitation', 'variation']
     const chunks: LearningLoopV1['chunks'] = Array.from({ length: 4 }, (_, index) => ({
-      id: `chunk-${index}`, function: 'clarify', text: 'Let me clarify ___.', meaning: 'clarify', slots: ['detail'],
+      id: `chunk-${index}`,
+      function: `func-${index + 1}`,
+      text: `Chunk ${index + 1} says ___.`,
+      meaning: 'clarify',
+      slots: ['detail'],
       modelAudio: { kind: 'speech-synthesis', text: 'Let me clarify.', locale: 'en-US', voiceHints: ['English'] }
     }))
     render(<GuidedShadowing chunks={chunks} steps={steps} onComplete={onComplete} />)
@@ -18,21 +22,81 @@ describe('GuidedShadowing', () => {
     expect(screen.getByText(/chunk 1\/4/i)).toBeTruthy()
     expect(screen.getByText(/bước 1\/5/i)).toBeTruthy()
     expect(screen.getByRole('button', { name: /quay lại bước trước/i }).hasAttribute('disabled')).toBe(true)
-    expect(screen.queryByText('Let me clarify ___.')).toBeNull()
+    expect(screen.queryByText('Chunk 1 says ___.')).toBeNull()
+
     await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
-    expect(screen.getByText(/chunk 2\/4/i)).toBeTruthy()
-    expect(screen.getByText('Let me clarify ___.')).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: /quay lại bước trước/i }))
     expect(screen.getByText(/chunk 1\/4/i)).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
+    expect(screen.getByText('Chunk 1 says ___.')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /chọn chunk 2/i }))
+    expect(screen.getByText(/chunk 2\/4/i)).toBeTruthy()
+    expect(screen.getByText('Chunk 2 says ___.')).toBeTruthy()
+
     await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
     await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
     expect(screen.getByText(/đợi 3 giây/i)).toBeTruthy()
-    expect(screen.queryByText('Let me clarify ___.')).toBeNull()
+    expect(screen.queryByText('Chunk 2 says ___.')).toBeNull()
+
     await user.click(screen.getByRole('button', { name: /hoàn thành bước/i }))
     expect(screen.getByText(/thay dữ kiện/i)).toBeTruthy()
-    expect(screen.getByText('Let me clarify ___.')).toBeTruthy()
+    const slotInput = screen.getByRole('textbox', { name: /slot detail/i })
+    await user.type(slotInput, 'payment timeout')
+    expect(screen.getByText(/Chunk 2 says payment timeout\./i)).toBeTruthy()
+
     await user.click(screen.getByRole('button', { name: /hoàn thành sentence chunks/i }))
     expect(onComplete).toHaveBeenCalledWith(steps)
+  })
+
+  it('allows saving the current chunk to SRS in one click when lessonId is provided', async () => {
+    const user = userEvent.setup()
+    const { useAppStore } = await import('@/shared/hooks/useAppStore')
+    useAppStore.getState().resetProgress()
+    const chunks: LearningLoopV1['chunks'] = [{
+      id: 'stand-chunk-1',
+      function: 'completed outcome',
+      text: 'Yesterday, I completed ___.',
+      meaning: 'Nêu kết quả đã hoàn thành.',
+      slots: ['work'],
+      modelAudio: { kind: 'speech-synthesis', text: 'Yesterday, I completed validation.', locale: 'en-US', voiceHints: ['English'] }
+    }]
+
+    render(<GuidedShadowing lessonId="daily-standup-b1" chunks={chunks} steps={['chunk-shadow']} onComplete={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /\+ ôn tập cụm câu này/i }))
+
+    expect(useAppStore.getState().savedCardIds).toContain('chunk:daily-standup-b1:stand-chunk-1')
+    expect(screen.getByRole('button', { name: /đã lưu ôn/i })).toBeTruthy()
+  })
+
+  it('supports 3-level hint fading (Dễ / Vừa / Khó) and inline micro-dictation practice', async () => {
+    const user = userEvent.setup()
+    const chunks: LearningLoopV1['chunks'] = [{
+      id: 'stand-chunk-1',
+      function: 'Nêu blocker',
+      text: 'I am waiting for ___ to unblock deployment.',
+      meaning: 'Tôi đang chờ ... để mở khóa deployment.',
+      slots: ['review'],
+      stressPattern: 'WAITing ...',
+      modelAudio: {
+        kind: 'speech-synthesis',
+        text: 'I am waiting for the review to unblock deployment.',
+        locale: 'en-US',
+        voiceHints: ['English']
+      }
+    }]
+
+    render(<GuidedShadowing lessonId="daily-standup-b1" chunks={chunks} steps={['chunk-shadow']} onComplete={vi.fn()} />)
+    expect(screen.getByText(/I am waiting for ___ to unblock deployment\./i)).toBeTruthy()
+    expect(screen.getByLabelText('Bản chép audio')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Vừa' }))
+    expect(screen.queryByLabelText('Bản chép audio')).toBeNull()
+    expect(screen.getByText(/Gợi ý ý nghĩa:/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Khó' }))
+    expect(screen.queryByText(/Stress:/i)).toBeNull()
+    expect(screen.getByText(/Tôi đang chờ \.\.\. để mở khóa deployment\./i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /nghe điền nối âm/i }))
+    expect(screen.getByLabelText(/điền cụm từ bạn nghe được/i)).toBeTruthy()
   })
 })

@@ -28,7 +28,11 @@ function attempt(extra: Record<string, unknown> = {}) {
 
 function envelope(attempts: unknown[]) {
   return {
-    storageVersion: 6,
+    storageVersion: 7,
+    srsProgress: {},
+    savedCardIds: [],
+    customDecks: [],
+    dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
     lessonProgress: {
       mission: { ...createEmptyLessonProgress(), attemptCount: attempts.length, recentAttempts: attempts }
     },

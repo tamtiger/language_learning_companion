@@ -115,4 +115,19 @@ describe('diagnostic-only pronunciation cue selection', () => {
     expect(screen.getByText('Lượt nói chính').getAttribute('aria-current')).toBe('step')
     expect(screen.getByText(/không cần luyện bổ sung/i)).toBeTruthy()
   })
+
+  it('allows skipping perception in one click to jump straight into Sentence chunks with optedOut evidence', async () => {
+    const user = userEvent.setup()
+    const onComplete = vi.fn()
+    render(<LearningLoopPractice loop={loop} onComplete={onComplete} />)
+
+    await user.click(screen.getByRole('button', { name: /vào thẳng sentence chunks/i }))
+    expect(screen.getByText('Sentence chunks').getAttribute('aria-current')).toBe('step')
+
+    await user.click(screen.getByRole('button', { name: /hoàn tất đúng sentence chunks/i }))
+    expect(onComplete).toHaveBeenCalledWith(
+      expect.objectContaining({ shadowingStepIds: ['listen'], optedOut: true }),
+      { pronunciationStatus: 'unavailable' }
+    )
+  })
 })

@@ -12,7 +12,7 @@ describe('Harnix history decision', () => {
   })
 
   it('keeps the research the curriculum check reads at its fixed path', () => {
-    const task = join(root, '.harnix', 'tasks', '20260827-224143-complete-realistic-curriculum')
+    const task = join(root, '.harnix', 'tasks', '2026-08', '20260827-224143-complete-realistic-curriculum')
     expect(existsSync(task)).toBe(true)
   })
 })

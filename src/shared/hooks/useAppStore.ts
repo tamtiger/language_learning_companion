@@ -7,8 +7,16 @@ import {
 } from 'zustand/middleware'
 import { z } from 'zod'
 import { getBundledCatalog } from '../../content/catalog'
-import type { CanonicalLesson } from '../../content/schema'
+import { CORE_80_20_LESSONS } from '../../content/core8020Track'
+import type { CanonicalLesson, CefrLevel } from '../../content/schema'
 import { contractRevision } from '../../domain/progress/evidenceContract'
+import {
+  loadLearnerPreferences,
+  resetLearnerPreferences,
+  saveLearnerPreferences,
+  type LearnerPreferences,
+  type TestOutLevel
+} from '../../infrastructure/storage/learnerPreferences'
 import {
   appendAttempt,
   applyReviewResult,
@@ -24,6 +32,17 @@ import {
   type InputProgress,
   type ProgressByLesson
 } from '../../domain/progress/progress'
+import {
+  MAX_CUSTOM_CARDS,
+  countCustomDeckCards,
+  createEmptyDailyStreak,
+  recordStudyDate,
+  reviewSrsCard,
+  type CustomDeck,
+  type DailyStreak,
+  type SrsCardState,
+  type SrsRating
+} from '../../domain/progress/srs'
 import {
   addStoryEntry,
   markStoryPracticedEntry,
@@ -41,11 +60,13 @@ import {
   type ProgressEnvelope
 } from '../../infrastructure/storage/progressStorage'
 import { withLegacyKey } from '../../infrastructure/storage/legacyKey'
+import { clearByokApiKey } from '../../infrastructure/ai/aiCoachConfig'
 
 const catalog = getBundledCatalog()
+const allLessons: CanonicalLesson[] = [...catalog.lessons, ...CORE_80_20_LESSONS]
 
 function revisionOf(lessonId: string): number {
-  return catalog.lessons.find((lesson) => lesson.lessonId === lessonId)?.contentRevision ?? 1
+  return allLessons.find((lesson) => lesson.lessonId === lessonId)?.contentRevision ?? 1
 }
 
 /** Fresh progress for a lesson, stamped with the lesson's current content revision. */
@@ -105,13 +126,21 @@ export interface AttemptPolicy {
 
 export interface AppState {
   theme: 'dark' | 'light'
-  currentCefrLevel: 'B1' | 'B2' | 'C1' | null
+  currentCefrLevel: CefrLevel | null
   activeLessonId: string | null
   lessons: CanonicalLesson[]
   contentErrors: typeof catalog.errors
+  learnerPreferences: LearnerPreferences
   lessonProgress: ProgressByLesson
+  srsProgress: Record<string, SrsCardState>
+  savedCardIds: string[]
+  customDecks: CustomDeck[]
+  dailyStreak: DailyStreak
   /** Whether progress is actually being saved; never persisted. */
   persistence: { status: PersistenceStatus }
+  setCefrLevel: (level: CefrLevel | null) => void
+  updateLearnerPreferences: (partial: Partial<LearnerPreferences>) => void
+  recordTestOut: (level: TestOutLevel) => void
   setActiveLessonId: (lessonId: string | null) => void
   setCurrentSection: (lessonId: string, sectionId: string | null) => void
   setActivePhase: (lessonId: string, phase: DurableCapabilityPhase | null) => void
@@ -128,6 +157,12 @@ export interface AppState {
   updateStory: (id: string, patch: Partial<StoryInput>) => boolean
   removeStory: (id: string) => void
   markStoryPracticed: (id: string) => void
+  toggleSavedCard: (cardId: string) => void
+  recordSrsReview: (cardId: string, rating: SrsRating, now?: Date) => void
+  addCustomDeck: (name: string, cards: Array<{ front: string; back: string }>, now?: Date) => boolean
+  saveCoachSrsCard: (front: string, back: string, deckName?: string) => string | null
+  deleteCustomDeck: (deckId: string) => void
+  recordDailyStudyActivity: (now?: Date) => void
   restoreEnvelope: (envelope: ProgressEnvelope) => void
   restartLesson: (lessonId: string) => void
   startLessonRepeat: (lessonId: string) => void
@@ -136,7 +171,15 @@ export interface AppState {
 
 export type PersistedAppState = Pick<
   AppState,
-  'theme' | 'currentCefrLevel' | 'activeLessonId' | 'lessonProgress' | 'storyBank'
+  | 'theme'
+  | 'currentCefrLevel'
+  | 'activeLessonId'
+  | 'lessonProgress'
+  | 'storyBank'
+  | 'srsProgress'
+  | 'savedCardIds'
+  | 'customDecks'
+  | 'dailyStreak'
 >
 
 let persistenceQuarantined = false
@@ -200,7 +243,12 @@ export async function handleStorageEvent(event: StorageEvent): Promise<void> {
     useAppStore.setState({
       theme: external.theme,
       currentCefrLevel: external.currentCefrLevel,
-      lessonProgress: external.lessonProgress
+      lessonProgress: external.lessonProgress,
+      storyBank: external.storyBank,
+      srsProgress: external.srsProgress,
+      savedCardIds: external.savedCardIds,
+      customDecks: external.customDecks,
+      dailyStreak: external.dailyStreak
     })
   } finally {
     suppressPersistWrite = false
@@ -215,10 +263,14 @@ function createAppPersistStorage(): PersistStorage<PersistedAppState | null> | u
 
 const PersistedAppStateMetadataSchema = z.object({
   theme: z.enum(['dark', 'light']),
-  currentCefrLevel: z.enum(['B1', 'B2', 'C1']).nullable().default(null),
+  currentCefrLevel: z.enum(['A2', 'B1', 'B2', 'C1']).nullable().default(null),
   activeLessonId: z.string().nullable().default(null),
   lessonProgress: z.record(z.unknown()),
-  storyBank: z.array(z.unknown()).optional()
+  storyBank: z.array(z.unknown()).optional(),
+  srsProgress: z.record(z.unknown()).optional(),
+  savedCardIds: z.array(z.unknown()).optional(),
+  customDecks: z.array(z.unknown()).optional(),
+  dailyStreak: z.unknown().optional()
 }).strict()
 
 /** Returns null when persisted data is unsupported or cannot be validated safely. */
@@ -226,7 +278,7 @@ export function migratePersistedAppState(
   persisted: unknown,
   version: number
 ): PersistedAppState | null {
-  if (version !== 3 && version !== 4 && version !== 5 && version !== CURRENT_STORAGE_VERSION) return null
+  if (version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== CURRENT_STORAGE_VERSION) return null
   const metadata = PersistedAppStateMetadataSchema.safeParse(persisted)
   if (!metadata.success) return null
 
@@ -234,7 +286,18 @@ export function migratePersistedAppState(
     storageVersion: version,
     lessonProgress: metadata.data.lessonProgress,
     settings: { theme: metadata.data.theme },
-    ...(version === CURRENT_STORAGE_VERSION ? { storyBank: metadata.data.storyBank ?? [] } : {})
+    // Two builds wrote version 6: the story bank marks one shape, the SRS fields the other.
+    ...(metadata.data.storyBank !== undefined || version === CURRENT_STORAGE_VERSION
+      ? { storyBank: metadata.data.storyBank ?? [] }
+      : {}),
+    ...(metadata.data.srsProgress !== undefined || version === CURRENT_STORAGE_VERSION
+      ? {
+          srsProgress: metadata.data.srsProgress ?? {},
+          savedCardIds: metadata.data.savedCardIds ?? [],
+          customDecks: metadata.data.customDecks ?? [],
+          dailyStreak: metadata.data.dailyStreak ?? createEmptyDailyStreak()
+        }
+      : {})
   })
   if (!migrated.success) return null
 
@@ -243,12 +306,16 @@ export function migratePersistedAppState(
     currentCefrLevel: metadata.data.currentCefrLevel,
     activeLessonId: metadata.data.activeLessonId,
     lessonProgress: migrated.data.lessonProgress,
-    storyBank: migrated.data.storyBank
+    storyBank: migrated.data.storyBank,
+    srsProgress: migrated.data.srsProgress,
+    savedCardIds: migrated.data.savedCardIds,
+    customDecks: migrated.data.customDecks,
+    dailyStreak: migrated.data.dailyStreak
   }
 }
 
 export function createCapabilityBackup(
-  source: Pick<AppState, 'theme' | 'lessonProgress' | 'storyBank'>,
+  source: Pick<AppState, 'theme' | 'lessonProgress' | 'storyBank' | 'srsProgress' | 'savedCardIds' | 'customDecks' | 'dailyStreak'>,
   exportedAt = new Date().toISOString()
 ): ProgressBackup {
   const lessonProgress = Object.fromEntries(
@@ -267,25 +334,57 @@ export function createCapabilityBackup(
     storageVersion: CURRENT_STORAGE_VERSION,
     lessonProgress,
     settings: { theme: source.theme },
-    storyBank: source.storyBank
+    storyBank: source.storyBank,
+    srsProgress: source.srsProgress,
+    savedCardIds: source.savedCardIds,
+    customDecks: source.customDecks,
+    dailyStreak: source.dailyStreak
   }, exportedAt)
 }
 
 export const parseCapabilityBackup = parseBackup
 
+function newDeckId(now: Date): string {
+  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? `deck-${crypto.randomUUID()}`
+    : `deck-${now.getTime()}`
+}
+
 export const useAppStore = create<AppState>()(
   persist<AppState, [], [], PersistedAppState | null>(
-    (set) => ({
+    (set, get) => ({
       theme: 'dark',
       currentCefrLevel: null,
       activeLessonId: null,
-      lessons: catalog.lessons,
+      lessons: allLessons,
       contentErrors: catalog.errors,
+      learnerPreferences: loadLearnerPreferences(),
       lessonProgress: {},
       storyBank: [],
+      srsProgress: {},
+      savedCardIds: [],
+      customDecks: [],
+      dailyStreak: createEmptyDailyStreak(),
       persistence: { status: baselinePersistenceStatus },
 
-
+      setCefrLevel: (currentCefrLevel) => set({ currentCefrLevel, activeLessonId: null }),
+      updateLearnerPreferences: (partial) => set((state) => {
+        const next: LearnerPreferences = {
+          ...state.learnerPreferences,
+          ...partial,
+          testedOutLevels: partial.testedOutLevels ?? state.learnerPreferences.testedOutLevels
+        }
+        saveLearnerPreferences(next)
+        return { learnerPreferences: next }
+      }),
+      recordTestOut: (level) => set((state) => {
+        const testedOutLevels = state.learnerPreferences.testedOutLevels.includes(level)
+          ? state.learnerPreferences.testedOutLevels
+          : [...state.learnerPreferences.testedOutLevels, level]
+        const next: LearnerPreferences = { ...state.learnerPreferences, testedOutLevels }
+        saveLearnerPreferences(next)
+        return { learnerPreferences: next }
+      }),
       setActiveLessonId: (activeLessonId) => set({ activeLessonId }),
       setCurrentSection: (lessonId, currentSectionId) => set((state) => {
         const current = state.lessonProgress[lessonId] ?? emptyProgress(lessonId)
@@ -425,12 +524,120 @@ export const useAppStore = create<AppState>()(
       },
       removeStory: (id) => set((state) => ({ storyBank: removeStoryEntry(state.storyBank, id) })),
       markStoryPracticed: (id) => set((state) => ({ storyBank: markStoryPracticedEntry(state.storyBank, id, new Date()) })),
+      toggleSavedCard: (cardId) => set((state) => {
+        const exists = state.savedCardIds.includes(cardId)
+        return {
+          savedCardIds: exists
+            ? state.savedCardIds.filter((id) => id !== cardId)
+            : [...state.savedCardIds, cardId]
+        }
+      }),
+      recordSrsReview: (cardId, rating, now = new Date()) => set((state) => {
+        const nextState = reviewSrsCard(state.srsProgress[cardId], rating, now)
+        const savedCardIds = state.savedCardIds.includes(cardId)
+          ? state.savedCardIds
+          : [...state.savedCardIds, cardId]
+        return {
+          savedCardIds,
+          srsProgress: { ...state.srsProgress, [cardId]: nextState }
+        }
+      }),
+      addCustomDeck: (name, cards, now = new Date()) => {
+        const trimmedName = name.trim()
+        const validCards = cards
+          .map((card) => ({ front: card.front.trim(), back: card.back.trim() }))
+          .filter((card) => card.front.length > 0 && card.back.length > 0)
+        if (!trimmedName || validCards.length === 0) return false
+        const currentCount = countCustomDeckCards(get().customDecks)
+        const remaining = MAX_CUSTOM_CARDS - currentCount
+        if (remaining <= 0) return false
+        const deckId = newDeckId(now)
+        const accepted = validCards.slice(0, remaining).map((card, idx) => ({
+          id: `custom:${deckId}:${idx + 1}`,
+          front: card.front,
+          back: card.back
+        }))
+        set((state) => ({
+          customDecks: [
+            ...state.customDecks,
+            { deckId, name: trimmedName, createdAt: now.toISOString(), cards: accepted }
+          ],
+          savedCardIds: [
+            ...state.savedCardIds,
+            ...accepted.map((card) => card.id).filter((id) => !state.savedCardIds.includes(id))
+          ]
+        }))
+        return true
+      },
+      saveCoachSrsCard: (front, back, deckName = 'Ghi chú sửa câu & Tra cứu') => {
+        const cleanFront = front.trim()
+        const cleanBack = back.trim()
+        if (!cleanFront || !cleanBack) return null
+
+        const state = get()
+        const normalizedFront = cleanFront.toLowerCase()
+        for (const deck of state.customDecks) {
+          const existing = deck.cards.find((card) => card.front.trim().toLowerCase() === normalizedFront)
+          if (existing) {
+            if (!state.savedCardIds.includes(existing.id)) {
+              set((curr) => ({ savedCardIds: [...curr.savedCardIds, existing.id] }))
+            }
+            return existing.id
+          }
+        }
+
+        if (countCustomDeckCards(state.customDecks) >= MAX_CUSTOM_CARDS) {
+          return null
+        }
+
+        const now = new Date()
+        const targetDeck = state.customDecks.find((deck) => deck.name === deckName)
+        const deckId = targetDeck?.deckId ?? newDeckId(now)
+        const nextOrdinal = (targetDeck?.cards.length ?? 0) + 1
+        const cardId = `custom:${deckId}:${nextOrdinal}-${now.getTime()}`
+        const newCard = { id: cardId, front: cleanFront, back: cleanBack }
+
+        set((curr) => {
+          const hasDeck = curr.customDecks.some((deck) => deck.deckId === deckId)
+          const nextDecks = hasDeck
+            ? curr.customDecks.map((deck) => deck.deckId === deckId
+                ? { ...deck, cards: [...deck.cards, newCard] }
+                : deck)
+            : [
+                ...curr.customDecks,
+                { deckId, name: deckName, createdAt: now.toISOString(), cards: [newCard] }
+              ]
+          return {
+            customDecks: nextDecks,
+            savedCardIds: curr.savedCardIds.includes(cardId)
+              ? curr.savedCardIds
+              : [...curr.savedCardIds, cardId]
+          }
+        })
+        return cardId
+      },
+      deleteCustomDeck: (deckId) => set((state) => {
+        const removedIds = new Set(
+          state.customDecks.find((deck) => deck.deckId === deckId)?.cards.map((card) => card.id) ?? []
+        )
+        return {
+          customDecks: state.customDecks.filter((deck) => deck.deckId !== deckId),
+          savedCardIds: state.savedCardIds.filter((id) => !removedIds.has(id))
+        }
+      }),
+      recordDailyStudyActivity: (now = new Date()) => set((state) => ({
+        dailyStreak: recordStudyDate(state.dailyStreak, now)
+      })),
       restoreEnvelope: (envelope) => {
         allowPersistenceRecovery()
         set({
           theme: envelope.settings.theme,
           lessonProgress: envelope.lessonProgress,
           storyBank: envelope.storyBank,
+          srsProgress: envelope.srsProgress,
+          savedCardIds: envelope.savedCardIds,
+          customDecks: envelope.customDecks,
+          dailyStreak: envelope.dailyStreak,
           activeLessonId: null
         })
       },
@@ -462,11 +669,18 @@ export const useAppStore = create<AppState>()(
       }),
       resetProgress: () => {
         allowPersistenceRecovery()
+        clearByokApiKey()
+        resetLearnerPreferences()
         set({
           currentCefrLevel: null,
           activeLessonId: null,
+          learnerPreferences: loadLearnerPreferences(),
           lessonProgress: {},
-          storyBank: []
+          storyBank: [],
+          srsProgress: {},
+          savedCardIds: [],
+          customDecks: [],
+          dailyStreak: createEmptyDailyStreak()
         })
       }
     }),
@@ -508,7 +722,11 @@ export const useAppStore = create<AppState>()(
         currentCefrLevel: state.currentCefrLevel,
         activeLessonId: state.activeLessonId,
         lessonProgress: state.lessonProgress,
-        storyBank: state.storyBank
+        storyBank: state.storyBank,
+        srsProgress: state.srsProgress,
+        savedCardIds: state.savedCardIds,
+        customDecks: state.customDecks,
+        dailyStreak: state.dailyStreak
       })
     }
   )

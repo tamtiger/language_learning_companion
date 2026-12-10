@@ -1,5 +1,6 @@
 import { advancePhase } from '../../../domain/learning/flow'
 import { GuardedButton } from '../../../shared/components/GuardedButton'
+import { AiCoachPanel } from '../coach/AiCoachPanel'
 import { RubricEditor } from './RubricEditor'
 import { LearnerOutput } from './LearnerOutput'
 import type { TaskContext } from './taskContext'
@@ -14,6 +15,14 @@ export function FeedbackPhase({ ctx }: { ctx: TaskContext }) {
         <p className="text-xs font-bold uppercase tracking-wider text-purple-400">Model response — chỉ mở sau attempt</p>
         <p lang="en" className="mt-3 leading-7 text-zinc-300">{task.modelResponse}</p>
       </div>
+      <AiCoachPanel
+        learnerText={learnerOutput.kind === 'written' ? learnerOutput.text : (learnerOutput.transcript ?? '')}
+        mode={task.mode}
+        scenario={task.scenario}
+        prompt={task.performancePrompt}
+        modelResponse={task.modelResponse}
+        requiredElements={task.outputContract.requiredElements}
+      />
       <RubricEditor task={task} answers={rubric} setAnswers={setRubric} />
       {allRated && notMetCriterionIds.length > 0 ? (
         <fieldset className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">

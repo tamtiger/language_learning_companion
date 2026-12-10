@@ -1,0 +1,123 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261128-163351-in-app-guide-and-readme-sync",
+  "title": "Thêm hướng dẫn sử dụng nhanh trên trang và đồng bộ README.md",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Thêm nút '? Cách học' gọn, không chắn màn hình ngay trên TodayPage kèm lối tắt tới Định vị, SRS, Tài liệu, Cài đặt, đồng thời cập nhật README.md đầy đủ hướng dẫn sử dụng và sửa các đoạn cũ về storage v6, 80/20 track và opt-in STT, AI Coach.",
+  "nonGoals": [],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "TodayPage có nút '? Cách học' mặc định đóng, bấm mở bảng hướng dẫn 3 kịch bản (Lần đầu 2 phút, Rảnh 3-5 phút, Rảnh 10-15 phút + AI Coach) kèm lối tắt hoạt động và giữ 0 lỗi WCAG AA.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-build-lint-1",
+        "ev-chk-guide-focused-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "README.md có mục Hướng dẫn sử dụng nhanh đầy đủ và sửa hết các đoạn cũ về nội dung 80/20, privacy opt-in STT, AI Coach và kiến trúc storage v6; lint, build và toàn bộ test pass.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-build-lint-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "**"
+      ]
+    },
+    {
+      "id": "chk-guide-focused",
+      "description": "chk-guide-focused",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run src/features/today/TodayPage.test.tsx src/app/App.test.tsx",
+      "criterionIds": [
+        "ac-1"
+      ],
+      "inputs": [
+        "src/app/**",
+        "src/features/today/**"
+      ]
+    },
+    {
+      "id": "chk-build-lint",
+      "description": "chk-build-lint",
+      "scope": "focused",
+      "required": true,
+      "command": "npm run lint && npm run build && node scripts/check-release.mjs",
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "README.md",
+        "src/**"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-build-lint-1",
+      "checkId": "chk-build-lint",
+      "recordedAt": "2026-11-28T16:34:00.263+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "lint, build, check-release pass cleanly",
+      "artifactPaths": [],
+      "inputDigest": "7b3613a6bb30b633d34ed27b06982a4a5caaaba79f5b499b26133e93e88fd9ee"
+    },
+    {
+      "id": "ev-chk-guide-focused-1",
+      "checkId": "chk-guide-focused",
+      "recordedAt": "2026-11-28T16:34:08.866+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "TodayPage and App accessibility/guide tests pass",
+      "artifactPaths": [],
+      "inputDigest": "9f7d8ba607a2391b1c28a4223906ca3fa75b0353cf42bdd1a05cdecf79ea7211"
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-11-28T16:34:50.942+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "Full vitest test suite passed cleanly",
+      "artifactPaths": [],
+      "inputDigest": "4f4a751dc6c7b65226669e9e092603cd73cc1f3ad6d409bf8fc1311e6893300c"
+    }
+  ],
+  "relevantPaths": [
+    "README.md",
+    "src/app/App.test.tsx",
+    "src/app/App.tsx",
+    "src/features/today/QuickGuidePanel.tsx",
+    "src/features/today/TodayPage.test.tsx",
+    "src/features/today/TodayPage.tsx"
+  ],
+  "relevantSpecs": [
+    "PRODUCT.md"
+  ],
+  "createdAt": "2026-11-28T16:33:51.222+07:00",
+  "updatedAt": "2026-11-28T16:34:52.257+07:00",
+  "completedAt": "2026-11-28T16:34:52.257+07:00"
+}

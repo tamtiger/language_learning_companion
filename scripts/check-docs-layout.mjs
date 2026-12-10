@@ -135,7 +135,9 @@ export function checkDocsLayout(root) {
   }
 
   const product = join(root, 'docs/PRODUCT.md')
-  if (existsSync(product) && /streak/i.test(readFileSync(product, 'utf8'))) {
+  const store = join(root, 'src/shared/hooks/useAppStore.ts')
+  const appHasStreak = existsSync(store) && /dailyStreak/.test(readFileSync(store, 'utf8'))
+  if (!appHasStreak && existsSync(product) && /streak/i.test(readFileSync(product, 'utf8'))) {
     errors.push('docs/PRODUCT.md nhắc streak nhưng app không có streak')
   }
 

@@ -4,8 +4,21 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo c�
 
 ## [Unreleased]
 
-Chưa có thay đổi nào được phát hành sau 1.2.0.
+Chưa có thay đổi nào được phát hành sau 2.0.0.
 
+## [2.0.0] - 2026-12-10
+
+Hợp nhất nhánh học nhanh (ôn thẻ SRS, thẻ tự tạo, chuỗi ngày học, AI Coach tùy chọn, luyện phản xạ 60-45-30s, xếp lớp nhanh, lộ trình Tiếng Anh 80/20, tra cứu cụm từ) với nhánh cấu trúc lại (3 phiên mỗi mission, thư mục theo vai trò, `storyBank`, `contentRevision`).
+
+### Changed
+
+- Định dạng lưu trữ và backup lên version 7. Backup v3, v4, v5 và cả hai biến thể v6 vẫn được nhập và tự migrate; backup version cao hơn bị từ chối.
+- Today, Catalog, Tiến bộ và Cài đặt hiển thị cả lộ trình Software Engineer lẫn Tiếng Anh 80/20; Today giữ cam kết phiên 1/3 và thêm lối vào phiên nhanh, ôn thẻ và phản xạ.
+
+### Added
+
+- Ôn thẻ SRS và bộ thẻ tự tạo, chuỗi ngày học, nghe điền nối âm, luyện phản xạ 60-45-30s, xếp lớp nhanh, học từ tài liệu của bạn, tra cứu cụm 1–4 từ và AI Coach tùy chọn (mặc định tắt, khóa BYOK không nằm trong backup).
+- Bốn bài Tiếng Anh 80/20 (A2–C1) với rubric có neo mô tả.
 ## [1.2.1] - 2026-10-13
 
 Rà soát và sửa chất lượng nội dung 46 mission và 6 bài phát âm; không đổi schema hay giao diện.
@@ -66,6 +79,75 @@ Gộp toàn bộ epic "learning-companion-remediation" (16 task) thành một b�
 - Sửa lỗi hoàn thành khi transfer chưa đạt, review lệch ngày, và vài nit giao diện (lớp CSS vô tác dụng, landmark
   thừa, tiêu đề tab, `strict` tường minh).
 - Chia chunk nội dung theo capability để mọi chunk JS dưới 500 kB.
+
+## [2.0.0] - 2026-11-28
+
+### Added
+
+- Tách cấu hình đa ngôn ngữ (`src/domain/language/language_config.ts`, `src/infrastructure/storage/learner_preferences.ts`) với `targetLanguage` (mặc định `'en'`, sẵn sàng `ja`/`zh`/`ko`/`es`/`fr`/`de`), `nativeLanguage`, locale TTS/STT và bộ đếm đơn vị `word` vs `character` trong `Settings`, `CapabilityTask` và `SpokenResponse`.
+- Bổ sung **Gói Tiếng Anh 80/20 (A2–C1)** (`src/content/core_80_20_track.ts`) giao tiếp & công việc chung song song track Software Engineer hiện có cùng bộ lọc `Lộ trình` và `A2` trên `Catalog`.
+- Thêm luồng **Định vị nhanh 2 phút** và **Kiểm tra vượt cấp (Test-out)** (`src/domain/learning/placement.ts`, `PlacementAndTestOutModal`) gợi ý vùng `i+1` mà không khóa tuyến tính các bài học khác.
+- Thêm chế độ **Học từ tài liệu của bạn** (`src/domain/learning/custom_material.ts`, `CustomMaterialSession`) cho phép dán text/email/transcript thật tại máy để tách câu luyện `GuidedShadowing` và đẩy trực tiếp vào SRS.
+
+### Changed
+
+- Mở rộng `schema.ts`, `normalization.ts` và `use_app_store.ts` hỗ trợ `cefrLevel` `A2–C1` cùng metadata `targetLanguage`, `nativeLanguage`, `track`, đồng bộ `PRODUCT.md`, `ARCHITECTURE.md` và `README.md`.
+
+## [1.5.0] - 2026-11-28
+
+### Added
+
+- Thêm **Live Speech-to-Text (opt-in)** trên `SpokenResponse` (`src/features/practice/speech_recognition.ts`) hiển thị live transcript chỉ trong phiên, tốc độ nói (WPM) và đối chiếu từ khóa chính.
+- Thêm **AI Coach tùy chọn (Opt-in)** (`src/infrastructure/ai/`, `src/domain/learning/ai_coach_feedback.ts`, `AiCoachPanel`) cho phép bật Local LLM endpoint hoặc BYOK HTTPS API key trong `Settings`, trả nhận xét sửa câu 3 ý kèm `+ Lưu lỗi vào SRS` 1-click, **Personalized Rewrite** dựa trên ý người học và bảng cụm từ nâng cấp; giữ nguyên fallback 100% cục bộ không request mạng khi tắt.
+- Thêm công cụ **Tra cứu nhanh cụm 1–4 từ** (`src/domain/learning/phrase_lookup.ts`, `PhraseLookupPanel`) phân biệt cách dùng Speaking vs Writing, lỗi người Việt hay gặp, câu mẫu và nút `+ Ôn tập` 1-click gắn trực tiếp trên `Today` và `LessonFlow`.
+
+### Changed
+
+- Đồng bộ tài liệu `PRODUCT.md`, `ARCHITECTURE.md` và `README.md` về ranh giới `storageVersion: 6`, opt-in STT, opt-in AI Coach và cơ chế tách biệt BYOK API key (`sessionStorage` theo phiên, không bao giờ xuất ra backup JSON).
+
+## [1.4.0] - 2026-11-28
+
+### Added
+
+- Thêm phiên **Phản xạ 60–45–30s** (`FluencyDrillSession`, domain `src/domain/learning/fluency.ts`) cho phép luyện nói liên tiếp 3 lượt cùng một ý với thời lượng rút dần `60s -> 45s -> 30s`, đồng bộ đếm ngược trên `SpokenResponse` và ghi nhận thời lượng từng lượt kèm chuỗi ngày học.
+- Bổ sung cơ chế **rút dần gợi ý 3 mức độ (Dễ / Vừa / Khó)** trong `GuidedShadowing` và `FluencyDrillSession`, chuyển mượt từ đủ mẫu đến ẩn từ khóa rồi chỉ giữ tình huống tiếng Việt.
+- Thêm bài tập **Nghe điền nối âm (`MicroDictation`)** tập trung vào cụm từ chức năng/nối âm, có thể mở ngay từ `GuidedShadowing` hoặc tab chuyên biệt trong `FluencyDrillSession`.
+
+### Changed
+
+- Nâng cấp `ModelAudioPlayer` (`src/features/practice/model_audio.ts`, `ModelAudioPlayer.tsx`) hỗ trợ đủ 5 tốc độ (`0.75×`, `0.9×`, `1×`, `1.15×`, `1.25×`), lặp đoạn **Lặp A–B** theo câu/mệnh đề, tùy chọn **Ngắt nhịp 3s** và nút **Dừng**.
+- Thêm nút **Phản xạ 60–45–30s** ngay trên thẻ Phiên nhanh ở `Today` và nối luồng điều hướng trong `App`.
+
+## [1.3.0] - 2026-11-28
+
+### Added
+
+- Xây dựng lõi **Chunk & Vocab SRS** (`src/domain/progress/srs.ts`) với 3 mức chấm nhớ (`Quên / Khó / Nhớ tốt`), trích xuất tự động từ vựng, cụm câu và câu ví dụ từ các bài học.
+- Thêm nút **+ Ôn tập** 1-click trên từ vựng, cụm câu và câu ví dụ trong `SectionRenderer` và `GuidedShadowing`.
+- Thêm phiên **Ôn nhanh 3 phút** dạng active recall (`SrsReviewSession`) cùng modal tạo bộ thẻ cá nhân 3 cách (**Nhập tay**, **Dán danh sách** từ Word/Excel/Docs, **Nhập từ file** CSV/JSON, tối đa 5.000 thẻ) và dải chuỗi ngày học `T2–CN` trên `Today`.
+
+### Changed
+
+- Nâng cấp `ProgressEnvelope` và `useAppStore` lên `storageVersion: 6`, giữ nguyên tương thích migrate ngược từ backup/state `v3`, `v4` và `v5`.
+
+## [1.2.0] - 2026-11-28
+
+### Added
+
+- Thêm lối vào **Phiên nhanh 3–5 phút** ngay trên `Today` để mở thẳng bài luyện cụm câu chức năng (`GuidedShadowing`) trong 1 click bên cạnh tình huống đầy đủ 10–15 phút.
+- Bổ sung chọn cụm câu độc lập và ô nhập thay slot tương tác hiển thị câu hoàn chỉnh ở bước `variation` của `GuidedShadowing`.
+- Thêm nút bỏ qua 1 click (`optedOut: true`) trong `LearningLoopPractice` để vào thẳng `Sentence chunks` khi người học không cần chạy 14 câu khởi động nghe TTS.
+
+### Changed
+
+- Tối ưu bố cục 2 cột và thu gọn khung yêu cầu đầu ra trong `CapabilityTask` + `LessonFlow` để nút bắt đầu ghi âm/ô viết nằm ngay trong màn hình đầu tiên trên desktop `1440×900` và giảm mạnh cuộn dọc trên mobile.
+- Việt hóa tự nhiên các nhãn học thuật trên UI và tách thông báo `Thời lượng nói ngắn hơn yêu cầu` riêng cho bài nói trên `ProgressPage` và `CapabilityTask`.
+- Cấu hình `vite.config.ts` bỏ qua `**/.harnix/**` khi theo dõi file để tránh khóa thư mục trên Windows.
+
+### Fixed
+
+- Sửa lỗi `chunkIndex = index % chunks.length` trong `GuidedShadowing` khiến các cụm câu bị nhảy lệch bước.
+- Sửa bố cục thanh điều hướng chính trên mobile `390×844` hiển thị trọn vẹn 4 tab không cắt chữ `Cài đặt`.
 
 ## [1.1.5] - 2026-08-28
 

@@ -4,7 +4,11 @@ import { ProgressEnvelopeSchema, migrateProgressEnvelope } from '@/infrastructur
 
 function envelope(inputProgress?: unknown) {
   return {
-    storageVersion: 6,
+    storageVersion: 7,
+    srsProgress: {},
+    savedCardIds: [],
+    customDecks: [],
+    dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] },
     lessonProgress: {
       mission: { ...createEmptyLessonProgress(), ...(inputProgress === undefined ? {} : { inputProgress }) }
     },

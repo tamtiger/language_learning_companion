@@ -1,20 +1,21 @@
+import { countLanguageUnits } from '../../../domain/language/languageConfig'
 import { buildEvidenceContract } from '../../../domain/progress/evidenceContract'
 import type { AttemptEvidence } from '../../../domain/progress/progress'
 import type { SpokenAttemptSnapshot } from '../spoken/SpokenResponse'
 import { DEFAULT_INDEPENDENCE } from './taskConstants'
 import type { SessionAttemptSnapshot } from './taskTypes'
-import { countWords, attemptId } from './taskSession'
+import { attemptId } from './taskSession'
 import type { TaskState } from './useTaskState'
 
 export function useTaskActions(state: TaskState) {
-  const { lesson, task, capabilityId, recordAttempt, startLessonRepeat, setSession, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, setRetryFocusId, independence, setIndependence, setCompletionAssessment, setCompletionKind, setInputPracticeReady, setFocusMainAttemptWhenReady, setLearningLoopSummary, setReadOnceClosedPhase, processEvidence, setProcessEvidence, listenedBack, setListenedBack, setListenBackChecks, cueToSpeechStartMs, setCueToSpeechStartMs, lockedDraft, setLockedDraft, setClockRunning, setElapsedSeconds, preparationStartedAt, outputStartedAt, listenBackChecklistComplete, requiresPilotListenerCheck } = state
+  const { lesson, task, capabilityId, languageProfile, recordAttempt, startLessonRepeat, setSession, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, setRetryFocusId, independence, setIndependence, setCompletionAssessment, setCompletionKind, setInputPracticeReady, setFocusMainAttemptWhenReady, setLearningLoopSummary, setReadOnceClosedPhase, processEvidence, setProcessEvidence, listenedBack, setListenedBack, setListenBackChecks, cueToSpeechStartMs, setCueToSpeechStartMs, lockedDraft, setLockedDraft, setClockRunning, setElapsedSeconds, preparationStartedAt, outputStartedAt, listenBackChecklistComplete, requiresPilotListenerCheck } = state
   const lockDraft = () => {
     if (!response.trim()) return
     setClockRunning(false)
     setLockedDraft({
       kind: 'written', text: response,
       durationSeconds: Math.max(1, Math.ceil((Date.now() - (outputStartedAt.current ?? Date.now())) / 1_000)),
-      wordCount: countWords(response), audioUrl: null
+      wordCount: countLanguageUnits(response, languageProfile.unitMode), audioUrl: null
     })
   }
 
@@ -44,7 +45,7 @@ export function useTaskActions(state: TaskState) {
     return {
       kind: 'written', text: response,
       durationSeconds: Math.max(1, Math.ceil((Date.now() - (outputStartedAt.current ?? Date.now())) / 1_000)),
-      wordCount: countWords(response), audioUrl: null
+      wordCount: countLanguageUnits(response, languageProfile.unitMode), audioUrl: null
     }
   }
   const measuredPreparationSeconds = () => Math.max(

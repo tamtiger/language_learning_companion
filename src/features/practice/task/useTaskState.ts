@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CanonicalLesson, CanonicalPerformanceTaskV3 } from '../../../content/schema'
 import type { CapabilitySession } from '../../../domain/learning/flow'
+import { getLanguageProfile } from '../../../domain/language/languageConfig'
 import type { AttemptProcessEvidence, IndependenceEvidence, LessonEntry, RubricState, TransferAssessment } from '../../../domain/progress/progress'
 import { useAppStore } from '../../../shared/hooks/useAppStore'
 import { useUnsavedWork } from '../../../shared/hooks/useUnsavedWork'
@@ -18,6 +19,11 @@ export function useTaskState({ lesson, task, entry }: {
   const capabilityId = lesson.capabilities[0]
   if (!capabilityId) throw new Error(`Capability task lesson ${lesson.lessonId} must declare a capability`)
   const progress = useAppStore((state) => state.lessonProgress[lesson.lessonId])
+  const learnerPreferences = useAppStore((state) => state.learnerPreferences)
+  const languageProfile = getLanguageProfile(
+    learnerPreferences.targetLanguage ?? lesson.targetLanguage,
+    learnerPreferences.nativeLanguage ?? lesson.nativeLanguage
+  )
   const recordAttempt = useAppStore((state) => state.recordCapabilityAttempt)
   const setActivePhase = useAppStore((state) => state.setActivePhase)
   const setCurrentSection = useAppStore((state) => state.setCurrentSection)
@@ -147,7 +153,7 @@ export function useTaskState({ lesson, task, entry }: {
   const submitBlockedReason = responseBlockedReason ?? lockBlockedReason ?? ratingBlockedReason
   const timeLimitSeconds = task.outputContract.timeLimitSeconds
   return {
-    lesson, task, entry, capabilityId, progress, recordAttempt, setActivePhase, setCurrentSection, setActiveProcessEvidence, setInputProgress, startLessonRepeat, session, setSession, confirmingRepeat, setConfirmingRepeat, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, retryFocusId, setRetryFocusId, independence, setIndependence, completionAssessment, setCompletionAssessment, completionKind, setCompletionKind, inputPracticeReady, setInputPracticeReady, focusMainAttemptWhenReady, setFocusMainAttemptWhenReady, learningLoopSummary, setLearningLoopSummary, readOnceClosedPhase, setReadOnceClosedPhase, processEvidence, setProcessEvidence, listenedBack, setListenedBack, listenBackChecks, setListenBackChecks, cueToSpeechStartMs, setCueToSpeechStartMs, lockedDraft, setLockedDraft, clockRunning, setClockRunning, elapsedSeconds, setElapsedSeconds, preparationStartedAt, outputStartedAt, learnerAudio, draftAudio, phase, taskTitleRef, mainAttemptButtonRef, writtenResponseRef, focusWrittenResponseWhenReady, previousPhase, isPilot, learningLoop, listenBackChecklistComplete, requiresPilotListenerCheck, firstAttempt, sectionCount, savedSectionIndex, sectionIndex, goToSection, requiredAutoCheckExerciseIds, autoCheckComplete, allRated, notMetCriterionIds, selectedRetryFocusId, canSubmitFeedback, retryFocus, practiceContext, requiresReadOnce, readOnceReady, responseReady, draftReason, needsDraftLock, showRubricEditor, responseBlockedReason, lockBlockedReason, ratingBlockedReason, submitBlockedReason, timeLimitSeconds
+    lesson, task, entry, capabilityId, languageProfile, progress, recordAttempt, setActivePhase, setCurrentSection, setActiveProcessEvidence, setInputProgress, startLessonRepeat, session, setSession, confirmingRepeat, setConfirmingRepeat, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, retryFocusId, setRetryFocusId, independence, setIndependence, completionAssessment, setCompletionAssessment, completionKind, setCompletionKind, inputPracticeReady, setInputPracticeReady, focusMainAttemptWhenReady, setFocusMainAttemptWhenReady, learningLoopSummary, setLearningLoopSummary, readOnceClosedPhase, setReadOnceClosedPhase, processEvidence, setProcessEvidence, listenedBack, setListenedBack, listenBackChecks, setListenBackChecks, cueToSpeechStartMs, setCueToSpeechStartMs, lockedDraft, setLockedDraft, clockRunning, setClockRunning, elapsedSeconds, setElapsedSeconds, preparationStartedAt, outputStartedAt, learnerAudio, draftAudio, phase, taskTitleRef, mainAttemptButtonRef, writtenResponseRef, focusWrittenResponseWhenReady, previousPhase, isPilot, learningLoop, listenBackChecklistComplete, requiresPilotListenerCheck, firstAttempt, sectionCount, savedSectionIndex, sectionIndex, goToSection, requiredAutoCheckExerciseIds, autoCheckComplete, allRated, notMetCriterionIds, selectedRetryFocusId, canSubmitFeedback, retryFocus, practiceContext, requiresReadOnce, readOnceReady, responseReady, draftReason, needsDraftLock, showRubricEditor, responseBlockedReason, lockBlockedReason, ratingBlockedReason, submitBlockedReason, timeLimitSeconds
   }
 }
 

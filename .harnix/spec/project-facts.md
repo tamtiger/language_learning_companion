@@ -9,3 +9,5 @@ Derived by `harnix init` and `harnix update`; do not edit, it is rewritten on ev
 
 ## Verify commands
 - project: test `npm run test`; lint `npm run lint`
+
+<!-- git-commit: 0bf4464 -->

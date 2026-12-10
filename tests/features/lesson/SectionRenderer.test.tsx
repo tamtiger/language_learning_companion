@@ -266,4 +266,44 @@ describe('SectionRenderer pronunciation evidence', () => {
     expect(screen.getByText('What result should pass?')).toBeTruthy()
     expect(screen.getByText('Which threshold should we use?')).toBeTruthy()
   })
+
+  it('toggles 1-click + Ôn tập on vocabulary, expressions, and example sentences', async () => {
+    const user = userEvent.setup()
+    const languageSection: CanonicalLessonSection = {
+      id: 'language-srs',
+      type: 'language-support',
+      title: 'Ngôn ngữ thực tế',
+      vocabulary: [{
+        word: 'rollback',
+        ipa: '/ˈroʊl.bæk/',
+        definition: 'A return to an earlier state.',
+        technicalMeaning: 'Khôi phục phiên bản ổn định trước đó.',
+        collocations: [],
+        example: 'Trigger a rollback immediately.',
+        commonMistake: 'Do not omit final k.'
+      }],
+      expressions: [{
+        phrase: 'Could you confirm the target?',
+        meaning: 'Xác nhận tiêu chí đạt.',
+        tone: 'neutral',
+        example: 'Could you confirm the target latency?',
+        alternatives: []
+      }]
+    }
+
+    render(<SectionRenderer lessonId="lesson-srs" section={languageSection} />)
+
+    await user.click(screen.getByRole('button', { name: /\+ ôn tập rollback$/i }))
+    await user.click(screen.getByRole('button', { name: /\+ ôn tập ví dụ rollback$/i }))
+    await user.click(screen.getByRole('button', { name: /\+ ôn tập cụm Could you confirm the target\?/i }))
+    await user.click(screen.getByRole('button', { name: /\+ ôn tập ví dụ Could you confirm the target\?/i }))
+
+    expect(useAppStore.getState().savedCardIds).toEqual([
+      'vocab:lesson-srs:rollback',
+      'example:lesson-srs:vocab:rollback',
+      'expr:lesson-srs:Could you confirm the target?',
+      'example:lesson-srs:expr:Could you confirm the target?'
+    ])
+    expect(screen.getAllByRole('button', { name: /đã lưu ôn/i })).toHaveLength(4)
+  })
 })

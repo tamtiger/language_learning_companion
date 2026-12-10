@@ -4,7 +4,8 @@ import { languageOf } from '../../../shared/lang'
 import { SpokenResponse } from '../spoken/SpokenResponse'
 import { ListenBackChecklist } from '../spoken/ListenBackChecklist'
 import { TRANSFER_REASON_LABELS } from './taskConstants'
-import { formatClock, countWords } from './taskSession'
+import { countLanguageUnits, formatLanguageUnitCount } from '../../../domain/language/languageConfig'
+import { formatClock } from './taskSession'
 import { RubricEditor } from './RubricEditor'
 import { IndependenceEditor } from './IndependenceEditor'
 import { LearnerOutput } from './LearnerOutput'
@@ -12,7 +13,7 @@ import { PracticeContextPanel } from './PracticeContextPanel'
 import type { TaskContext } from './taskContext'
 
 export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
-  const { lesson, task, progress, setSession, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, retryFocusId, independence, setIndependence, completionAssessment, setCompletionAssessment, completionKind, setCompletionKind, setReadOnceClosedPhase, listenedBack, setListenedBack, listenBackChecks, setListenBackChecks, lockedDraft, elapsedSeconds, preparationStartedAt, phase, writtenResponseRef, focusWrittenResponseWhenReady, requiresPilotListenerCheck, retryFocus, practiceContext, requiresReadOnce, readOnceReady, needsDraftLock, showRubricEditor, responseBlockedReason, submitBlockedReason, timeLimitSeconds, lockDraft, startOutput, handleSpokenStarted, handleSpokenReady, createSnapshot, saveAttempt, resetResponse } = ctx
+  const { lesson, task, languageProfile, progress, setSession, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, retryFocusId, independence, setIndependence, completionAssessment, setCompletionAssessment, completionKind, setCompletionKind, setReadOnceClosedPhase, listenedBack, setListenedBack, listenBackChecks, setListenBackChecks, lockedDraft, elapsedSeconds, preparationStartedAt, phase, writtenResponseRef, focusWrittenResponseWhenReady, requiresPilotListenerCheck, retryFocus, practiceContext, requiresReadOnce, readOnceReady, needsDraftLock, showRubricEditor, responseBlockedReason, submitBlockedReason, timeLimitSeconds, lockDraft, startOutput, handleSpokenStarted, handleSpokenReady, createSnapshot, saveAttempt, resetResponse } = ctx
   const prompt = phase === 'baseline' ? task.baselinePrompt
     : phase === 'performance' ? task.performancePrompt
       : phase === 'retry' ? task.retryPrompt
@@ -62,7 +63,7 @@ export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
       )}
       {task.mode === 'spoken' ? (
         <div className="space-y-3">
-          <SpokenResponse key={`${lesson.lessonId}:${phase}:${progress?.attemptCount ?? 0}`} onStarted={handleSpokenStarted} onReady={handleSpokenReady} onListenedBack={() => setListenedBack(true)} />
+          <SpokenResponse key={`${lesson.lessonId}:${phase}:${progress?.attemptCount ?? 0}`} expectedKeywords={task.outputContract.requiredElements} sttLocale={languageProfile.sttLocale} onStarted={handleSpokenStarted} onReady={handleSpokenReady} onListenedBack={() => setListenedBack(true)} />
           {task.learningLoop && requiresPilotListenerCheck && spokenSnapshot?.audioUrl && (
             <ListenBackChecklist items={task.learningLoop.listenBackChecklist} checked={listenBackChecks}
               playbackCompleted={listenedBack} onChange={setListenBackChecks} />
@@ -79,7 +80,7 @@ export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
               setResponse(event.target.value)
             }} disabled={!readOnceReady} readOnly={lockedDraft !== null} rows={7} className="mt-2 block w-full rounded-xl border border-zinc-700 bg-zinc-950 p-4 font-normal leading-7 disabled:cursor-not-allowed disabled:opacity-40" />
           </label>
-          <p className="mt-2 text-xs text-zinc-400">{countWords(response)} từ · Bản nháp chỉ ở session hiện tại và không được persist.</p>
+          <p className="mt-2 text-xs text-zinc-400">{formatLanguageUnitCount(countLanguageUnits(response, languageProfile.unitMode), languageProfile)} · Bản nháp chỉ ở session hiện tại và không được persist.</p>
           <p role="timer" aria-label="Thời gian viết" className="mt-1 font-mono text-sm text-zinc-300">
             Thời gian: {formatClock(elapsedSeconds)} / {formatClock(timeLimitSeconds)}{lockedDraft ? ' · đã chốt' : ''}
           </p>

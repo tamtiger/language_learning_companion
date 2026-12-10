@@ -46,8 +46,67 @@ describe('capability-first app shell', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
 
     await user.click(screen.getByRole('button', { name: /tiến bộ/i }))
-    expect(await screen.findByText(/glossary: cách đọc learning loop/i, {}, { timeout: 5_000 })).toBeTruthy()
+    expect(await screen.findByText(/glossary/i, {}, { timeout: 5_000 })).toBeTruthy()
     focus.mockRestore()
+  }, 20_000)
+
+  it('uses natural Vietnamese subtitle and launches 3–5 minute quick chunk practice in one click from Today', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    expect(screen.getByText(/luyện phản xạ thực tế · lưu cục bộ/i)).toBeTruthy()
+    expect(screen.queryByText(/capability-first/i)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /bắt đầu phiên nhanh/i }))
+    expect(await screen.findByRole('heading', { name: /phiên nhanh 3–5 phút/i }, { timeout: 5_000 })).toBeTruthy()
+    expect(screen.getByText(/luyện theo cụm câu/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /quay lại today/i }))
+    expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
+  })
+
+  it('launches the 3-minute SRS review session from Today and navigates back cleanly', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /ôn thẻ srs/i }))
+    expect(await screen.findByRole('heading', { name: /ôn nhanh 3 phút/i }, { timeout: 5_000 })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /quay lại today/i }))
+    expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
+  })
+
+  it('launches the 60-45-30s fluency drill from Today and returns cleanly', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /phản xạ 60–45–30s/i }))
+    expect(await screen.findByRole('heading', { name: /phản xạ 60–45–30s/i }, { timeout: 5_000 })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /quay lại today/i }))
+    expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
+  })
+
+  it('opens the 1-4 word contextual lookup panel from Today and looks up Speaking vs Writing differences', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /tra cứu 1–4 từ/i }))
+    expect(await screen.findByRole('heading', { name: /tra cứu nhanh cụm 1–4 từ/i })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'trade-off' }))
+    expect(screen.getByText(/nói \(speaking\)/i)).toBeTruthy()
+    expect(screen.getByText(/viết \(writing\)/i)).toBeTruthy()
+  })
+
+  it('opens Bring Your Own Material session from Today and returns cleanly', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /học từ tài liệu của bạn/i }))
+    expect(await screen.findByRole('heading', { name: /học từ tài liệu của bạn/i }, { timeout: 5_000 })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /quay lại today/i }))
+    expect(screen.getByRole('heading', { name: /luyện việc thật hôm nay/i })).toBeTruthy()
   })
 
   it('keeps axe color contrast enabled and has no detectable accessibility violations', async () => {

@@ -24,7 +24,7 @@ export const TRANSFER_REASON_LABELS: Record<TransferReason, string> = {
   'used-model-answer': 'đã dùng model answer',
   'too-many-hints': 'vượt số gợi ý',
   'preparation-overtime': 'vượt thời gian chuẩn bị',
-  'too-short': 'output ngắn hơn yêu cầu',
+  'too-short': 'bài viết ngắn hơn yêu cầu',
   'too-long': 'output dài hơn yêu cầu',
   overtime: 'vượt thời gian',
   'listen-back-missing': 'chưa nghe lại và hoàn tất listener checklist',
@@ -60,4 +60,11 @@ export const PHASE_DESCRIPTIONS: Record<CapabilityPhase, string> = {
   transfer: 'Áp dụng cùng kỹ năng với dữ kiện chưa gặp.',
   review: 'Nhớ và áp dụng lại kỹ năng với dữ kiện mới.',
   completed: 'Nhiệm vụ đã được ghi nhận.'
+}
+
+export function formatCompletionReason(reason: TransferReason, mode: CanonicalPerformanceTaskV3['mode']): string {
+  if (reason === 'too-short') {
+    return mode === 'spoken' ? 'thời lượng nói ngắn hơn yêu cầu' : 'bài viết ngắn hơn yêu cầu'
+  }
+  return TRANSFER_REASON_LABELS[reason]
 }

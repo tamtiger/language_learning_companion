@@ -185,13 +185,69 @@ const ProgressBackupV5Schema = ProgressEnvelopeV5Schema.extend({
   exportedAt: z.string().datetime()
 }).strict()
 
-export const CURRENT_STORAGE_VERSION = 6
+export const SrsCardStateSchema = z.object({
+  box: z.number().int().nonnegative(),
+  intervalDays: z.number().int().nonnegative(),
+  easeFactor: z.number().min(1.3).max(3.0),
+  lapses: z.number().int().nonnegative(),
+  lastReviewedAt: z.string().datetime(),
+  nextReviewAt: z.string().datetime()
+}).strict()
+
+export const CustomDeckCardSchema = z.object({
+  id: z.string().min(1),
+  front: z.string().min(1),
+  back: z.string().min(1)
+}).strict()
+
+export const CustomDeckSchema = z.object({
+  deckId: z.string().min(1),
+  name: z.string().min(1),
+  createdAt: z.string().datetime(),
+  cards: z.array(CustomDeckCardSchema)
+}).strict()
+
+export const DailyStreakSchema = z.object({
+  currentDays: z.number().int().nonnegative(),
+  lastStudyDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  activeWeekDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+}).strict()
+
+/** Version 6 written by the study-loop build: content revisions and a story bank, no SRS. */
+const ProgressEnvelopeV6Schema = z.object({
+  storageVersion: z.literal(6),
+  lessonProgress: z.record(LessonProgressSchema),
+  settings: z.object({ theme: z.enum(['dark', 'light']) }).strict(),
+  storyBank: StoryBankSchema
+}).strict()
+
+/** Version 6 written by the fast-acquisition build: SRS, decks and streak, no content revisions. */
+const ProgressEnvelopeV6SrsSchema = z.object({
+  storageVersion: z.literal(6),
+  lessonProgress: z.record(LessonProgressV5Schema),
+  srsProgress: z.record(SrsCardStateSchema),
+  savedCardIds: z.array(z.string().min(1)),
+  customDecks: z.array(CustomDeckSchema),
+  dailyStreak: DailyStreakSchema,
+  settings: z.object({ theme: z.enum(['dark', 'light']) }).strict()
+}).strict()
+
+const ProgressBackupV6Schema = z.union([
+  ProgressEnvelopeV6Schema.extend({ exportedAt: z.string().datetime() }).strict(),
+  ProgressEnvelopeV6SrsSchema.extend({ exportedAt: z.string().datetime() }).strict()
+])
+
+export const CURRENT_STORAGE_VERSION = 7
 
 export const ProgressEnvelopeSchema = z.object({
   storageVersion: z.literal(CURRENT_STORAGE_VERSION),
   lessonProgress: z.record(LessonProgressSchema),
   settings: z.object({ theme: z.enum(['dark', 'light']) }).strict(),
-  storyBank: StoryBankSchema
+  storyBank: StoryBankSchema,
+  srsProgress: z.record(SrsCardStateSchema),
+  savedCardIds: z.array(z.string().min(1)),
+  customDecks: z.array(CustomDeckSchema),
+  dailyStreak: DailyStreakSchema
 }).strict()
 
 export const ProgressBackupSchema = ProgressEnvelopeSchema.extend({
@@ -213,7 +269,16 @@ function formatZodError(error: z.ZodError): string {
     .join('\n')
 }
 
-/** Version 6 adds a content revision to every lesson progress and an empty story bank. */
+function emptySrsFields() {
+  return {
+    srsProgress: {},
+    savedCardIds: [],
+    customDecks: [],
+    dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] }
+  }
+}
+
+/** Version 7 adds content revision and story bank (v6 study app) next to SRS, decks and streak (v6 fast-acquisition build). */
 function migrateV5Envelope(legacy: z.infer<typeof ProgressEnvelopeV5Schema>): ProgressEnvelope {
   return ProgressEnvelopeSchema.parse({
     storageVersion: CURRENT_STORAGE_VERSION,
@@ -221,8 +286,47 @@ function migrateV5Envelope(legacy: z.infer<typeof ProgressEnvelopeV5Schema>): Pr
     storyBank: [],
     lessonProgress: Object.fromEntries(
       Object.entries(legacy.lessonProgress).map(([lessonId, progress]) => [lessonId, { ...progress, contentRevision: 1 }])
-    )
+    ),
+    ...emptySrsFields()
   })
+}
+
+/** Version 6 with a story bank and content revisions: gains the empty SRS fields. */
+function migrateV6Envelope(legacy: z.infer<typeof ProgressEnvelopeV6Schema>): ProgressEnvelope {
+  return ProgressEnvelopeSchema.parse({ ...legacy, storageVersion: CURRENT_STORAGE_VERSION, ...emptySrsFields() })
+}
+
+/** Version 6 with SRS, decks and streak: gains content revisions and an empty story bank. */
+function migrateV6SrsEnvelope(legacy: z.infer<typeof ProgressEnvelopeV6SrsSchema>): ProgressEnvelope {
+  return ProgressEnvelopeSchema.parse({
+    storageVersion: CURRENT_STORAGE_VERSION,
+    settings: legacy.settings,
+    storyBank: [],
+    lessonProgress: Object.fromEntries(
+      Object.entries(legacy.lessonProgress).map(([lessonId, progress]) => [lessonId, { ...progress, contentRevision: 1 }])
+    ),
+    srsProgress: legacy.srsProgress,
+    savedCardIds: legacy.savedCardIds,
+    customDecks: legacy.customDecks,
+    dailyStreak: legacy.dailyStreak
+  })
+}
+
+function migrateV3Envelope(legacy: z.infer<typeof ProgressEnvelopeV3Schema>): ProgressEnvelope {
+  return migrateV5Envelope(ProgressEnvelopeV5Schema.parse({
+    storageVersion: 5,
+    settings: legacy.settings,
+    lessonProgress: Object.fromEntries(
+      Object.entries(legacy.lessonProgress).map(([lessonId, progress]) => [
+        lessonId,
+        {
+          ...progress,
+          activeProcessEvidence: null,
+          recentAttempts: progress.recentAttempts.map((attempt) => ({ ...attempt, process: null }))
+        }
+      ])
+    )
+  }))
 }
 
 function migrateV4Envelope(legacy: z.infer<typeof ProgressEnvelopeV4Schema>): ProgressEnvelope {
@@ -247,23 +351,6 @@ function migrateV4Envelope(legacy: z.infer<typeof ProgressEnvelopeV4Schema>): Pr
   }))
 }
 
-function migrateV3Envelope(legacy: z.infer<typeof ProgressEnvelopeV3Schema>): ProgressEnvelope {
-  return migrateV5Envelope(ProgressEnvelopeV5Schema.parse({
-    storageVersion: 5,
-    settings: legacy.settings,
-    lessonProgress: Object.fromEntries(
-      Object.entries(legacy.lessonProgress).map(([lessonId, progress]) => [
-        lessonId,
-        {
-          ...progress,
-          activeProcessEvidence: null,
-          recentAttempts: progress.recentAttempts.map((attempt) => ({ ...attempt, process: null }))
-        }
-      ])
-    )
-  }))
-}
-
 /**
  * Canonical, strict migration entry point for both backup files and Zustand state.
  * Unsupported, future, and malformed envelopes are rejected without partial recovery.
@@ -275,10 +362,24 @@ export function migrateProgressEnvelope(input: unknown): EnvelopeMigrationResult
       return { success: false, error: formatZodError(versionResult.error) }
     }
 
-    if (versionResult.data.storageVersion === 6) {
+    if (versionResult.data.storageVersion === CURRENT_STORAGE_VERSION) {
       const result = ProgressEnvelopeSchema.safeParse(input)
       return result.success
         ? { success: true, data: result.data }
+        : { success: false, error: formatZodError(result.error) }
+    }
+    if (versionResult.data.storageVersion === 6) {
+      // Two builds both wrote "6"; the story bank tells them apart.
+      const hasStoryBank = typeof input === 'object' && input !== null && 'storyBank' in input
+      if (hasStoryBank) {
+        const result = ProgressEnvelopeV6Schema.safeParse(input)
+        return result.success
+          ? { success: true, data: migrateV6Envelope(result.data) }
+          : { success: false, error: formatZodError(result.error) }
+      }
+      const result = ProgressEnvelopeV6SrsSchema.safeParse(input)
+      return result.success
+        ? { success: true, data: migrateV6SrsEnvelope(result.data) }
         : { success: false, error: formatZodError(result.error) }
     }
     if (versionResult.data.storageVersion === 5) {
@@ -328,13 +429,15 @@ export function parseBackup(input: unknown): BackupParseResult {
 
     const backupResult = versionResult.data.storageVersion === CURRENT_STORAGE_VERSION
       ? ProgressBackupSchema.safeParse(candidate)
-      : versionResult.data.storageVersion === 5
-        ? ProgressBackupV5Schema.safeParse(candidate)
-        : versionResult.data.storageVersion === 4
-          ? ProgressBackupV4Schema.safeParse(candidate)
-          : versionResult.data.storageVersion === 3
-            ? ProgressBackupV3Schema.safeParse(candidate)
-            : null
+      : versionResult.data.storageVersion === 6
+        ? ProgressBackupV6Schema.safeParse(candidate)
+        : versionResult.data.storageVersion === 5
+          ? ProgressBackupV5Schema.safeParse(candidate)
+          : versionResult.data.storageVersion === 4
+            ? ProgressBackupV4Schema.safeParse(candidate)
+            : versionResult.data.storageVersion === 3
+              ? ProgressBackupV3Schema.safeParse(candidate)
+              : null
     if (!backupResult) {
       return {
         success: false,

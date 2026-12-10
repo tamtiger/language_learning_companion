@@ -73,13 +73,14 @@ baseline → input → auto-check → performance → self-feedback
   kiện độc lập của task, gồm giới hạn hint và việc không dùng tiếng Việt, bản
   dịch hoặc model answer.
 
-### Speaking và writing
+### Speaking, writing, STT & AI Coach (Opt-in)
 
-- Trình soạn written response có đếm số từ.
-- Ghi âm cục bộ và nghe lại trong phiên hiện tại.
+- Trình soạn written response có đếm số từ; công cụ **Tra cứu 1–4 từ** phân biệt Speaking vs Writing + lỗi người Việt hay gặp + lưu SRS 1-click.
+- Ghi âm cục bộ và nghe lại trong phiên hiện tại; opt-in Speech-to-Text trình duyệt (tính WPM & đối chiếu từ khóa).
+- Phản hồi sửa câu 3 ý, **Personalized Rewrite** và bảng nâng cấp cụm từ ở chế độ offline cục bộ hoặc opt-in AI Coach (Local LLM / BYOK API key lưu riêng theo phiên `sessionStorage`).
 - Timer-only fallback khi microphone không khả dụng hoặc bị từ chối.
 - Rubric, independence signals và retry focus được lưu dưới dạng metadata;
-  response, transcript và audio không được persist.
+  response, transcript, audio và BYOK API key không bao giờ lưu vào progress backup.
 
 ### Technical reading ladder
 
@@ -115,15 +116,23 @@ perception pretest → training có feedback → posttest
 
 - Dạy 4–6 functional chunks theo chức năng giao tiếp, không bắt học IPA toàn bộ.
 - Chỉ hiện tối đa hai pronunciation cue có rủi ro làm sai nghĩa; IPA là ký hiệu hỗ trợ.
-- Model audio dùng Web Speech API tại máy, cho chọn 0.85×/1×/1.15× và ghi rõ
+- Model audio dùng Web Speech API tại máy, cho chọn `0.75×/0.9×/1×/1.15×/1.25×`, hỗ trợ lặp đoạn `Lặp A–B`, `Ngắt nhịp 3s` và ghi rõ
   requested locale. Đây là synthetic device voice, không phải human accent sample.
+- Hỗ trợ rút dần gợi ý 3 mức (`Dễ / Vừa / Khó`), **Phản xạ 60–45–30s**, **Nghe điền nối âm** và **Chunk/Vocab SRS** (active recall 3 phút, bộ thẻ 3 cách, chuỗi `T2–CN`).
 - Người học có thể bỏ qua perception nếu audio không phù hợp và vẫn làm nhiệm vụ.
 - App lưu count/flag của process, không lưu câu trả lời, transcript hoặc audio.
+
+### Nội dung 80/20, Định vị & Tài liệu cá nhân, Kiến trúc đa ngôn ngữ
+
+- **Track Tiếng Anh 80/20 (A2–C1):** 4 bài thực chiến giao tiếp & công việc chung (`src/content/core_80_20_track.ts`) song song 12+6 bài SWE, lọc trực tiếp trên `Catalog`.
+- **Định vị nhanh 2 phút & Kiểm tra vượt cấp (Test-out):** gợi ý vùng `i+1` phù hợp mục tiêu và ghi nhận chặng đã vượt (`A2`, `B1`, `B2`) mà **không khóa bất kỳ bài học nào**.
+- **Học từ tài liệu của bạn:** dán email, đoạn tin hoặc transcript thật tại máy để tách câu luyện `GuidedShadowing` (5 tốc độ, A-B loop, 3 mức rút gợi ý) và đẩy vào SRS.
+- **Kiến trúc đa ngôn ngữ (`src/domain/language/language_config.ts`):** tách cấu hình `targetLanguage`, `nativeLanguage`, locale TTS/STT và bộ đếm `word` vs `character` (sẵn sàng mở rộng sang `ja`, `zh`, `ko`, `es`, `fr`, `de`).
 
 ### Progress, review và backup
 
 - Resume section hoặc learning phase an toàn sau khi reload; output session-only không được phục dựng giả.
-- Lưu tối đa 50 attempt metadata gần nhất cho mỗi lesson.
+- Lưu tối đa 50 attempt metadata gần nhất cho mỗi lesson cùng dữ liệu SRS, thẻ tự tạo và streak (`storageVersion: 7`).
 - Tự đưa review đến hạn vào Today queue; nếu bộ nhớ trình duyệt không ghi được, app hiện cảnh báo
   và gợi ý xuất backup.
 - Export/import backup v6 bằng allowlisted metadata; backup v3/v4/v5 được migrate
@@ -140,9 +149,9 @@ perception pretest → training có feedback → posttest
 
 ## Nội dung hiện có
 
-Có 46 capability mission v3. Mỗi mục tiêu có một bài A2 lối vào rồi các bài B1/B2; hai mục tiêu phỏng vấn và công việc có thêm lộ trình riêng, cùng 12 bài luyện nghe hội thoại và đọc tài liệu dài (viết biên bản, tóm tắt sau khi nghe hoặc đọc):
+Có 46 capability mission v3 và 4 bài Tiếng Anh 80/20 (A2–C1, track riêng). Mỗi mục tiêu có một bài A2 lối vào rồi các bài B1/B2; hai mục tiêu phỏng vấn và công việc có thêm lộ trình riêng, cùng 12 bài luyện nghe hội thoại và đọc tài liệu dài (viết biên bản, tóm tắt sau khi nghe hoặc đọc):
 
-| Capability | Hai mission | Mode |
+| Track / Nhóm | Các bài học tiêu biểu | Level / Mode |
 |---|---|---|
 | Giao tiếp công việc | Ask a teammate for help (A2); actionable issue update; clarification request; code review comment (written). Nói: give and receive feedback, 1:1, small talk, performance review | Written và Spoken |
 | Đọc tài liệu kỹ thuật | Read a README and write the steps (A2); documentation to actions; log diagnosis | Written |
@@ -155,7 +164,7 @@ Mỗi mission có 8 đến 15 từ hoặc collocation chuyên ngành kèm phần
 
 Người mới mở Today sẽ thấy bài A2 của từng kỹ năng trước; Thư viện đánh dấu "Lối vào A2", gợi ý bài tiếp theo và có nút "Bắt đầu với A2". Bài A2 chỉ còn được đề xuất mới khi bạn chưa học bài cao hơn cùng kỹ năng.
 
-Ngoài 46 mission trên, sáu pronunciation lesson knowledge/reference vẫn chạy được
+Ngoài 46 mission và 4 bài Tiếng Anh 80/20 (Giới thiệu & bắt chuyện, Hẹn & dời lịch, Báo cáo tiến độ & nhờ hỗ trợ, Executive trade-off memo), sáu pronunciation lesson knowledge/reference vẫn chạy được
 và chỉ hoàn thành khi mọi auto-check đều đúng; kết quả quiz không đánh giá phát âm
 khi nói. Taxonomy authoring đặt 46 mission v3 tại
 `content/missions/<primary-capability>/<lesson-id>.json` và 6 pronunciation lesson
@@ -178,12 +187,10 @@ study; functional QA không được diễn giải thành learning efficacy.
 
 ## Privacy và giới hạn
 
-- App chạy local-only trong browser; không cần account hoặc backend.
-- Không upload audio, transcript, written response hoặc dữ liệu học tập.
-- Không có AI scoring, speech-to-text, cloud sync hoặc server analytics.
-- Self-rubric là evidence tự đánh giá, không phải chứng nhận trình độ B1/B2/C1.
-- Dự án tập trung vào sáu capability nghề nghiệp, không phải khóa general
-  English hoàn chỉnh.
+- App chạy local-only trong browser theo mặc định; **0 request mạng** khi chưa bật opt-in AI Coach và không cần account hay backend.
+- Audio, written response, live STT transcript, WPM và phản hồi sửa câu chỉ sống trong phiên; không lưu ổ cứng và không xuất ra backup JSON.
+- **Opt-in Browser STT & AI Coach:** người học tự chọn bật Speech-to-Text trình duyệt và/hoặc AI Coach (`Local LLM` như Ollama hoặc `BYOK HTTPS`). BYOK API key chỉ giữ trong `sessionStorage` theo phiên hiện tại và không bao giờ xuất vào JSON backup.
+- Self-rubric là evidence tự đánh giá, không phải chứng nhận trình độ A2/B1/B2/C1.
 
 ## Yêu cầu môi trường
 
@@ -199,7 +206,23 @@ npm install
 npm run dev
 ```
 
-Mở URL do Vite hiển thị trong terminal.
+Mở URL do Vite hiển thị trong terminal (mặc định `http://localhost:5173`, hoặc chạy `npm run dev -- --port 5174` nếu cần cổng khác).
+
+## Hướng dẫn sử dụng nhanh
+
+Ngay trên trang **Today**, có thể bấm nút **`? Cách học`** để mở bảng hướng dẫn tương tác bất cứ lúc nào:
+
+1. **Lần đầu (2 phút):** Bấm **`Định vị / Vượt cấp`** để làm **Định vị nhanh 2 phút** (chọn lộ trình `Tiếng Anh 80/20 (A2–C1)` hoặc `Software Engineer`) hoặc **Kiểm tra vượt cấp (Test-out)** chặng `A2/B1/B2` nhằm tìm đúng vùng *i+1* mà **không khóa** bất kỳ bài học nào khác.
+2. **Khi rảnh 3–5 phút (trên thẻ Phiên nhanh ở `Today`):**
+   - **`Ôn thẻ SRS`** + **`+ Bộ thẻ`**: ôn active recall theo lịch quên, chấm `Quên / Khó / Nhớ tốt`, tự tạo bộ thẻ bằng 3 cách (**Nhập tay**, **Dán danh sách**, **Nhập file CSV/JSON** tới 5.000 thẻ) và theo dõi chuỗi ngày `T2–CN`. Hoặc bấm **`+ Ôn tập`** 1-click ngay cạnh từng từ vựng/cụm câu trong bài học.
+   - **`Bắt đầu phiên nhanh`**: vào thẳng luyện cụm câu (`GuidedShadowing`) với 5 tốc độ (`0.75×`–`1.25×`), **`Lặp A–B`** theo đoạn, **`Ngắt nhịp 3s`**, 3 mức rút gợi ý (**`Dễ / Vừa / Khó`**) và **`Nghe điền nối âm`**.
+   - **`Phản xạ 60–45–30s`**: nói lặp cùng một ý qua 3 lượt rút dần `60s → 45s → 30s` để bỏ dịch ngầm trong đầu.
+   - **`Học từ tài liệu của bạn`**: dán email/tin nhắn/transcript thật tại máy để tách câu luyện shadowing và lưu SRS.
+   - **`Tra cứu 1–4 từ`** (trên `Today` và đầu mỗi bài học): xem nghĩa, cách dùng khác nhau giữa **Speaking** vs **Writing**, **Lỗi người Việt hay gặp** và lưu SRS 1-click.
+3. **Khi rảnh 10–15 phút & Tùy chọn nâng cao:**
+   - Mở **Nhiệm vụ hôm nay** hoặc chọn trong **`Catalog`** (lọc theo `Lộ trình`, `Capability`, `CEFR`). Có nút **`Vào thẳng Sentence chunks`** nếu muốn bỏ qua phần khởi động nghe TTS.
+   - Khi nói có thể tick **`Bật chép lời trực tiếp`** để hiện live transcript và tốc độ **WPM**.
+   - Vào **`Cài đặt`** để bật **AI Coach (Opt-in)** qua Local Ollama (`http://127.0.0.1:11434/v1/chat/completions`) hoặc **BYOK API key**, tải/nhập backup `version 6`, hoặc đổi **`Ngôn ngữ đang học`** (`en` mặc định, sẵn sàng `ja`/`zh`/`ko`/`es`/`fr`/`de`) & **`Ngôn ngữ hướng dẫn`**.
 
 ## Scripts
 
@@ -218,11 +241,11 @@ npm run check:release  # version, lock và CHANGELOG khớp nhau
 ## Kiến trúc ngắn gọn
 
 ```text
-content JSON v1/v3
-  → parse + validate + normalize
-  → Today / Catalog / Lesson / Progress
-  → pure learning + progress domain
-  → local storage v6 + validated backup/migration v3/v4/v5
+content JSON v1/v3 + core8020Track
+  → parse + validate + normalize (schema đa ngôn ngữ A2–C1)
+  → Today / Catalog / Lesson / Practice / Progress / Settings
+  → pure learning, fluency, SRS & language-config domain
+  → local storage v7 + validated backup/migration v3/v4/v5/v6 + aiCoachConfig / learnerPreferences
 ```
 
 Stack chính: React 19, TypeScript, Vite, Zustand, Zod, Vitest và Testing

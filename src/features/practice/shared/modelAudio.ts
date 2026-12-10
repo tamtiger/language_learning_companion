@@ -1,8 +1,14 @@
 import type { ModelAudioSource } from '../../../content/schema'
 
-export const MODEL_AUDIO_RATES = [0.85, 1, 1.15] as const
+export const MODEL_AUDIO_RATES = [0.75, 0.9, 1, 1.15, 1.25] as const
 export type ModelAudioRate = typeof MODEL_AUDIO_RATES[number]
 
+export interface PlayModelAudioOptions {
+  /** Called once when playback finishes by itself (never after the caller stops it). */
+  onEnded?: () => void
+  /** Speaks this text instead of the source text (speech synthesis only), e.g. one phrase of a loop. */
+  textOverride?: string
+}
 export type ModelAudioState = 'loading-voices' | 'playing' | 'ended' | 'error' | 'unavailable'
 
 /** What the audio engine is really doing, in words a learner can act on. */
@@ -22,6 +28,29 @@ export function modelAudioTranscript(source: ModelAudioSource): string {
 function speechSynthesisOrNull(): SpeechSynthesis | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis) return null
   return window.speechSynthesis
+}
+
+/** Split multi-sentence or long comma-separated transcripts into short A-B loop segments. */
+export function splitAudioPhrases(transcript: string): string[] {
+  const trimmed = transcript.trim()
+  if (!trimmed) return []
+  const sentenceParts = trimmed
+    .split(/(?<=[.!?;])\s+/u)
+    .map((part) => part.trim())
+    .filter(Boolean)
+
+  if (sentenceParts.length > 1) return sentenceParts
+
+  const wordCount = trimmed.split(/\s+/u).length
+  if (wordCount > 8) {
+    const clauseParts = trimmed
+      .split(/(?<=,)\s+/u)
+      .map((part) => part.trim())
+      .filter(Boolean)
+    if (clauseParts.length > 1) return clauseParts
+  }
+
+  return [trimmed]
 }
 
 export function availableVoiceCount(source: ModelAudioSource): number {
@@ -62,7 +91,8 @@ function describeVoice(voice: SpeechSynthesisVoice | null): ModelAudioStatus['vo
 function playBundled(
   source: Extract<ModelAudioSource, { kind: 'bundled' }>,
   rate: ModelAudioRate,
-  report: (status: ModelAudioStatus) => void
+  report: (status: ModelAudioStatus) => void,
+  options?: PlayModelAudioOptions
 ): () => void {
   const audio = new Audio(source.src)
   let stopped = false
@@ -71,7 +101,11 @@ function playBundled(
   }
   audio.playbackRate = rate
   audio.onplaying = () => { if (!stopped) report({ state: 'playing', message: 'Đang phát mẫu.' }) }
-  audio.onended = () => { if (!stopped) report({ state: 'ended', message: 'Đã phát xong.' }) }
+  audio.onended = () => {
+    if (stopped) return
+    report({ state: 'ended', message: 'Đã phát xong.' })
+    options?.onEnded?.()
+  }
   audio.onerror = fail
   void Promise.resolve(audio.play()).catch(fail)
   return () => {
@@ -88,9 +122,10 @@ function playBundled(
 export function playModelAudio(
   source: ModelAudioSource,
   rate: ModelAudioRate = 1,
-  onStatus: (status: ModelAudioStatus) => void = () => undefined
+  onStatus: (status: ModelAudioStatus) => void = () => undefined,
+  options?: PlayModelAudioOptions
 ): () => void {
-  if (source.kind === 'bundled') return playBundled(source, rate, onStatus)
+  if (source.kind === 'bundled') return playBundled(source, rate, onStatus, options)
 
   const synth = speechSynthesisOrNull()
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
@@ -123,7 +158,7 @@ export function playModelAudio(
       }
     }
 
-    const utterance = new SpeechSynthesisUtterance(source.text)
+    const utterance = new SpeechSynthesisUtterance(options?.textOverride?.trim() ? options.textOverride : source.text)
     utterance.lang = source.locale
     utterance.rate = rate
     utterance.voice = voice
@@ -132,7 +167,9 @@ export function playModelAudio(
       if (!stopped) onStatus({ state: 'playing', message: 'Đang phát mẫu.', ...(detail ? { voice: detail } : {}) })
     }
     utterance.onend = () => {
-      if (!stopped) onStatus({ state: 'ended', message: 'Đã phát xong.', ...(detail ? { voice: detail } : {}) })
+      if (stopped) return
+      onStatus({ state: 'ended', message: 'Đã phát xong.', ...(detail ? { voice: detail } : {}) })
+      options?.onEnded?.()
     }
     utterance.onerror = (event) => {
       if (stopped || event.error === 'canceled' || event.error === 'interrupted') return

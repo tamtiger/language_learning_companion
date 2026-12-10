@@ -5,6 +5,11 @@ import { offlinePlugin } from './scripts/vite-plugin-offline.mjs'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), offlinePlugin({ extra: ['/manifest.webmanifest', '/icon.svg', '/favicon.svg'] })],
+  server: {
+    watch: {
+      ignored: ['**/.harnix/**']
+    }
+  },
   build: {
     rolldownOptions: {
       output: {
