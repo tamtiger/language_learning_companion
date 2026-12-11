@@ -396,6 +396,8 @@ describe('v5 app store', () => {
 
     useAppStore.getState().restoreEnvelope({
       storageVersion: 7,
+      studyLog: {},
+      interviewMocks: [],
       lessonProgress: {},
       srsProgress: {},
       savedCardIds: [],
@@ -683,7 +685,7 @@ describe('v5 app store', () => {
       await useAppStore.persist.rehydrate()
       expect(useAppStore.getState().persistence.status).toBe('quarantined')
 
-      useAppStore.getState().restoreEnvelope({ storageVersion: 7, lessonProgress: {}, srsProgress: {}, savedCardIds: [], customDecks: [], dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] }, settings: { theme: 'light' }, storyBank: [] })
+      useAppStore.getState().restoreEnvelope({ storageVersion: 7, studyLog: {}, interviewMocks: [], lessonProgress: {}, srsProgress: {}, savedCardIds: [], customDecks: [], dailyStreak: { currentDays: 0, lastStudyDate: null, activeWeekDates: [] }, settings: { theme: 'light' }, storyBank: [] })
       expect(useAppStore.getState().persistence.status).toBe('ok')
     })
 

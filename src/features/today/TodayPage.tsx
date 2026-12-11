@@ -39,6 +39,7 @@ import {
   buildSrsCardCatalog,
   getCurrentWeekDays
 } from '../../domain/progress/srs'
+import { sumLastDays, sumThisWeek } from '../../domain/progress/studyTime'
 import { useAppStore } from '../../shared/hooks/useAppStore'
 import { useNow } from '../../shared/hooks/useNow'
 import { CAPABILITY_LABELS } from '../catalog/CatalogPage'
@@ -53,6 +54,7 @@ export interface TodayPageProps {
   onStartSrsReview?: () => void
   onStartFluencyDrill?: (lessonId?: string) => void
   onStartCustomMaterial?: () => void
+  onStartInterviewMock?: () => void
   onOpenSettings?: () => void
 }
 
@@ -190,13 +192,14 @@ function buildWorkIntentCandidates(
   })
 }
 
-export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill, onStartCustomMaterial, onOpenSettings }: TodayPageProps) {
+export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill, onStartCustomMaterial, onStartInterviewMock, onOpenSettings }: TodayPageProps) {
   const lessons = useAppStore((state) => state.lessons)
   const lessonProgress = useAppStore((state) => state.lessonProgress)
   const srsProgress = useAppStore((state) => state.srsProgress)
   const savedCardIds = useAppStore((state) => state.savedCardIds)
   const customDecks = useAppStore((state) => state.customDecks)
   const dailyStreak = useAppStore((state) => state.dailyStreak)
+  const studyLog = useAppStore((state) => state.studyLog)
   const currentCefrLevel = useAppStore((state) => state.currentCefrLevel)
   const learnerPreferences = useAppStore((state) => state.learnerPreferences)
   const startLessonRepeat = useAppStore((state) => state.startLessonRepeat)
@@ -287,6 +290,9 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
                   </li>
                 ))}
               </ul>
+              <p className="mt-2 text-xs text-zinc-300" data-testid="study-minutes">
+                Học thật: tuần này {sumThisWeek(studyLog, now)} phút / 7 ngày gần nhất {sumLastDays(studyLog, now, 7)} phút
+              </p>
             </div>
           </div>
         </div>
@@ -507,6 +513,14 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
                 >
                   <FileText aria-hidden="true" className="h-4 w-4 shrink-0" />
                   Học từ tài liệu của bạn
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onStartInterviewMock?.()}
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-cyan-400 hover:bg-zinc-800"
+                >
+                  <Timer aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  Mock T7 (bấm giờ + rubric)
                 </button>
               </div>
             </div>

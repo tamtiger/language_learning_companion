@@ -81,7 +81,7 @@ describe('storage version 6', () => {
   it('migrates a v6 envelope without SRS fields by adding empty SRS, decks and streak', () => {
     const migrated = migrateProgressEnvelope(v5())
     if (!migrated.success) throw new Error('migration failed')
-    const { srsProgress: _s, savedCardIds: _c, customDecks: _d, dailyStreak: _k, ...rest } = migrated.data
+    const { srsProgress: _s, savedCardIds: _c, customDecks: _d, dailyStreak: _k, studyLog: _l, interviewMocks: _m, ...rest } = migrated.data
     const result = migrateProgressEnvelope({ ...rest, storageVersion: 6 })
     expect(result.success).toBe(true)
     if (!result.success) return

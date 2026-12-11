@@ -1,0 +1,352 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261211-185405-study-time-and-t7-mock",
+  "title": "Thống kê thời gian học thật và mock cổng T7 có bấm giờ + rubric",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Đo thời gian học thực theo ngày (studyLog), thêm chế độ Mock T7 (star-20, design-10) lưu interviewMocks, và xuất/nhập hai trường này trong backup mà không đổi storageVersion 7.",
+  "nonGoals": [],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Store có studyLog dạng {YYYY-MM-DD: phút nguyên >= 0}, chỉ giữ 90 ngày gần nhất, cộng dồn theo ngày và làm tròn phút; hàm thuần được kiểm thử.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-2",
+        "ev-chk-study-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Chỉ tính thời gian khi tab đang hiển thị và người dùng ở màn học/luyện; Today hiển thị 'tuần này X phút / 7 ngày gần nhất Y phút'.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-2",
+        "ev-chk-timer-2"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Mock T7 có hai loại star-20 (20 phút, 8 câu STAR) và design-10 (10 phút), đồng hồ đếm ngược, ghi âm tùy chọn, rubric cố định 5 tiêu chí 0-2 điểm và ngưỡng đạt là hằng số.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-2",
+        "ev-chk-mock2-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Kết quả mock lưu vào interviewMocks (tối đa 100 mục mới nhất) với đúng các trường id, kind, at, durationSec, rubricTotal, rubricMax, passed, recorded; không lưu nội dung câu trả lời hay audio.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-2",
+        "ev-chk-mock2-1"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Backup xuất ra có studyLog và interviewMocks; backup cũ thiếu hai trường vẫn nhập được với mặc định rỗng; round-trip xuất rồi nhập giữ nguyên; storageVersion vẫn là 7.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-2",
+        "ev-chk-backup-1"
+      ]
+    },
+    {
+      "id": "ac-6",
+      "text": "npm test, npm run lint, npm run build và các check changelog/release thành công; CHANGELOG và version theo quy ước repo.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-2",
+        "ev-chk-gates2-2"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-backup",
+      "description": "Backup xuất nhập studyLog và interviewMocks",
+      "command": "npx vitest run tests/infrastructure/storage/backupStudyMock.test.ts",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-5"
+      ],
+      "inputs": [
+        "src/infrastructure/storage/progressStorage.ts",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/infrastructure/storage/backupStudyMock.test.ts"
+      ]
+    },
+    {
+      "id": "chk-gates",
+      "description": "Lint, build, changelog và release",
+      "command": "npm run lint && npm run build && npm run check:changelog && npm run check:release",
+      "scope": "focused",
+      "required": false,
+      "criterionIds": [
+        "ac-6"
+      ],
+      "inputs": [
+        "CHANGELOG.md",
+        "package-lock.json",
+        "package.json",
+        "src/**"
+      ]
+    },
+    {
+      "id": "chk-gates2",
+      "description": "Replacement for chk-gates",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-6"
+      ],
+      "inputs": [
+        "CHANGELOG.md",
+        "package-lock.json",
+        "package.json",
+        "src/**"
+      ],
+      "command": "bash -c \"npm run lint && npm run build && npm run check:changelog && npm run check:release\""
+    },
+    {
+      "id": "chk-mock",
+      "description": "Miền mock T7: rubric, ngưỡng, lưu mục",
+      "command": "npx vitest run tests/domain/learning/interviewMock.test.ts",
+      "scope": "focused",
+      "required": false,
+      "criterionIds": [
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/domain/learning/interviewMock.ts",
+        "src/features/practice/mock/**",
+        "tests/domain/learning/interviewMock.test.ts"
+      ]
+    },
+    {
+      "id": "chk-mock2",
+      "description": "Replacement for chk-mock",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/domain/learning/interviewMock.ts",
+        "src/features/practice/spoken/InterviewMockSession.tsx",
+        "tests/domain/learning/interviewMock.test.ts",
+        "tests/features/practice/spoken/InterviewMockSession.test.tsx"
+      ],
+      "command": "npx vitest run tests/domain/learning/interviewMock.test.ts tests/features/practice/spoken/InterviewMockSession.test.tsx"
+    },
+    {
+      "id": "chk-study",
+      "description": "Hàm thuần studyLog và store",
+      "command": "npx vitest run tests/domain/progress/studyTime.test.ts",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1"
+      ],
+      "inputs": [
+        "src/domain/progress/studyTime.ts",
+        "tests/domain/progress/studyTime.test.ts"
+      ]
+    },
+    {
+      "id": "chk-timer",
+      "description": "Bộ đếm giờ học và hiển thị Today",
+      "command": "npx vitest run tests/shared/hooks/useStudyTimer.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-2"
+      ],
+      "inputs": [
+        "src/features/today/TodayPage.tsx",
+        "src/shared/hooks/useStudyTimer.ts",
+        "tests/shared/hooks/useStudyTimer.test.tsx"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-study-1",
+      "checkId": "chk-study",
+      "recordedAt": "2026-12-11T18:59:36.720+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/progress/studyTime.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "7771e9785290790faf3c926bf5c575947f79118d1cef65d00eb2a0ec33b2c7d2",
+      "durationMs": 3999
+    },
+    {
+      "id": "ev-chk-timer-1",
+      "checkId": "chk-timer",
+      "recordedAt": "2026-12-11T18:59:41.945+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/useStudyTimer.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "faf19ef4da2b7c77bd3e2d4c3e788c88aceb3dd97bbd485d5c7324eef8c3ab24",
+      "durationMs": 4509
+    },
+    {
+      "id": "ev-chk-mock-1",
+      "checkId": "chk-mock",
+      "recordedAt": "2026-12-11T18:59:47.569+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/interviewMock.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "f55442696bd81df143014d76405025232d6f99c9d91163009b9f5c65608fa69e",
+      "durationMs": 4841
+    },
+    {
+      "id": "ev-chk-backup-1",
+      "checkId": "chk-backup",
+      "recordedAt": "2026-12-11T18:59:53.311+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/backupStudyMock.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "eebe3429236ea31056f8bc6b250844c3a19cd9977da33e5f8b406a5b4b117ff9",
+      "durationMs": 4806
+    },
+    {
+      "id": "task-contract-revision-01",
+      "recordedAt": "2026-12-11T19:00:05.411+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Lệnh khai báo ban đầu bị đổi thành 'npm lint'; dùng bash -c để chạy chuỗi lệnh đúng",
+      "artifactPaths": [
+        ".harnix/tasks/20261211-185405-study-time-and-t7-mock/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-gates2-1",
+      "checkId": "chk-gates2",
+      "recordedAt": "2026-12-11T19:00:19.790+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "bash -c npm run lint && npm run build && npm run check:changelog && npm run check:release — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "b4d5b3410510348c8c847a21185459e23a90a67e8ae8101e4af7a895bd1ef2a2",
+      "durationMs": 10196
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-11T19:02:17.706+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npm test — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "3eb32aad6af8b91482c9ea06bd3bf1fdad5b7c6cb068fbe54915187fa0b3219e",
+      "durationMs": 114277
+    },
+    {
+      "id": "ev-check-suite-2",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-11T19:07:09.009+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "76c8d4eaaa3430f8056495108de62c9dc40032e4451df9a2678ec95625e518d6",
+      "durationMs": 120724
+    },
+    {
+      "id": "ev-chk-gates2-2",
+      "checkId": "chk-gates2",
+      "recordedAt": "2026-12-11T19:07:27.105+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "bash -c npm run lint && npm run build && npm run check:changelog && npm run check:release — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "59ce0266e35f58f514b289e423b3841a6e7c0695cec3d2bb7d08d2b8bcb5305c",
+      "durationMs": 13286
+    },
+    {
+      "id": "task-contract-revision-02",
+      "recordedAt": "2026-12-11T19:07:35.915+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Component chuyển sang src/features/practice/spoken để khớp quy ước cấu trúc thư mục; đường dẫn input cũ không còn tồn tại",
+      "artifactPaths": [
+        ".harnix/tasks/20261211-185405-study-time-and-t7-mock/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-mock2-1",
+      "checkId": "chk-mock2",
+      "recordedAt": "2026-12-11T19:07:51.299+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/interviewMock.test.ts tests/features/practice/spoken/InterviewMockSession.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "f1d9808f4556695afee963b4908da3880566c3d7567bbccd4b07fe2ed0652dd2",
+      "durationMs": 14260
+    },
+    {
+      "id": "ev-chk-timer-2",
+      "checkId": "chk-timer",
+      "recordedAt": "2026-12-11T19:07:56.150+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/useStudyTimer.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "e25159cf98a8b9ce38cdf495194348f8d0fbb21f000ffb64b1ab4dd31d270c01",
+      "durationMs": 4641
+    }
+  ],
+  "relevantPaths": [],
+  "relevantSpecs": [],
+  "createdAt": "2026-12-11T18:54:05.900+07:00",
+  "updatedAt": "2026-12-11T19:07:57.533+07:00",
+  "decisions": [
+    {
+      "id": "d-no-version-bump",
+      "text": "Thêm studyLog và interviewMocks như trường tùy chọn có default ở schema version 7, không nâng storageVersion.",
+      "rationale": "Zod default giúp backup cũ nhập được; yêu cầu hub giữ version 7."
+    }
+  ],
+  "residualRisks": [
+    {
+      "id": "r-rollback",
+      "text": "Bản app cũ (schema strict) có thể từ chối dữ liệu localStorage đã chứa hai trường mới nếu hạ cấp.",
+      "severity": "low"
+    }
+  ],
+  "completedAt": "2026-12-11T19:07:57.533+07:00"
+}

@@ -43,6 +43,8 @@ import {
   type SrsCardState,
   type SrsRating
 } from '../../domain/progress/srs'
+import { addStudyMinutes as addStudyMinutesToLog, pruneStudyLog, type StudyLog } from '../../domain/progress/studyTime'
+import { appendInterviewMock, type InterviewMock } from '../../domain/learning/interviewMock'
 import {
   addStoryEntry,
   markStoryPracticedEntry,
@@ -136,6 +138,10 @@ export interface AppState {
   savedCardIds: string[]
   customDecks: CustomDeck[]
   dailyStreak: DailyStreak
+  /** Phút học thật theo ngày (YYYY-MM-DD), tối đa 90 ngày gần nhất. */
+  studyLog: StudyLog
+  /** Kết quả mock cổng T7, tối đa 100 mục mới nhất; không chứa nội dung trả lời. */
+  interviewMocks: InterviewMock[]
   /** Whether progress is actually being saved; never persisted. */
   persistence: { status: PersistenceStatus }
   setCefrLevel: (level: CefrLevel | null) => void
@@ -163,6 +169,8 @@ export interface AppState {
   saveCoachSrsCard: (front: string, back: string, deckName?: string) => string | null
   deleteCustomDeck: (deckId: string) => void
   recordDailyStudyActivity: (now?: Date) => void
+  addStudyMinutes: (minutes: number, now?: Date) => void
+  recordInterviewMock: (entry: InterviewMock) => void
   restoreEnvelope: (envelope: ProgressEnvelope) => void
   restartLesson: (lessonId: string) => void
   startLessonRepeat: (lessonId: string) => void
@@ -180,7 +188,10 @@ export type PersistedAppState = Pick<
   | 'savedCardIds'
   | 'customDecks'
   | 'dailyStreak'
->
+> & Partial<Pick<AppState, 'studyLog' | 'interviewMocks'>>
+
+/** Trạng thái đã qua migration: hai trường mới luôn có (mặc định rỗng). */
+type MigratedAppState = PersistedAppState & Pick<AppState, 'studyLog' | 'interviewMocks'>
 
 let persistenceQuarantined = false
 let persistenceRecoveryEpoch = 0
@@ -248,7 +259,9 @@ export async function handleStorageEvent(event: StorageEvent): Promise<void> {
       srsProgress: external.srsProgress,
       savedCardIds: external.savedCardIds,
       customDecks: external.customDecks,
-      dailyStreak: external.dailyStreak
+      dailyStreak: external.dailyStreak,
+      studyLog: external.studyLog,
+      interviewMocks: external.interviewMocks
     })
   } finally {
     suppressPersistWrite = false
@@ -270,14 +283,16 @@ const PersistedAppStateMetadataSchema = z.object({
   srsProgress: z.record(z.unknown()).optional(),
   savedCardIds: z.array(z.unknown()).optional(),
   customDecks: z.array(z.unknown()).optional(),
-  dailyStreak: z.unknown().optional()
+  dailyStreak: z.unknown().optional(),
+  studyLog: z.record(z.unknown()).optional(),
+  interviewMocks: z.array(z.unknown()).optional()
 }).strict()
 
 /** Returns null when persisted data is unsupported or cannot be validated safely. */
 export function migratePersistedAppState(
   persisted: unknown,
   version: number
-): PersistedAppState | null {
+): MigratedAppState | null {
   if (version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== CURRENT_STORAGE_VERSION) return null
   const metadata = PersistedAppStateMetadataSchema.safeParse(persisted)
   if (!metadata.success) return null
@@ -297,6 +312,13 @@ export function migratePersistedAppState(
           customDecks: metadata.data.customDecks ?? [],
           dailyStreak: metadata.data.dailyStreak ?? createEmptyDailyStreak()
         }
+      : {}),
+    // Hai trường tùy chọn chỉ có ở version hiện tại; thiếu thì dùng mặc định rỗng của schema.
+    ...(version === CURRENT_STORAGE_VERSION
+      ? {
+          ...(metadata.data.studyLog !== undefined ? { studyLog: metadata.data.studyLog } : {}),
+          ...(metadata.data.interviewMocks !== undefined ? { interviewMocks: metadata.data.interviewMocks } : {})
+        }
       : {})
   })
   if (!migrated.success) return null
@@ -310,12 +332,14 @@ export function migratePersistedAppState(
     srsProgress: migrated.data.srsProgress,
     savedCardIds: migrated.data.savedCardIds,
     customDecks: migrated.data.customDecks,
-    dailyStreak: migrated.data.dailyStreak
+    dailyStreak: migrated.data.dailyStreak,
+    studyLog: migrated.data.studyLog,
+    interviewMocks: migrated.data.interviewMocks
   }
 }
 
 export function createCapabilityBackup(
-  source: Pick<AppState, 'theme' | 'lessonProgress' | 'storyBank' | 'srsProgress' | 'savedCardIds' | 'customDecks' | 'dailyStreak'>,
+  source: Pick<AppState, 'theme' | 'lessonProgress' | 'storyBank' | 'srsProgress' | 'savedCardIds' | 'customDecks' | 'dailyStreak' | 'studyLog' | 'interviewMocks'>,
   exportedAt = new Date().toISOString()
 ): ProgressBackup {
   const lessonProgress = Object.fromEntries(
@@ -338,7 +362,9 @@ export function createCapabilityBackup(
     srsProgress: source.srsProgress,
     savedCardIds: source.savedCardIds,
     customDecks: source.customDecks,
-    dailyStreak: source.dailyStreak
+    dailyStreak: source.dailyStreak,
+    studyLog: source.studyLog,
+    interviewMocks: source.interviewMocks
   }, exportedAt)
 }
 
@@ -365,6 +391,8 @@ export const useAppStore = create<AppState>()(
       savedCardIds: [],
       customDecks: [],
       dailyStreak: createEmptyDailyStreak(),
+      studyLog: {},
+      interviewMocks: [],
       persistence: { status: baselinePersistenceStatus },
 
       setCefrLevel: (currentCefrLevel) => set({ currentCefrLevel, activeLessonId: null }),
@@ -628,6 +656,13 @@ export const useAppStore = create<AppState>()(
       recordDailyStudyActivity: (now = new Date()) => set((state) => ({
         dailyStreak: recordStudyDate(state.dailyStreak, now)
       })),
+      addStudyMinutes: (minutes, now = new Date()) => set((state) => {
+        const studyLog = addStudyMinutesToLog(state.studyLog, minutes, now)
+        return studyLog === state.studyLog ? state : { studyLog }
+      }),
+      recordInterviewMock: (entry) => set((state) => ({
+        interviewMocks: appendInterviewMock(state.interviewMocks, entry)
+      })),
       restoreEnvelope: (envelope) => {
         allowPersistenceRecovery()
         set({
@@ -638,6 +673,8 @@ export const useAppStore = create<AppState>()(
           savedCardIds: envelope.savedCardIds,
           customDecks: envelope.customDecks,
           dailyStreak: envelope.dailyStreak,
+          studyLog: pruneStudyLog(envelope.studyLog, new Date()),
+          interviewMocks: envelope.interviewMocks,
           activeLessonId: null
         })
       },
@@ -680,7 +717,9 @@ export const useAppStore = create<AppState>()(
           srsProgress: {},
           savedCardIds: [],
           customDecks: [],
-          dailyStreak: createEmptyDailyStreak()
+          dailyStreak: createEmptyDailyStreak(),
+          studyLog: {},
+          interviewMocks: []
         })
       }
     }),
@@ -726,7 +765,9 @@ export const useAppStore = create<AppState>()(
         srsProgress: state.srsProgress,
         savedCardIds: state.savedCardIds,
         customDecks: state.customDecks,
-        dailyStreak: state.dailyStreak
+        dailyStreak: state.dailyStreak,
+        studyLog: state.studyLog,
+        interviewMocks: state.interviewMocks
       })
     }
   )

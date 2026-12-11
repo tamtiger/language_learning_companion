@@ -6,6 +6,21 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo c�
 
 Chưa có thay đổi nào được phát hành sau 2.0.0.
 
+## [2.1.0] - 2026-12-11
+
+Đo thời gian học thật và thêm mock cổng T7 để đối chiếu ngân sách giờ của lộ trình. Định dạng lưu trữ và backup vẫn là version 7; backup cũ không có hai trường mới vẫn nhập được.
+
+### Added
+
+- `studyLog`: phút học thật theo ngày (`{ "YYYY-MM-DD": số phút nguyên >= 0 }`, giữ 90 ngày gần nhất), chỉ đếm khi tab đang hiển thị và bạn ở màn học/luyện; Today hiển thị "tuần này / 7 ngày gần nhất".
+- Mock T7: `star-20` (20 phút, 8 câu STAR) và `design-10` (10 phút giải thích thiết kế) với đồng hồ đếm ngược, ghi âm cục bộ tùy chọn và rubric tự chấm 5 tiêu chí 0-2 điểm, đạt từ 7/10.
+- `interviewMocks`: tối đa 100 kết quả mock mới nhất (`id`, `kind`, `at`, `durationSec`, `rubricTotal`, `rubricMax`, `passed`, `recorded`), không lưu nội dung trả lời hay audio.
+- Backup xuất và nhập thêm hai trường tùy chọn `studyLog` và `interviewMocks` (mặc định rỗng khi thiếu).
+
+### Cảnh báo hạ cấp
+
+- Bản 2.0.0 và cũ hơn dùng schema nghiêm ngặt nên sẽ từ chối dữ liệu đã có `studyLog` hoặc `interviewMocks`, cả localStorage lẫn file backup. Hãy xuất backup trước khi hạ cấp; sau khi hạ cấp, bản cũ sẽ không đọc được dữ liệu này.
+
 ## [2.0.0] - 2026-12-10
 
 Hợp nhất nhánh học nhanh (ôn thẻ SRS, thẻ tự tạo, chuỗi ngày học, AI Coach tùy chọn, luyện phản xạ 60-45-30s, xếp lớp nhanh, lộ trình Tiếng Anh 80/20, tra cứu cụm từ) với nhánh cấu trúc lại (3 phiên mỗi mission, thư mục theo vai trò, `storyBank`, `contentRevision`).

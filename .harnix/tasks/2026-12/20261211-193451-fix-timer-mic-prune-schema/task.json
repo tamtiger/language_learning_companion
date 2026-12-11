@@ -1,0 +1,157 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261211-193451-fix-timer-mic-prune-schema",
+  "title": "Sửa rò mic, đồng hồ học, prune studyLog và ràng buộc schema mock",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Sửa 5 lỗi review: rò micro ở Mock T7, làm tròn sai ở useStudyTimer, prune xóa ngày tương lai, cảnh báo hạ cấp, aria-live và ràng buộc InterviewMockSchema.",
+  "nonGoals": [],
+  "followUpOf": "20261211-185405-study-time-and-t7-mock",
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "InterviewMockSession không rò micro: bấm đúp chỉ bắt đầu một lần, gỡ component khi đang chờ micro thì dispose session ngay.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-fix-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "useStudyTimer giữ phần dư giây xuyên các lần ẩn/hiện tab và chỉ commit phút nguyên; chuyển tab 25s/35s lặp lại cho tổng gần thời gian thật.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-fix-1"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "pruneStudyLog chỉ cắt ngày cũ hơn 90 ngày, giữ khóa ngày tương lai, kể cả khi restoreEnvelope.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-fix-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "CHANGELOG 2.1.0 ghi cảnh báo hạ cấp (xuất backup trước, bản cũ không đọc được); không đổi storageVersion.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-docs-1"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Vùng thông báo và đổi câu STAR có aria-live; InterviewMockSchema ràng buộc rubricTotal <= rubricMax, passed khớp ngưỡng 7 và durationSec <= 10800; backup cũ vẫn nhập được.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-fix-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-fix",
+      "description": "chk-fix",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run tests/domain/progress/studyTime.test.ts tests/shared/hooks/useStudyTimer.test.tsx tests/features/practice/spoken/InterviewMockSession.test.tsx tests/infrastructure/storage/backupStudyMock.test.ts",
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-5"
+      ],
+      "inputs": [
+        "src/domain/progress/studyTime.ts",
+        "src/features/practice/spoken/InterviewMockSession.tsx",
+        "src/infrastructure/storage/progressStorage.ts",
+        "src/shared/hooks/useStudyTimer.ts"
+      ]
+    },
+    {
+      "id": "chk-docs",
+      "description": "chk-docs",
+      "scope": "focused",
+      "required": true,
+      "command": "npm run check:changelog",
+      "criterionIds": [
+        "ac-4"
+      ],
+      "inputs": [
+        "CHANGELOG.md"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-fix-1",
+      "checkId": "chk-fix",
+      "recordedAt": "2026-12-11T19:36:51.896+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/progress/studyTime.test.ts tests/shared/hooks/useStudyTimer.test.tsx tests/features/practice/spoken/InterviewMockSession.test.tsx tests/infrastructure/storage/backupStud... — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4a6b2cbb15bfd8f48e5618848104d72d1ee21a996c497c0146784a8584e89c03",
+      "durationMs": 20206
+    },
+    {
+      "id": "ev-chk-docs-1",
+      "checkId": "chk-docs",
+      "recordedAt": "2026-12-11T19:36:53.906+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm check:changelog — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "e040c8b59cba5d3ed2cb1f1b03847fa38f58acc7c88d73b5b07d61b7f2a915ea",
+      "durationMs": 721
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-11T19:39:28.306+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "1b731483590d249ffa21c7b43ec727668701354a6349e7483078e62f99e9c34b",
+      "durationMs": 132428
+    }
+  ],
+  "relevantPaths": [],
+  "relevantSpecs": [],
+  "createdAt": "2026-12-11T19:34:51.783+07:00",
+  "updatedAt": "2026-12-11T19:39:29.796+07:00",
+  "completedAt": "2026-12-11T19:39:29.796+07:00"
+}

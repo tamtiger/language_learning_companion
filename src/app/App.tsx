@@ -4,6 +4,7 @@ import type { LessonEntry } from '../domain/progress/progress'
 import { handleStorageEvent, useAppStore } from '../shared/hooks/useAppStore'
 import { requestPersistentStorage } from '../infrastructure/storage/storageHealth'
 import { confirmLeave } from '../shared/hooks/useUnsavedWork'
+import { useStudyTimer } from '../shared/hooks/useStudyTimer'
 import { ErrorBoundary } from './ErrorBoundary'
 import { ExportReminder } from './ExportReminder'
 import { PersistenceBanner } from './PersistenceBanner'
@@ -17,6 +18,7 @@ const Settings = lazy(() => import('../features/settings/Settings').then((module
 const GuidedShadowing = lazy(() => import('../features/practice/spoken/GuidedShadowing').then((module) => ({ default: module.GuidedShadowing })))
 const SrsReviewSession = lazy(() => import('../features/practice/deck/SrsReviewSession').then((module) => ({ default: module.SrsReviewSession })))
 const FluencyDrillSession = lazy(() => import('../features/practice/fluency/FluencyDrillSession').then((module) => ({ default: module.FluencyDrillSession })))
+const InterviewMockSession = lazy(() => import('../features/practice/spoken/InterviewMockSession').then((module) => ({ default: module.InterviewMockSession })))
 const CustomMaterialSession = lazy(() => import('../features/practice/deck/CustomMaterialSession').then((module) => ({ default: module.CustomMaterialSession })))
 
 type Page = 'today' | 'catalog' | 'progress' | 'settings'
@@ -36,6 +38,7 @@ export default function App() {
   const [fluencyDrillOpen, setFluencyDrillOpen] = useState(false)
   const [fluencyLessonId, setFluencyLessonId] = useState<string | undefined>(undefined)
   const [customMaterialOpen, setCustomMaterialOpen] = useState(false)
+  const [mockOpen, setMockOpen] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   const lessons = useAppStore((state) => state.lessons)
   const activeLessonId = useAppStore((state) => state.activeLessonId)
@@ -48,7 +51,7 @@ export default function App() {
   const quickLoop = quickLesson?.performanceTask?.mode === 'spoken'
     ? quickLesson.performanceTask.learningLoop
     : undefined
-  const navigationKey = `${page}:${activeLessonId ?? ''}:${quickPracticeLessonId ?? ''}:${srsReviewOpen ? 'srs' : ''}:${fluencyDrillOpen ? 'fluency' : ''}:${customMaterialOpen ? 'material' : ''}`
+  const navigationKey = `${page}:${activeLessonId ?? ''}:${quickPracticeLessonId ?? ''}:${srsReviewOpen ? 'srs' : ''}:${fluencyDrillOpen ? 'fluency' : ''}:${customMaterialOpen ? 'material' : ''}:${mockOpen ? 'mock' : ''}`
   const previousNavigationKey = useRef(navigationKey)
 
   useEffect(() => {
@@ -82,6 +85,7 @@ export default function App() {
     setSrsReviewOpen(false)
     setFluencyDrillOpen(false)
     setCustomMaterialOpen(false)
+    setMockOpen(false)
     setPage(nextPage)
   }
 
@@ -92,6 +96,7 @@ export default function App() {
     setSrsReviewOpen(false)
     setFluencyDrillOpen(false)
     setCustomMaterialOpen(false)
+    setMockOpen(false)
     setActiveLessonId(lessonId)
   }
 
@@ -100,6 +105,7 @@ export default function App() {
     setSrsReviewOpen(false)
     setFluencyDrillOpen(false)
     setCustomMaterialOpen(false)
+    setMockOpen(false)
     setQuickPracticeDone(false)
     setQuickPracticeLessonId(lessonId)
   }
@@ -110,6 +116,7 @@ export default function App() {
     setQuickPracticeDone(false)
     setFluencyDrillOpen(false)
     setCustomMaterialOpen(false)
+    setMockOpen(false)
     setSrsReviewOpen(true)
   }
 
@@ -119,6 +126,7 @@ export default function App() {
     setQuickPracticeDone(false)
     setSrsReviewOpen(false)
     setCustomMaterialOpen(false)
+    setMockOpen(false)
     setFluencyLessonId(lessonId)
     setFluencyDrillOpen(true)
   }
@@ -129,10 +137,22 @@ export default function App() {
     setQuickPracticeDone(false)
     setSrsReviewOpen(false)
     setFluencyDrillOpen(false)
+    setMockOpen(false)
     setCustomMaterialOpen(true)
   }
 
-  const inFocusedFlow = Boolean(activeLesson || (quickLesson && quickLoop) || srsReviewOpen || fluencyDrillOpen || customMaterialOpen)
+  const startMock = () => {
+    setActiveLessonId(null)
+    setQuickPracticeLessonId(null)
+    setQuickPracticeDone(false)
+    setSrsReviewOpen(false)
+    setFluencyDrillOpen(false)
+    setCustomMaterialOpen(false)
+    setMockOpen(true)
+  }
+
+  const inFocusedFlow = Boolean(activeLesson || (quickLesson && quickLoop) || srsReviewOpen || fluencyDrillOpen || customMaterialOpen || mockOpen)
+  useStudyTimer(inFocusedFlow)
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
@@ -184,6 +204,8 @@ export default function App() {
               <SrsReviewSession onBack={() => setSrsReviewOpen(false)} />
             ) : fluencyDrillOpen ? (
               <FluencyDrillSession initialLessonId={fluencyLessonId} onBack={() => setFluencyDrillOpen(false)} />
+            ) : mockOpen ? (
+              <InterviewMockSession onBack={() => setMockOpen(false)} />
             ) : customMaterialOpen ? (
               <CustomMaterialSession onBack={() => setCustomMaterialOpen(false)} />
             ) : quickLesson && quickLoop ? (
@@ -244,6 +266,7 @@ export default function App() {
                 onStartSrsReview={startSrsReview}
                 onStartFluencyDrill={startFluencyDrill}
                 onStartCustomMaterial={startCustomMaterial}
+                onStartInterviewMock={startMock}
                 onOpenSettings={() => navigate('settings')}
               />
             ) : page === 'catalog' ? (

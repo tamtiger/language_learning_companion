@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MOCK_PASS_THRESHOLD } from '../../domain/learning/interviewMock'
 import { CAPABILITY_IDS, STORY_COMPETENCIES } from '../../content/schema'
 
 const RubricStateSchema = z.enum(['met', 'not-met', 'not-rated'])
@@ -237,6 +238,35 @@ const ProgressBackupV6Schema = z.union([
   ProgressEnvelopeV6SrsSchema.extend({ exportedAt: z.string().datetime() }).strict()
 ])
 
+/** Phút học thật theo ngày địa phương; trường tùy chọn của version 7, mặc định rỗng. */
+export const StudyLogSchema = z.record(
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  z.number().int().min(0).max(1440)
+)
+
+const MAX_MOCK_DURATION_SEC = 3 * 60 * 60
+
+/** Kết quả mock cổng T7: chỉ metadata, không lưu nội dung trả lời hay audio. */
+export const InterviewMockSchema = z.object({
+  id: z.string().min(1).max(64),
+  kind: z.enum(['star-20', 'design-10']),
+  at: z.string().datetime(),
+  durationSec: z.number().int().min(0).max(MAX_MOCK_DURATION_SEC),
+  rubricTotal: z.number().int().nonnegative(),
+  rubricMax: z.number().int().positive(),
+  passed: z.boolean(),
+  recorded: z.boolean()
+}).strict().superRefine((mock, context) => {
+  if (mock.rubricTotal > mock.rubricMax) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['rubricTotal'], message: 'rubricTotal must not exceed rubricMax' })
+  }
+  if (mock.passed !== mock.rubricTotal >= MOCK_PASS_THRESHOLD) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['passed'], message: `passed must equal rubricTotal >= ${MOCK_PASS_THRESHOLD}` })
+  }
+})
+
+export const InterviewMocksSchema = z.array(InterviewMockSchema).max(100)
+
 export const CURRENT_STORAGE_VERSION = 7
 
 export const ProgressEnvelopeSchema = z.object({
@@ -247,7 +277,9 @@ export const ProgressEnvelopeSchema = z.object({
   srsProgress: z.record(SrsCardStateSchema),
   savedCardIds: z.array(z.string().min(1)),
   customDecks: z.array(CustomDeckSchema),
-  dailyStreak: DailyStreakSchema
+  dailyStreak: DailyStreakSchema,
+  studyLog: StudyLogSchema.default({}),
+  interviewMocks: InterviewMocksSchema.default([])
 }).strict()
 
 export const ProgressBackupSchema = ProgressEnvelopeSchema.extend({
