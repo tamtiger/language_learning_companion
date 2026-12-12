@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { advancePhase } from '../../../domain/learning/flow'
 import { GuardedButton } from '../../../shared/components/GuardedButton'
 import { SectionRenderer } from '../../lesson/SectionRenderer'
@@ -7,9 +8,17 @@ import type { TaskContext } from './taskContext'
 
 export function InputPhase({ ctx }: { ctx: TaskContext }) {
   const { lesson, task, progress, setActivePhase, setActiveProcessEvidence, setInputProgress, setSession, inputPracticeReady, setInputPracticeReady, setFocusMainAttemptWhenReady, learningLoopSummary, setLearningLoopSummary, processEvidence, setProcessEvidence, preparationStartedAt, mainAttemptButtonRef, sectionCount, sectionIndex, goToSection, requiredAutoCheckExerciseIds, autoCheckComplete } = ctx
+  const navRef = useRef<HTMLElement>(null)
+  const shownSectionIndex = useRef(sectionIndex)
+  useEffect(() => {
+    if (shownSectionIndex.current === sectionIndex) return
+    shownSectionIndex.current = sectionIndex
+    // Đổi phần: đưa thanh "Phần x/y" lên đầu vùng nhìn để tiêu đề phần mới không bị cắt.
+    navRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' })
+  }, [sectionIndex])
   return (
     <div className="space-y-8">
-      <nav aria-label="Các phần của bài" className="flex flex-wrap items-center justify-between gap-3">
+      <nav ref={navRef} aria-label="Các phần của bài" className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-bold text-zinc-200">Phần {sectionIndex + 1}/{sectionCount}</p>
         <div className="flex gap-2">
           <button type="button" aria-disabled={sectionIndex === 0 ? true : undefined}

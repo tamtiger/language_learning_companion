@@ -29,6 +29,22 @@ describe('CatalogPage learning feature discovery', () => {
     expect(within(writtenLesson).queryByText('Luyện phát âm')).toBeNull()
   })
 
+  it('lists lessons by CEFR level ascending when no level filter is set', () => {
+    const lessons = useAppStore.getState().lessons
+    // đặt bài trình độ cao lên đầu store để chứng minh Catalog tự sắp xếp, không phụ thuộc thứ tự nạp
+    useAppStore.setState({ lessons: [...lessons].sort((a, b) => b.cefrLevel.localeCompare(a.cefrLevel)) })
+    render(<CatalogPage onStartLesson={() => undefined} />)
+
+    const rank: Record<string, number> = { A2: 0, B1: 1, B2: 2, C1: 3 }
+    const byTitle = new Map(lessons.map((lesson) => [lesson.title, lesson.cefrLevel]))
+    const ranks = screen.getAllByRole('button')
+      .map((button) => byTitle.get(button.querySelector('span.text-lg')?.textContent ?? ''))
+      .filter((level): level is NonNullable<typeof level> => Boolean(level))
+      .map((level) => rank[level])
+    expect(ranks.length).toBeGreaterThan(1)
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
+  })
+
   it('explains an empty filter combination and clears both filters', async () => {
     const user = userEvent.setup()
     render(<CatalogPage onStartLesson={() => undefined} />)

@@ -21,6 +21,12 @@ const TRACK_LABELS: Record<LessonTrack, string> = {
 
 export interface CatalogPageProps { onStartLesson: (lessonId: string) => void }
 
+const LEVEL_ORDER: readonly string[] = ['A2', 'B1', 'B2', 'C1']
+function levelRank(level: string) {
+  const index = LEVEL_ORDER.indexOf(level)
+  return index === -1 ? LEVEL_ORDER.length : index
+}
+
 export function CatalogPage({ onStartLesson }: CatalogPageProps) {
   const lessons = useAppStore((state) => state.lessons)
   const lessonProgress = useAppStore((state) => state.lessonProgress)
@@ -29,11 +35,12 @@ export function CatalogPage({ onStartLesson }: CatalogPageProps) {
   const [level, setLevel] = useState<'all' | CefrLevel>('all')
   const [track, setTrack] = useState<'all' | LessonTrack>('all')
 
+  // Người mới thấy bài lối vào A2 trước; sort ổn định nên thứ tự trong cùng level giữ nguyên.
   const filtered = useMemo(() => lessons.filter((lesson) =>
     (capability === 'all' || lesson.capabilities.includes(capability))
     && (level === 'all' || lesson.cefrLevel === level)
     && (track === 'all' || (lesson.track ?? 'software-engineer') === track)
-  ), [capability, lessons, level, track])
+  ).sort((a, b) => levelRank(a.cefrLevel) - levelRank(b.cefrLevel)), [capability, lessons, level, track])
 
   const hasProgress = Object.values(lessonProgress).some((progress) => progress.status !== 'not-started')
   const hasEntryLessons = lessons.some((lesson) => lesson.cefrLevel === 'A2')
