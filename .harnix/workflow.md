@@ -44,17 +44,18 @@ Plan-only requests stop at `ready`. Full tasks and Epics stop at `ready`/`await`
 
 ## Agent transport
 
-Hidden `harnix workflow` is the only persistence transport and always prints one JSON document. `--preflight` is read-only (`baselineHint`: ask the user to authorize `--set-baseline`; `versionSkew`: the `harnix` on PATH is older than the project; rebuild only if the user allows). `--save` takes one envelope (`--schema` lists it) and is only for new tasks, task text and research; use the flags below for the rest; `--task <id>` edits another unfinished task without moving the pointer. `--finish --brief` also reports `learning` and, on a sign of a secret, `secretAdvisory`: tell the user, never print or commit it.
+Hidden `harnix workflow` is the only persistence transport and always prints one JSON document. `--preflight` is read-only (`baselineHint`: ask the user to authorize `--set-baseline`; `delegationHint`: delegate bulk collection to the cheapest-model subagent with `harnix skill harnix-plan --reference delegation`; `versionSkew`: the `harnix` on PATH is older than the project; rebuild only if the user allows). `--save` takes one envelope (`--schema` lists it) and is only for new tasks, task text and research; use the flags below for the rest; `--task <id>` edits another unfinished task without moving the pointer. `--finish --brief` also reports `learning` and, on a sign of a secret, `secretAdvisory`: tell the user, never print or commit it.
 
 ## Command cookbook
 
-Run from the repository root; read `harnix workflow --schema` once per session. Accented (Vietnamese) text goes through `--file <path>` or bash / `pwsh` 7.4+, never a Windows PowerShell 5.1 pipe; shell recipes: `cookbook-notes`.
+Run from the repository root; read `harnix workflow --schema` once per session. An id list (`--criteria`, `--criterion`) takes comma, plus or space between ids. Accented (Vietnamese) text goes through `--file <path>` or bash / `pwsh` 7.4+, never a Windows PowerShell 5.1 pipe; shell recipes: `cookbook-notes`.
 
 ```text
 harnix status --summary | --criteria | --checks | --explain [--task <id>]   # no positional argument; --task reads another task
 harnix workflow --preflight                  # clock.now and clock.idPrefix are the only time source
 harnix workflow --init --title "<title>" [--mode lite|full] [--goal "<g>"] [--text "<criterion>"]... [--with-check "id=<id>;command=<cmd>;criteria=<ac-1+ac-2>;input=<glob+glob>"] [--command "<cmd>"] [--input "src/**"] [--epic <id>] [--follow-up <id>] [--cwd <dir>] [--no-activate] [--with-lint] --brief
-harnix workflow --init-epic --title "<t>" --slug <s> --member "<title>|<slug>"... [--dry-run] --brief   # epic + every member, no JSON
+harnix workflow --init-epic --title "<t>" --slug <s> --member "<title>|<slug>"... [--mode full] [--dry-run] --brief   # epic + every member, no JSON; Lite unless --mode full
+harnix workflow --set-mode full [--task <id>] --brief   # planning Lite task to Full (never back)
 harnix workflow --scaffold-docs [--prd-file <p>] [--plan-file <p>] [--force] --brief   # Full task in planning: write prd.md/plan.md from the criteria and checks
 harnix workflow --transition ready/ready [--reviewed] [--dry-run] --brief
 harnix workflow --run-checks --brief         # verify: every required check not passing, stops at the first failure; add --criterion <ids> --met --transition verifying/finishing --finish to end the task in one command
@@ -75,3 +76,5 @@ harnix workflow --finish --brief
 ```
 
 `--run-check` runs one executable with an argument array (for `a && b` use `-- bash -c "a && b"`); never pipe `harnix` into a nested `pwsh -Command`. Rarer forms (`--tick`, `--evidence`, `--set-title`, `--set-goal`, `--set-paths`, `--epic-order`, `--remove-risk`, `repo-map`) and every flag: `cookbook-commands`, `harnix workflow --schema --full`.
+
+Packaged tools: `harnix tool` lists them (`guard`, `precommit`, `redact`, `run-summary`, `peek`, ...); `harnix tool <name> --help`.
