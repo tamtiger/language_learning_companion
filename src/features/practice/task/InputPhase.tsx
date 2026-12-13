@@ -7,7 +7,7 @@ import { ReadingLadderPractice } from '../ladder/ReadingLadderPractice'
 import type { TaskContext } from './taskContext'
 
 export function InputPhase({ ctx }: { ctx: TaskContext }) {
-  const { lesson, task, progress, setActivePhase, setActiveProcessEvidence, setInputProgress, setSession, inputPracticeReady, setInputPracticeReady, setFocusMainAttemptWhenReady, learningLoopSummary, setLearningLoopSummary, processEvidence, setProcessEvidence, preparationStartedAt, mainAttemptButtonRef, sectionCount, sectionIndex, goToSection, requiredAutoCheckExerciseIds, autoCheckComplete } = ctx
+  const { lesson, task, progress, setActivePhase, setActiveProcessEvidence, setInputProgress, setSession, inputPracticeReady, setInputPracticeReady, setFocusMainAttemptWhenReady, learningLoopSummary, setLearningLoopSummary, processEvidence, setProcessEvidence, preparationStartedAt, mainAttemptButtonRef, sectionCount, sectionIndex, goToSection, requiredAutoCheckExerciseIds, autoCheckComplete, baselineJustSaved } = ctx
   const navRef = useRef<HTMLElement>(null)
   const shownSectionIndex = useRef(sectionIndex)
   useEffect(() => {
@@ -18,6 +18,11 @@ export function InputPhase({ ctx }: { ctx: TaskContext }) {
   }, [sectionIndex])
   return (
     <div className="space-y-8">
+      {baselineJustSaved && (
+        <p role="status" className="rounded-xl border border-emerald-700 bg-emerald-950/40 p-3 text-sm text-emerald-100">
+          Đã lưu lượt đầu (baseline). Bây giờ học có hướng dẫn, rồi làm lại để so với lượt đầu.
+        </p>
+      )}
       <nav ref={navRef} aria-label="Các phần của bài" className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-bold text-zinc-200">Phần {sectionIndex + 1}/{sectionCount}</p>
         <div className="flex gap-2">

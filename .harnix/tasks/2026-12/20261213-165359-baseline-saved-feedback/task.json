@@ -1,0 +1,87 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261213-165359-baseline-saved-feedback",
+  "title": "Báo đã lưu baseline và bước tiếp theo sau khi lưu lượt đầu",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Khi học thật, sau khi bấm \"Lưu baseline\" ở nhiệm vụ viết, app chuyển ngay sang bước \"Học có hướng dẫn\" mà không báo gì: người học không biết lượt đầu đã được lưu và vì sao màn hình đổi. Thêm một thông báo trạng thái ngắn ở màn học có hướng dẫn ngay sau khi lưu baseline. Không đổi logic lưu hay luồng các chặng.",
+  "nonGoals": [],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Sau khi lưu baseline, màn \"Học có hướng dẫn\" hiển thị thông báo (role=status) nêu đã lưu lượt đầu và bước tiếp theo; thông báo không hiện khi vào chặng này theo cách khác (mở lại bài đang học dở) và không chứa nội dung câu trả lời.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-baseline-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-baseline",
+      "description": "chk-baseline",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run tests/features/practice/task/baselineSavedNotice.test.tsx",
+      "criterionIds": [
+        "ac-1"
+      ],
+      "inputs": [
+        "src/features/practice/task/**",
+        "tests/features/practice/task/baselineSavedNotice.test.tsx"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-baseline-1",
+      "checkId": "chk-baseline",
+      "recordedAt": "2026-12-13T16:58:38.110+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/baselineSavedNotice.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "d6dd721f1159e4844a7d64858021a724a427cbfc38224687b52455514108e60f",
+      "durationMs": 7195
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-13T17:00:26.032+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "79dbf212e3a0cbe7e113e48c07375d693251236df2218a12656e689bd1321360",
+      "durationMs": 107127
+    }
+  ],
+  "relevantPaths": [],
+  "relevantSpecs": [],
+  "createdAt": "2026-12-13T16:53:59.012+07:00",
+  "updatedAt": "2026-12-13T17:00:43.224+07:00",
+  "completedAt": "2026-12-13T17:00:43.224+07:00"
+}

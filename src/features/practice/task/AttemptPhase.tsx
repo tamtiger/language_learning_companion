@@ -13,7 +13,7 @@ import { PracticeContextPanel } from './PracticeContextPanel'
 import type { TaskContext } from './taskContext'
 
 export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
-  const { lesson, task, languageProfile, progress, setSession, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, retryFocusId, independence, setIndependence, completionAssessment, setCompletionAssessment, completionKind, setCompletionKind, setReadOnceClosedPhase, listenedBack, setListenedBack, listenBackChecks, setListenBackChecks, lockedDraft, elapsedSeconds, preparationStartedAt, phase, writtenResponseRef, focusWrittenResponseWhenReady, requiresPilotListenerCheck, retryFocus, practiceContext, requiresReadOnce, readOnceReady, needsDraftLock, showRubricEditor, responseBlockedReason, submitBlockedReason, timeLimitSeconds, lockDraft, startOutput, handleSpokenStarted, handleSpokenReady, createSnapshot, saveAttempt, resetResponse } = ctx
+  const { lesson, task, languageProfile, progress, setSession, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, retryFocusId, independence, setIndependence, completionAssessment, setCompletionAssessment, completionKind, setCompletionKind, setReadOnceClosedPhase, listenedBack, setListenedBack, listenBackChecks, setListenBackChecks, lockedDraft, elapsedSeconds, preparationStartedAt, phase, writtenResponseRef, focusWrittenResponseWhenReady, requiresPilotListenerCheck, retryFocus, practiceContext, requiresReadOnce, readOnceReady, needsDraftLock, showRubricEditor, responseBlockedReason, submitBlockedReason, timeLimitSeconds, setBaselineJustSaved, lockDraft, startOutput, handleSpokenStarted, handleSpokenReady, createSnapshot, saveAttempt, resetResponse } = ctx
   const prompt = phase === 'baseline' ? task.baselinePrompt
     : phase === 'performance' ? task.performancePrompt
       : phase === 'retry' ? task.retryPrompt
@@ -99,6 +99,7 @@ export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
           const snapshot = createSnapshot(); if (!snapshot) return
           saveAttempt('baseline', snapshot, {})
           resetResponse()
+          setBaselineJustSaved(true)
           setSession((current) => advancePhase(current, 'SUBMIT_BASELINE'))
         }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Lưu baseline</GuardedButton>}
         {phase === 'performance' && <GuardedButton disabledReason={responseBlockedReason} onClick={() => {

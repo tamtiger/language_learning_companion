@@ -46,6 +46,8 @@ export function useTaskState({ lesson, task, entry }: {
     return true
   })
   const [focusMainAttemptWhenReady, setFocusMainAttemptWhenReady] = useState(false)
+  // Chỉ true ngay sau khi người học bấm "Lưu baseline" trong phiên này; mở lại bài thì không hiện.
+  const [baselineJustSaved, setBaselineJustSaved] = useState(false)
   const [learningLoopSummary, setLearningLoopSummary] = useState<LearningLoopSummary | null>(null)
   const [readOnceClosedPhase, setReadOnceClosedPhase] = useState<CapabilitySession['phase'] | null>(null)
   const [processEvidence, setProcessEvidence] = useState<AttemptProcessEvidence | null>(
@@ -63,6 +65,7 @@ export function useTaskState({ lesson, task, entry }: {
   const learnerAudio = useRef<SpokenAttemptSnapshot | null>(null)
   const draftAudio = useRef<SpokenAttemptSnapshot | null>(null)
   const phase = session.phase
+  useEffect(() => { if (phase !== 'input') setBaselineJustSaved(false) }, [phase])
   const taskTitleRef = useRef<HTMLHeadingElement | null>(null)
   const mainAttemptButtonRef = useRef<HTMLButtonElement | null>(null)
   const writtenResponseRef = useRef<HTMLTextAreaElement | null>(null)
@@ -153,6 +156,7 @@ export function useTaskState({ lesson, task, entry }: {
   const submitBlockedReason = responseBlockedReason ?? lockBlockedReason ?? ratingBlockedReason
   const timeLimitSeconds = task.outputContract.timeLimitSeconds
   return {
+    baselineJustSaved, setBaselineJustSaved,
     lesson, task, entry, capabilityId, languageProfile, progress, recordAttempt, setActivePhase, setCurrentSection, setActiveProcessEvidence, setInputProgress, startLessonRepeat, session, setSession, confirmingRepeat, setConfirmingRepeat, response, setResponse, spokenSnapshot, setSpokenSnapshot, learnerOutput, setLearnerOutput, rubric, setRubric, retryFocusId, setRetryFocusId, independence, setIndependence, completionAssessment, setCompletionAssessment, completionKind, setCompletionKind, inputPracticeReady, setInputPracticeReady, focusMainAttemptWhenReady, setFocusMainAttemptWhenReady, learningLoopSummary, setLearningLoopSummary, readOnceClosedPhase, setReadOnceClosedPhase, processEvidence, setProcessEvidence, listenedBack, setListenedBack, listenBackChecks, setListenBackChecks, cueToSpeechStartMs, setCueToSpeechStartMs, lockedDraft, setLockedDraft, clockRunning, setClockRunning, elapsedSeconds, setElapsedSeconds, preparationStartedAt, outputStartedAt, learnerAudio, draftAudio, phase, taskTitleRef, mainAttemptButtonRef, writtenResponseRef, focusWrittenResponseWhenReady, previousPhase, isPilot, learningLoop, listenBackChecklistComplete, requiresPilotListenerCheck, firstAttempt, sectionCount, savedSectionIndex, sectionIndex, goToSection, requiredAutoCheckExerciseIds, autoCheckComplete, allRated, notMetCriterionIds, selectedRetryFocusId, canSubmitFeedback, retryFocus, practiceContext, requiresReadOnce, readOnceReady, responseReady, draftReason, needsDraftLock, showRubricEditor, responseBlockedReason, lockBlockedReason, ratingBlockedReason, submitBlockedReason, timeLimitSeconds
   }
 }
