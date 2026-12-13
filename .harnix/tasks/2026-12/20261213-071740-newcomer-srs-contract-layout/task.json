@@ -1,0 +1,111 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261213-071740-newcomer-srs-contract-layout",
+  "title": "Màn Hôm nay thân thiện người mới và bố cục Thành phần bắt buộc",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Người mới chưa học gì vẫn thấy nút \"Ôn thẻ SRS (5)\" như thể có thẻ phải ôn; và bảng \"Thành phần bắt buộc\" của Hợp đồng đầu ra cần bố cục dễ đọc trên màn hẹp. Sửa nhãn nút theo ngữ cảnh người mới và bố cục thành phần bắt buộc, không đổi thuật toán SRS.",
+  "nonGoals": [],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Khi hàng đợi SRS dùng thẻ gợi ý (chưa có thẻ đã lưu), nút ghi \"Thử ôn thẻ gợi ý (N)\" thay vì \"Ôn thẻ SRS (N)\"; khi có thẻ đã lưu giữ nguyên \"Ôn thẻ SRS (N)\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-2",
+        "ev-chk-ui-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "\"Thành phần bắt buộc\" hiện một cột trên màn hẹp và hai cột từ ngưỡng sm, mỗi thành phần không bị cắt chữ; có test render khóa số cột lớp CSS.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-2",
+        "ev-chk-ui-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-ui",
+      "description": "chk-ui",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run tests/features/today tests/features/practice/task",
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/features/practice/task/**",
+        "src/features/today/**",
+        "tests/features/practice/task/**",
+        "tests/features/today/**"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-ui-1",
+      "checkId": "chk-ui",
+      "recordedAt": "2026-12-13T07:29:21.050+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today tests/features/practice/task — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "7c01f4abacebce4b4992dfd159a25c59ae4c3416a421bb769c23fe9a84ee2aa4",
+      "durationMs": 27729
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-13T07:31:47.379+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npm test — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "93499f045f2f0325c46fa2d6f71e4e6fbb3f53042de60e9d7ebccda5b983fed4",
+      "durationMs": 145312
+    },
+    {
+      "id": "ev-check-suite-2",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-13T07:34:11.438+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "518d1df0c7c448c4fb64c6766b5aa762939348887a43a2f38c0e7bfcaa001e72",
+      "durationMs": 123579
+    }
+  ],
+  "relevantPaths": [],
+  "relevantSpecs": [],
+  "createdAt": "2026-12-13T07:17:40.602+07:00",
+  "updatedAt": "2026-12-13T07:34:24.035+07:00",
+  "completedAt": "2026-12-13T07:34:24.035+07:00"
+}
