@@ -1,0 +1,94 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261212-162240-stage-scroll-catalog-order",
+  "title": "Cuộn đầu phần khi đổi bước học và xếp Catalog theo level",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Khi chuyển Phần x/y trong bài học có hướng dẫn, trang cuộn tới đầu phần mới (hiện tiêu đề bị cắt); Catalog mặc định xếp A2 trước B2/C1 để người mới thấy bài lối vào trước. Không đổi logic học, SRS hay dữ liệu lưu.",
+  "nonGoals": [],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Khi sectionIndex đổi ở InputPhase, tiêu đề \"Phần x/y\" được đưa vào vùng nhìn thấy (scrollIntoView) và có test chứng minh; không cuộn ở lần hiển thị đầu.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-ui-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Catalog với bộ lọc level \"Tất cả\" liệt kê bài theo thứ tự level tăng dần A2, B1, B2, C1 (ổn định trong cùng level) và có test.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-ui-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-ui",
+      "description": "chk-ui",
+      "command": "npx vitest run tests/features/catalog tests/features/practice/task/sectionScroll.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/features/catalog/**",
+        "src/features/practice/task/**",
+        "tests/features/catalog/**",
+        "tests/features/practice/task/**"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-ui-1",
+      "checkId": "chk-ui",
+      "recordedAt": "2026-12-12T16:32:38.203+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/catalog tests/features/practice/task/sectionScroll.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4489e97d5f2deceebbd49b426db9620781990a771be7ea4d59f540b07d258abb",
+      "durationMs": 9282
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-12T16:34:33.295+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "9cf0a44f8d246028da9102de3ad38cbddf92c8620e1abe31d7824575da3b9f20",
+      "durationMs": 114285
+    }
+  ],
+  "relevantPaths": [],
+  "relevantSpecs": [],
+  "createdAt": "2026-12-12T16:22:40.232+07:00",
+  "updatedAt": "2026-12-12T16:34:50.623+07:00",
+  "completedAt": "2026-12-12T16:34:50.623+07:00"
+}
