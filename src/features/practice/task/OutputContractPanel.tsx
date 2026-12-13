@@ -23,8 +23,8 @@ export function OutputContractPanel({ task, firstView }: { task: CanonicalPerfor
         <span className="rounded-full bg-emerald-500/10 px-3 py-1">Tối đa {task.outputContract.timeLimitSeconds} giây</span>
       </div>
       <p className="mt-4 text-sm font-bold text-zinc-200">Thành phần bắt buộc</p>
-      <ul className="mt-2 grid gap-1 text-sm text-zinc-300 sm:grid-cols-2">
-        {task.outputContract.requiredElements.map((element) => <li key={element}>• {element}</li>)}
+      <ul className="mt-2 grid grid-cols-1 gap-1 text-sm text-zinc-300 sm:grid-cols-2">
+        {task.outputContract.requiredElements.map((element) => <li key={element} className="break-words">• {element}</li>)}
       </ul>
       <p className="mt-3 text-xs text-zinc-400">App dùng các mốc này để xét qualifying ở lượt transfer; nội dung câu trả lời vẫn chỉ ở phiên hiện tại.</p>
     </details>

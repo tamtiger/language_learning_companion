@@ -457,7 +457,7 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
                   onClick={() => onStartSrsReview?.()}
                   className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-3.5 py-2.5 text-sm font-black text-zinc-950 hover:bg-cyan-300"
                 >
-                  <Layers aria-hidden="true" className="h-4 w-4" />Ôn thẻ SRS ({srsQueue.dueCards.length})
+                  <Layers aria-hidden="true" className="h-4 w-4" />{srsQueue.usingSuggestedFallback ? `Thử ôn thẻ gợi ý (${srsQueue.dueCards.length})` : `Ôn thẻ SRS (${srsQueue.dueCards.length})`}
                 </button>
                 <button
                   type="button"

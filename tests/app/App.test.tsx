@@ -69,7 +69,7 @@ describe('capability-first app shell', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /ôn thẻ srs/i }))
+    await user.click(screen.getByRole('button', { name: /thử ôn thẻ gợi ý/i }))
     expect(await screen.findByRole('heading', { name: /ôn nhanh 3 phút/i }, { timeout: 5_000 })).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: /quay lại today/i }))
