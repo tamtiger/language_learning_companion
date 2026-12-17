@@ -135,4 +135,37 @@ describe('ModelAudioPlayer listening variation', () => {
     count = 3
     act(() => { synth.dispatchEvent(new Event('voiceschanged')) })
     expect(screen.getByText(/3 voice khả dụng/i)).toBeTruthy()
-  })})
+  })
+
+  it('toggles playback on Spacebar when keyboard shortcuts are enabled and focus is not in an input', () => {
+    const stopPlayback = vi.fn()
+    mocks.playModelAudio.mockReturnValue(stopPlayback)
+
+    render(
+      <div>
+        <input aria-label="Ghi chú" />
+        <ModelAudioPlayer
+          enableKeyboardShortcuts
+          source={{
+            kind: 'speech-synthesis',
+            text: 'Check staging logs.',
+            locale: 'en-US',
+            voiceHints: ['English']
+          }}
+        />
+      </div>
+    )
+
+    const noteInput = screen.getByLabelText('Ghi chú')
+    noteInput.focus()
+    fireEvent.keyDown(noteInput, { code: 'Space', key: ' ' })
+    expect(mocks.playModelAudio).not.toHaveBeenCalled()
+
+    noteInput.blur()
+    fireEvent.keyDown(document.body, { code: 'Space', key: ' ' })
+    expect(mocks.playModelAudio).toHaveBeenCalledTimes(1)
+
+    fireEvent.keyDown(document.body, { code: 'Space', key: ' ' })
+    expect(stopPlayback).toHaveBeenCalledTimes(1)
+  })
+})

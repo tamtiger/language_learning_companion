@@ -1,0 +1,367 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261217-181041-shadowing-studio-features",
+  "title": "Áp dụng các tính năng Shadowing Studio phù hợp vào repo",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "createdAt": "2026-12-17T18:10:41.337+07:00",
+  "updatedAt": "2026-12-17T18:29:59.747+07:00",
+  "goal": "Nghiên cứu các tính năng cốt lõi của shadowingstudio.app và tích hợp 5 tính năng phù hợp nhất với kiến trúc 100% offline/local-first của language_learning_companion: (1) nhập phụ đề SRT/VTT & ghép câu thông minh, (2) kiểm tra nói & chấm khớp từng từ trong GuidedShadowing, (3) chế độ nghe chép chính tả cả câu kèm diff từng từ trong MicroDictation, (4) ghi âm cục bộ & nghe lại trong GuidedShadowing, và (5) click-to-lookup trên transcript + phím tắt điều khiển.",
+  "nonGoals": [
+    "Không nhúng YouTube iframe hoặc phụ thuộc backend/API AI bên ngoài",
+    "Không thay đổi schema localStorage v6 hoặc thêm dependency npm mới",
+    "Không xây dựng browser extension"
+  ],
+  "relevantPaths": [
+    "src/domain/learning/customMaterial.ts",
+    "src/domain/learning/fluency.ts",
+    "src/domain/learning/phraseLookup.ts",
+    "src/domain/learning/shadowingScoring.ts",
+    "src/features/lesson-player/mediaRecorder.ts",
+    "src/features/practice/deck/CustomMaterialSession.tsx",
+    "src/features/practice/shared/ModelAudioPlayer.tsx",
+    "src/features/practice/spoken/GuidedShadowing.tsx",
+    "src/features/practice/spoken/MicroDictation.tsx",
+    "tests/domain/learning/customMaterial.test.ts",
+    "tests/domain/learning/shadowingScoring.test.ts",
+    "tests/features/practice/deck/CustomMaterialSession.test.tsx",
+    "tests/features/practice/shared/ModelAudioPlayer.test.tsx",
+    "tests/features/practice/spoken/GuidedShadowing.test.tsx",
+    "tests/features/practice/spoken/MicroDictation.test.tsx"
+  ],
+  "relevantSpecs": [],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Người dùng có thể dán hoặc tải file phụ đề .srt/.vtt vào CustomMaterialSession, hệ thống lọc bỏ timestamp, số thứ tự, thẻ HTML và gộp thành các câu hoàn chỉnh để luyện GuidedShadowing và lưu thẻ SRS cục bộ.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-1-1",
+        "ev-chk-4-2",
+        "ev-chk-5-2"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Trong GuidedShadowing, người dùng có thể bật kiểm tra nói từng từ (qua startLiveSpeechRecognition hoặc nhập văn bản dự phòng khi Web Speech API không khả dụng) và xem tỷ lệ khớp cùng từng từ đúng, thiếu hoặc thừa so với câu mẫu.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-2-2",
+        "ev-chk-4-2",
+        "ev-chk-5-2"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Trong MicroDictation, người dùng có thể chuyển giữa chế độ điền cụm nối âm và chế độ chép chính tả cả câu, nhận phản hồi diff từng từ khi kiểm tra đáp án.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-3-1",
+        "ev-chk-4-2",
+        "ev-chk-5-2"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Trong GuidedShadowing, người dùng có thể ghi âm giọng nói cục bộ qua startLocalAudioRecording và phát lại bản ghi để tự đối chiếu với câu mẫu, giải phóng tài nguyên khi dừng hoặc rời bước.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-4-2",
+        "ev-chk-5-2",
+        "ev-chk-6-2"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Trong GuidedShadowing, người dùng có thể bấm trực tiếp vào từ trên transcript để tra nghĩa ngữ cảnh (lookupPhraseContextual) và lưu thẻ SRS tại chỗ, hoặc dùng phím tắt (Space phát/dừng mẫu, ArrowLeft/ArrowRight chuyển chunk) khi không gõ trong ô nhập liệu.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-4-2",
+        "ev-chk-5-2",
+        "ev-chk-7-2"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "chk-1",
+      "description": "Unit và component test cho nhập phụ đề SRT/VTT và tách ghép câu trong CustomMaterialSession",
+      "command": "npx vitest run tests/domain/learning/customMaterial.test.ts tests/features/practice/deck/CustomMaterialSession.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1"
+      ],
+      "inputs": [
+        "src/domain/learning/customMaterial.ts",
+        "src/features/practice/deck/CustomMaterialSession.tsx",
+        "tests/domain/learning/customMaterial.test.ts",
+        "tests/features/practice/deck/CustomMaterialSession.test.tsx"
+      ]
+    },
+    {
+      "id": "chk-2",
+      "description": "Unit và component test cho so sánh phát âm từng từ trong GuidedShadowing",
+      "command": "npx vitest run tests/domain/learning/shadowingScoring.test.ts tests/features/practice/spoken/GuidedShadowing.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-2"
+      ],
+      "inputs": [
+        "src/domain/learning/shadowingScoring.ts",
+        "src/features/practice/spoken/GuidedShadowing.tsx",
+        "tests/domain/learning/shadowingScoring.test.ts",
+        "tests/features/practice/spoken/GuidedShadowing.test.tsx"
+      ]
+    },
+    {
+      "id": "chk-3",
+      "description": "Component test cho chế độ chép chính tả cả câu và diff từng từ trong MicroDictation",
+      "command": "npx vitest run tests/features/practice/spoken/MicroDictation.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-3"
+      ],
+      "inputs": [
+        "src/domain/learning/fluency.ts",
+        "src/features/practice/spoken/MicroDictation.tsx",
+        "tests/features/practice/spoken/MicroDictation.test.tsx"
+      ]
+    },
+    {
+      "id": "chk-6",
+      "description": "Component test cho ghi âm cục bộ và phát lại trong GuidedShadowing",
+      "command": "npx vitest run tests/features/practice/spoken/GuidedShadowing.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-4"
+      ],
+      "inputs": [
+        "src/features/lesson-player/mediaRecorder.ts",
+        "src/features/practice/spoken/GuidedShadowing.tsx",
+        "tests/features/practice/spoken/GuidedShadowing.test.tsx"
+      ]
+    },
+    {
+      "id": "chk-7",
+      "description": "Component test cho click-to-lookup trên transcript và phím tắt điều khiển audio",
+      "command": "npx vitest run tests/features/practice/spoken/GuidedShadowing.test.tsx tests/features/practice/shared/ModelAudioPlayer.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-5"
+      ],
+      "inputs": [
+        "src/domain/learning/phraseLookup.ts",
+        "src/features/practice/shared/ModelAudioPlayer.tsx",
+        "src/features/practice/spoken/GuidedShadowing.tsx",
+        "tests/features/practice/shared/ModelAudioPlayer.test.tsx",
+        "tests/features/practice/spoken/GuidedShadowing.test.tsx"
+      ]
+    },
+    {
+      "id": "chk-4",
+      "description": "Chạy toàn bộ suite test của dự án",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-5",
+      "description": "Chạy kiểm tra lint toàn dự án",
+      "command": "npm run lint",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "task-contract-revision-01",
+      "recordedAt": "2026-12-17T18:16:27.000+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Bổ sung 2 tính năng phù hợp từ Shadowing Studio theo yêu cầu người dùng: ghi âm & nghe lại giọng mình trong GuidedShadowing (ac-4) và click tra từ trên transcript + phím tắt điều khiển player (ac-5).",
+      "artifactPaths": [
+        ".harnix/tasks/20261217-181041-shadowing-studio-features/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-1-1",
+      "checkId": "chk-1",
+      "recordedAt": "2026-12-17T18:19:53.493+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/customMaterial.test.ts tests/features/practice/deck/CustomMaterialSession.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "36b2de8fe811dbda1d18fdac01adff8633c145b26bae2e058fc554aa8a4a3805",
+      "durationMs": 6312
+    },
+    {
+      "id": "ev-chk-2-1",
+      "checkId": "chk-2",
+      "recordedAt": "2026-12-17T18:20:36.878+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/shadowingScoring.test.ts tests/features/practice/spoken/GuidedShadowing.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4ba9c4afc330f9f63561e188ec74d0bcaffd6ba05aabc2b2cb23f8208a325489",
+      "durationMs": 7323
+    },
+    {
+      "id": "ev-chk-3-1",
+      "checkId": "chk-3",
+      "recordedAt": "2026-12-17T18:21:10.893+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/spoken/MicroDictation.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "f02510f656bff6247e5bdce91b3c0625212433605a9bfb35d9a47103d8e563a3",
+      "durationMs": 6570
+    },
+    {
+      "id": "ev-chk-6-1",
+      "checkId": "chk-6",
+      "recordedAt": "2026-12-17T18:21:48.802+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/spoken/GuidedShadowing.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "b747e7bc546a4911b12738cee5a0b209822a421a1cc6311a8c4caa656982d4fc",
+      "durationMs": 7325
+    },
+    {
+      "id": "ev-chk-7-1",
+      "checkId": "chk-7",
+      "recordedAt": "2026-12-17T18:22:55.209+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/spoken/GuidedShadowing.test.tsx tests/features/practice/shared/ModelAudioPlayer.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "103c3ed712133907151bc67b3b9bd079d59840a1e10707f4b12391454ec1aebe",
+      "durationMs": 7754
+    },
+    {
+      "id": "ev-chk-5-1",
+      "checkId": "chk-5",
+      "recordedAt": "2026-12-17T18:23:12.259+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "3641e7d1495675c850114aa7aa41658b9ae6fb12bd12a14041fe0d040a2f3950",
+      "durationMs": 675
+    },
+    {
+      "id": "ev-chk-4-1",
+      "checkId": "chk-4",
+      "recordedAt": "2026-12-17T18:25:30.616+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npm test — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "539a42f3002a6a15b7b6a1ceaf74992af2b73b75dff28ab504bbdc11a6544ce9",
+      "durationMs": 149358
+    },
+    {
+      "id": "ev-chk-2-2",
+      "checkId": "chk-2",
+      "recordedAt": "2026-12-17T18:27:55.008+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/shadowingScoring.test.ts tests/features/practice/spoken/GuidedShadowing.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "012b0971812f32ccb07bf373339d358cc06d6a4cabd50bdc9e4b1cc4dc7ff826",
+      "durationMs": 7900
+    },
+    {
+      "id": "ev-chk-6-2",
+      "checkId": "chk-6",
+      "recordedAt": "2026-12-17T18:28:05.375+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/spoken/GuidedShadowing.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "05514e35850ee0c404cfeaec9e4657489c77bae84958a6ab6d9c2a19db0f30a7",
+      "durationMs": 9835
+    },
+    {
+      "id": "ev-chk-7-2",
+      "checkId": "chk-7",
+      "recordedAt": "2026-12-17T18:28:16.071+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/spoken/GuidedShadowing.test.tsx tests/features/practice/shared/ModelAudioPlayer.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "eb73bcd4a037756c9b82541383317c46bf87f34bb9ff903f2632154c7f331e78",
+      "durationMs": 10040
+    },
+    {
+      "id": "ev-chk-5-2",
+      "checkId": "chk-5",
+      "recordedAt": "2026-12-17T18:28:17.718+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "aae31a7bf9900823d56e679316cfba8e80b61ff5dfb83d1b41a3c48dc86f328e",
+      "durationMs": 727
+    },
+    {
+      "id": "ev-chk-4-2",
+      "checkId": "chk-4",
+      "recordedAt": "2026-12-17T18:29:48.885+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "cbcba1fb0734407a5a5f8a053a95a381842fea6e4cb4414d170da603a20301c9",
+      "durationMs": 111210
+    }
+  ],
+  "decisions": [
+    {
+      "id": "trace-door",
+      "text": "Xếp loại Full task (two-way door)",
+      "rationale": "Không đổi schema localStorage hay public contract nên dễ hoàn tác bằng 1 lần revert, nhưng chạm nhiều layer (domain + UI) và xuất phát từ research web ngoài."
+    },
+    {
+      "id": "dec-1",
+      "text": "Chọn 5 tính năng offline-first từ shadowingstudio.app: SRT/VTT import, word-by-word shadowing check, full-sentence dictation diff, local record & playback, click-to-lookup + shortcuts",
+      "rationale": "Tận dụng hạ tầng có sẵn (CustomMaterialSession, GuidedShadowing, MicroDictation, ModelAudioPlayer, mediaRecorder, phraseLookup, speechRecognition) mà không cần backend AI hay dependency ngoài."
+    }
+  ],
+  "residualRisks": [
+    {
+      "id": "risk-1",
+      "severity": "medium",
+      "text": "Trình duyệt không hỗ trợ Web Speech API hoặc microphone khiến ghi âm/STT trực tiếp không chạy. Tripwire: isSpeechRecognitionSupported() trả về false hoặc getBrowserMediaSupport() === 'unsupported'. Mitigation: cung cấp ô nhập văn bản dự phòng cho chấm khớp từ và thông báo rõ ràng khi thiếu quyền mic. Stop condition: nếu test jsdom thiếu mock MediaRecorder/SpeechRecognition thì tách logic thuần sang domain."
+    }
+  ],
+  "completedAt": "2026-12-17T18:29:59.747+07:00"
+}

@@ -13,9 +13,27 @@ import { useVoiceCount } from './useVoiceCount'
 
 const READY_STATUS: ModelAudioStatus = { state: 'ended', message: 'Sẵn sàng phát mẫu.' }
 
-export function ModelAudioPlayer({ source, transcriptVisible = false }: {
+function isEditableOrInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return tag === 'INPUT'
+    || tag === 'TEXTAREA'
+    || tag === 'SELECT'
+    || tag === 'BUTTON'
+    || tag === 'A'
+    || target.isContentEditable
+}
+
+export function ModelAudioPlayer({
+  source,
+  transcriptVisible = false,
+  enableKeyboardShortcuts = false,
+  onTranscriptWordClick
+}: {
   source: ModelAudioSource
   transcriptVisible?: boolean
+  enableKeyboardShortcuts?: boolean
+  onTranscriptWordClick?: (word: string) => void
 }) {
   const [status, setStatus] = useState<ModelAudioStatus>(READY_STATUS)
   const [rate, setRate] = useState<ModelAudioRate>(1)
@@ -101,6 +119,29 @@ export function ModelAudioPlayer({ source, transcriptVisible = false }: {
       stopAll()
     }
   }, [source, stopAll])
+
+  const isPlayingRef = useRef(isPlaying)
+  const selectedTextRef = useRef(selectedText)
+  isPlayingRef.current = isPlaying
+  selectedTextRef.current = selectedText
+
+  useEffect(() => {
+    if (!enableKeyboardShortcuts) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' && event.key !== ' ') return
+      if (isEditableOrInteractiveTarget(event.target)) return
+      event.preventDefault()
+      if (isPlayingRef.current) {
+        stopAll('Đã dừng phát mẫu.')
+      } else {
+        startPlayback(selectedTextRef.current)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [enableKeyboardShortcuts, startPlayback, stopAll])
 
   const count = useVoiceCount(source)
 
@@ -222,7 +263,24 @@ export function ModelAudioPlayer({ source, transcriptVisible = false }: {
       </p>
       {transcriptVisible && (
         <p aria-label="Bản chép audio" lang="en" className="mt-3 rounded-lg bg-zinc-900 p-3 leading-7">
-          {selectedText ?? fullTranscript}
+          {onTranscriptWordClick
+            ? (selectedText ?? fullTranscript).split(/(\s+)/u).map((part, idx) => {
+                if (/^\s+$/u.test(part)) return part
+                const cleanWord = part.replace(/^[.,!?;:"'()[\]]+|[.,!?;:"'()[\]]+$/gu, '')
+                if (!cleanWord) return part
+                return (
+                  <button
+                    key={`${idx}-${part}`}
+                    type="button"
+                    aria-label={`Tra từ: ${cleanWord}`}
+                    onClick={() => onTranscriptWordClick(cleanWord)}
+                    className="rounded px-0.5 underline decoration-dotted decoration-zinc-500 hover:bg-cyan-500/15 hover:text-cyan-200"
+                  >
+                    {part}
+                  </button>
+                )
+              })
+            : (selectedText ?? fullTranscript)}
         </p>
       )}
     </div>

@@ -7,58 +7,58 @@
       "sourceId": "git-attributes",
       "scope": "project",
       "generatedHash": "f194b05052a57ba303349048f052a4c2778c81b4a8dcd61f3ee8db7ae84b5027",
-      "generatorVersion": "2.45.0"
+      "generatorVersion": "2.46.6"
     },
     {
       "path": ".harnix/.gitignore",
       "sourceId": "git-ignore",
       "scope": "project",
       "generatedHash": "ad642e5e75113cfae291fad3b5b1e9eee0c5c5507de9b1d3a7c94af6e05f9d66",
-      "generatorVersion": "2.45.0"
+      "generatorVersion": "2.46.6"
     },
     {
       "path": ".harnix/spec/guides/common.md",
       "sourceId": "guide-common-engineering",
       "scope": "project",
       "generatedHash": "1e0b36d7145bdb941c2322f94761ed1954c490167d2d59b159dba45cec9ff530",
-      "generatorVersion": "2.45.0"
+      "generatorVersion": "2.46.6"
     },
     {
       "path": ".harnix/spec/guides/languages/javascript.md",
       "sourceId": "guide-language-javascript",
       "scope": "project",
       "generatedHash": "4dbe5cdb8b56c5d16c4d78d358207807f11d1356878ce868bcfbb6b463cf7c31",
-      "generatorVersion": "2.45.0"
+      "generatorVersion": "2.46.6"
     },
     {
       "path": ".harnix/spec/guides/languages/typescript.md",
       "sourceId": "guide-language-typescript",
       "scope": "project",
       "generatedHash": "6ec4807bece35d44c0116b710a0f77ecc92f3a0e577055b05f7c5ee20d484f2f",
-      "generatorVersion": "2.45.0"
+      "generatorVersion": "2.46.6"
     },
     {
       "path": ".harnix/spec/guides/technologies/library/react-web.md",
       "sourceId": "guide-technology-react-web",
       "scope": "project",
       "generatedHash": "d9e9d57f75d9547aa5b532213ac7e8010ebc513acdfc616b70dba49ffd844336",
-      "generatorVersion": "2.45.0"
+      "generatorVersion": "2.46.6"
     },
     {
       "path": ".harnix/workflow.md",
       "sourceId": "workflow",
       "scope": "project",
       "generatedHash": "d5a376a0e0e33f6d940097d13647d8fc11797de70a4e4b285d6e274dbd4286e5",
-      "generatorVersion": "2.45.0"
+      "generatorVersion": "2.46.6"
     },
     {
       "path": "AGENTS.md",
       "sourceId": "agents-bootstrap",
       "scope": "project",
-      "generatedHash": "29abb6c6541e682d9e591a16144c30c39ba79947e9ae26f270704ec6f155af8a",
-      "generatorVersion": "2.45.0"
+      "generatedHash": "c1b138260b949458fbb95d83b90dfbbc636aa3466d8987a5c5f068d9e03fea22",
+      "generatorVersion": "2.46.6"
     }
   ],
-  "sourceCommit": "85300bcf058a540b25db23e4f45dc127483c6b26",
-  "artifactSha256": "b1ac7a1496d9e017a0806127c045ad1f55b42e6bf9334354531ccfc42d099271"
+  "sourceCommit": "70706fb14439b88aae8388915ec3fae62a847c1b",
+  "artifactSha256": "d9ebb8fb5a78acc7b8280be3f772ec52c044b9a6457aa76dc8a1ab5df1b8769b"
 }

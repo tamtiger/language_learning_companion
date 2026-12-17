@@ -13,9 +13,50 @@ export type CustomMaterialBuildResult =
   | { ok: true; practice: CustomMaterialPractice }
   | { ok: false; error: string }
 
-/** Split pasted emails, docs, or transcripts into manageable practice sentences. */
+const SUBTITLE_TIMESTAMP_RE = /^\s*(?:\d{1,2}:)?\d{2}:\d{2}[.,]\d{3}\s*-->\s*(?:\d{1,2}:)?\d{2}:\d{2}[.,]\d{3}.*$/u
+
+/** Strip SRT/VTT cue numbers, timestamps, headers, and inline tags, merging broken lines. */
+export function normalizeSubtitleTranscript(rawText: string): string {
+  const normalizedNewlines = rawText.replace(/\r\n?/gu, '\n')
+  const isSubtitle = /(?:^|\n)\s*WEBVTT\b/iu.test(normalizedNewlines) || /-->/u.test(normalizedNewlines)
+
+  if (!isSubtitle) {
+    return normalizedNewlines.replace(/\s+/gu, ' ').trim()
+  }
+
+  const lines = normalizedNewlines.split('\n')
+  const kept: string[] = []
+  let skippingBlock = false
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+    if (!line) {
+      skippingBlock = false
+      continue
+    }
+    if (/^WEBVTT\b/iu.test(line) || /^(?:Kind|Language):/iu.test(line)) {
+      continue
+    }
+    if (/^(?:STYLE|NOTE|REGION)\b/iu.test(line)) {
+      skippingBlock = true
+      continue
+    }
+    if (skippingBlock) {
+      continue
+    }
+    if (SUBTITLE_TIMESTAMP_RE.test(line) || /^\d+$/u.test(line)) {
+      continue
+    }
+    const stripped = line.replace(/<[^>]+>/gu, '').trim()
+    if (stripped) kept.push(stripped)
+  }
+
+  return kept.join(' ').replace(/\s+/gu, ' ').trim()
+}
+
+/** Split pasted emails, docs, or SRT/VTT transcripts into manageable practice sentences. */
 export function splitMaterialSentences(rawText: string, maxSentences = 6): string[] {
-  const cleaned = rawText.replace(/\r\n/gu, '\n').replace(/\s+/gu, ' ').trim()
+  const cleaned = normalizeSubtitleTranscript(rawText)
   if (!cleaned) return []
 
   const roughSentences = cleaned
@@ -82,11 +123,13 @@ export function buildCustomMaterialPractice({
     back: `Trích từ "${title.trim() || 'Tài liệu cá nhân'}" (Câu ${index + 1})`
   }))
 
+  const normalizedText = normalizeSubtitleTranscript(rawText)
+
   return {
     ok: true,
     practice: {
       title: title.trim() || 'Tài liệu cá nhân',
-      unitCount: countLanguageUnits(rawText, profile.unitMode),
+      unitCount: countLanguageUnits(normalizedText, profile.unitMode),
       unitLabel: profile.unitLabel,
       chunks,
       srsCards

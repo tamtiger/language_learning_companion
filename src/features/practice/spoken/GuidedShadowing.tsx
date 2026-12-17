@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Ear } from 'lucide-react'
 import type { LearningLoopV1 } from '../../../content/schema'
 import { buildHintedChunkView, buildMicroDictationItem, type HintLevel } from '../../../domain/learning/fluency'
+import { lookupPhraseContextual, type PhraseLookupEntry } from '../../../domain/learning/phraseLookup'
 import { languageOf } from '../../../shared/lang'
 import { useAppStore } from '../../../shared/hooks/useAppStore'
 import { MicroDictation } from './MicroDictation'
+import { ShadowingLookupCard } from './ShadowingLookupCard'
+import { ShadowingSpeechPanel, ShadowingSpeechToolbarButtons } from './ShadowingSpeechPanel'
 import { ModelAudioPlayer } from '../shared/ModelAudioPlayer'
 import { modelAudioTranscript } from '../shared/modelAudio'
 
@@ -39,9 +42,49 @@ export function GuidedShadowing({ lessonId, chunks, steps, initialIndex, onIndex
   const [chunkIndex, setChunkIndex] = useState(0)
   const [hintLevel, setHintLevel] = useState<HintLevel>('easy')
   const [dictationOpen, setDictationOpen] = useState(false)
+  const [speechCheckOpen, setSpeechCheckOpen] = useState(false)
+  const [isRecordingTake, setIsRecordingTake] = useState(false)
   const [slotValues, setSlotValues] = useState<Record<string, string>>({})
+  const [lookupResult, setLookupResult] = useState<{ entry: PhraseLookupEntry; saved: boolean } | null>(null)
+  const [lookupError, setLookupError] = useState<string | null>(null)
+  const lessons = useAppStore((state) => state.lessons)
   const savedCardIds = useAppStore((state) => state.savedCardIds)
   const toggleSavedCard = useAppStore((state) => state.toggleSavedCard)
+  const saveCoachSrsCard = useAppStore((state) => state.saveCoachSrsCard)
+
+  useEffect(() => {
+    if (chunks.length <= 1) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      const target = event.target
+      if (
+        target instanceof HTMLElement
+        && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
+      ) {
+        return
+      }
+      event.preventDefault()
+      setChunkIndex((current) => {
+        if (event.key === 'ArrowRight') return Math.min(chunks.length - 1, current + 1)
+        return Math.max(0, current - 1)
+      })
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [chunks.length])
+
+  const handleTranscriptWordClick = (word: string) => {
+    const result = lookupPhraseContextual(word, lessons)
+    if (!result.ok) {
+      setLookupError(result.error)
+      setLookupResult(null)
+      return
+    }
+    setLookupError(null)
+    setLookupResult({ entry: result.entry, saved: false })
+  }
 
   const step = steps[stepIndex]
   const safeChunkIndex = Math.min(chunkIndex, Math.max(0, chunks.length - 1))
@@ -105,6 +148,13 @@ export function GuidedShadowing({ lessonId, chunks, steps, initialIndex, onIndex
             Nghe điền nối âm
           </button>
 
+          <ShadowingSpeechToolbarButtons
+            speechCheckOpen={speechCheckOpen}
+            onToggleSpeechCheck={() => setSpeechCheckOpen((open) => !open)}
+            isRecordingTake={isRecordingTake}
+            onToggleRecording={() => setIsRecordingTake((current) => !current)}
+          />
+
           {chunkCardId && (
             <button
               type="button"
@@ -143,7 +193,34 @@ export function GuidedShadowing({ lessonId, chunks, steps, initialIndex, onIndex
         </div>
       )}
 
-      <ModelAudioPlayer source={chunk.modelAudio} transcriptVisible={hintedView.showTranscript} />
+      <ModelAudioPlayer
+        source={chunk.modelAudio}
+        transcriptVisible={hintedView.showTranscript}
+        enableKeyboardShortcuts
+        onTranscriptWordClick={handleTranscriptWordClick}
+      />
+
+      <ShadowingLookupCard
+        lookupResult={lookupResult}
+        lookupError={lookupError}
+        onSaveSrs={() => {
+          if (!lookupResult) return
+          saveCoachSrsCard(lookupResult.entry.phrase, lookupResult.entry.meaningVi, lessonId ?? 'shadowing')
+          setLookupResult((curr) => (curr ? { ...curr, saved: true } : null))
+        }}
+        onClose={() => {
+          setLookupResult(null)
+          setLookupError(null)
+        }}
+      />
+
+      <ShadowingSpeechPanel
+        expectedText={modelAudioTranscript(chunk.modelAudio)}
+        locale={chunk.modelAudio.kind === 'speech-synthesis' ? chunk.modelAudio.locale : 'en-US'}
+        speechCheckOpen={speechCheckOpen}
+        isRecordingTake={isRecordingTake}
+        onToggleRecordingState={setIsRecordingTake}
+      />
 
       {hintedView.displayText && (
         <p lang={languageOf(chunk.text)} className="leading-7"><strong>{chunk.function}:</strong> {hintedView.displayText}</p>

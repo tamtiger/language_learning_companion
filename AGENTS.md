@@ -1,6 +1,6 @@
 # Project agent instructions
 
-Harnix version: 2.45.0.
+Harnix version: 2.46.6.
 
 ## Project profile
 

@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { ArrowLeft, Bookmark, BookmarkCheck, CheckCircle2, FileText, Sparkles } from 'lucide-react'
+import { ArrowLeft, Bookmark, BookmarkCheck, CheckCircle2, FileText, Sparkles, Upload } from 'lucide-react'
 import { getLanguageProfile } from '../../../domain/language/languageConfig'
 import { buildCustomMaterialPractice, type CustomMaterialPractice } from '../../../domain/learning/customMaterial'
 import { useAppStore } from '../../../shared/hooks/useAppStore'
 import { GuidedShadowing } from '../spoken/GuidedShadowing'
+
+const DEFAULT_TITLE = 'Email công việc thực tế'
 
 const SAMPLE_REAL_EMAIL = [
   'Hi team, thanks for catching the payment timeout issue early.',
@@ -18,13 +20,30 @@ export function CustomMaterialSession({ onBack }: { onBack: () => void }) {
   const recordDailyStudyActivity = useAppStore((state) => state.recordDailyStudyActivity)
   const profile = getLanguageProfile(learnerPreferences.targetLanguage, learnerPreferences.nativeLanguage)
 
-  const [title, setTitle] = useState('Email công việc thực tế')
+  const [title, setTitle] = useState(DEFAULT_TITLE)
   const [rawText, setRawText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [practice, setPractice] = useState<CustomMaterialPractice | null>(null)
   const [savedSentences, setSavedSentences] = useState<Record<string, boolean>>({})
   const [bulkDeckSaved, setBulkDeckSaved] = useState(false)
   const [shadowingDone, setShadowingDone] = useState(false)
+
+  const handleSubtitleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      const content = await file.text()
+      setRawText(content)
+      setError(null)
+      if (!title.trim() || title === DEFAULT_TITLE) {
+        setTitle(file.name.replace(/\.(srt|vtt|txt)$/iu, ''))
+      }
+    } catch {
+      setError('Không đọc được nội dung file phụ đề đã chọn.')
+    } finally {
+      event.target.value = ''
+    }
+  }
 
   const handleBuild = (event: React.FormEvent) => {
     event.preventDefault()
@@ -72,14 +91,26 @@ export function CustomMaterialSession({ onBack }: { onBack: () => void }) {
               className="mt-1 block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm font-normal text-white"
             />
           </label>
-          <button
-            type="button"
-            onClick={() => setRawText(SAMPLE_REAL_EMAIL)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
-          >
-            <FileText aria-hidden="true" className="h-3.5 w-3.5" />
-            Dùng email mẫu
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20">
+              <Upload aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Tải file .srt / .vtt / .txt</span>
+              <input
+                type="file"
+                accept=".srt,.vtt,.txt"
+                onChange={handleSubtitleFileChange}
+                className="sr-only"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => setRawText(SAMPLE_REAL_EMAIL)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
+            >
+              <FileText aria-hidden="true" className="h-3.5 w-3.5" />
+              Dùng email mẫu
+            </button>
+          </div>
         </div>
 
         <label className="block text-xs font-semibold text-zinc-300">

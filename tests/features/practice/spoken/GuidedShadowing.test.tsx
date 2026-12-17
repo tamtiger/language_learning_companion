@@ -99,4 +99,114 @@ describe('GuidedShadowing', () => {
     await user.click(screen.getByRole('button', { name: /nghe điền nối âm/i }))
     expect(screen.getByLabelText(/điền cụm từ bạn nghe được/i)).toBeTruthy()
   })
+
+  it('scores spoken shadowing word-by-word via fallback transcript input when speech recognition is unavailable', async () => {
+    const user = userEvent.setup()
+    const chunks: LearningLoopV1['chunks'] = [{
+      id: 'stand-chunk-1',
+      function: 'Nêu tiến độ',
+      text: 'We verified the rollback script.',
+      meaning: 'Chúng tôi đã kiểm tra script rollback.',
+      slots: [],
+      modelAudio: {
+        kind: 'speech-synthesis',
+        text: 'We verified the rollback script.',
+        locale: 'en-US',
+        voiceHints: ['English']
+      }
+    }]
+
+    render(<GuidedShadowing chunks={chunks} steps={['chunk-shadow']} onComplete={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /kiểm tra nói từng từ/i }))
+
+    const input = screen.getByLabelText(/nhập hoặc chỉnh câu bạn vừa nói/i)
+    await user.type(input, 'We verified rollback script')
+    await user.click(screen.getByRole('button', { name: /chấm khớp từng từ/i }))
+
+    expect(screen.getByText(/độ khớp: 80%/i)).toBeTruthy()
+    expect(screen.getByText(/4\/5 từ/i)).toBeTruthy()
+  })
+
+  it('records local shadowing audio and renders playback element with cleanup on stop/unmount', async () => {
+    const user = userEvent.setup()
+    const mediaRecorder = await import('@/features/lesson-player/mediaRecorder')
+    const dispose = vi.fn()
+    const stop = vi.fn().mockResolvedValue('blob:local-shadowing-take')
+    const spy = vi.spyOn(mediaRecorder, 'startLocalAudioRecording').mockResolvedValue({ stop, dispose })
+
+    const chunks: LearningLoopV1['chunks'] = [{
+      id: 'rec-chunk-1',
+      function: 'Nêu tiến độ',
+      text: 'We verified the rollback script.',
+      meaning: 'Chúng tôi đã kiểm tra script rollback.',
+      slots: [],
+      modelAudio: {
+        kind: 'speech-synthesis',
+        text: 'We verified the rollback script.',
+        locale: 'en-US',
+        voiceHints: ['English']
+      }
+    }]
+
+    const { unmount } = render(<GuidedShadowing chunks={chunks} steps={['chunk-shadow']} onComplete={vi.fn()} />)
+    await user.click(screen.getByRole('button', { name: /ghi âm để nghe lại/i }))
+    expect(spy).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('button', { name: /dừng ghi âm/i }))
+    expect(stop).toHaveBeenCalledTimes(1)
+
+    const audio = await screen.findByLabelText(/bản ghi giọng nói của bạn/i)
+    expect(audio.getAttribute('src')).toBe('blob:local-shadowing-take')
+
+    unmount()
+    spy.mockRestore()
+  })
+
+  it('looks up a clicked transcript word inline, saves it to SRS, and switches chunks with Arrow keys', async () => {
+    const user = userEvent.setup()
+    const { useAppStore } = await import('@/shared/hooks/useAppStore')
+    useAppStore.getState().resetProgress()
+
+    const chunks: LearningLoopV1['chunks'] = [
+      {
+        id: 'chunk-1',
+        function: 'Nêu đánh đổi',
+        text: 'There is a clear trade-off here.',
+        meaning: 'Có sự đánh đổi rõ ràng ở đây.',
+        slots: [],
+        modelAudio: {
+          kind: 'speech-synthesis',
+          text: 'There is a clear trade-off here.',
+          locale: 'en-US',
+          voiceHints: ['English']
+        }
+      },
+      {
+        id: 'chunk-2',
+        function: 'Chốt bước tiếp theo',
+        text: 'Let us follow up tomorrow.',
+        meaning: 'Hãy theo sát tiếp vào ngày mai.',
+        slots: [],
+        modelAudio: {
+          kind: 'speech-synthesis',
+          text: 'Let us follow up tomorrow.',
+          locale: 'en-US',
+          voiceHints: ['English']
+        }
+      }
+    ]
+
+    render(<GuidedShadowing lessonId="arch-review" chunks={chunks} steps={['chunk-shadow']} onComplete={vi.fn()} />)
+
+    await user.click(screen.getByRole('button', { name: 'Tra từ: trade-off' }))
+    expect(screen.getByText(/sự đánh đổi giữa hai phương án/i)).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: /lưu từ "trade-off" vào srs/i }))
+    expect(useAppStore.getState().customDecks.some((deck) => deck.cards.some((card) => card.front === 'trade-off'))).toBe(true)
+
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByText(/chunk 2\/2/i)).toBeTruthy()
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByText(/chunk 1\/2/i)).toBeTruthy()
+  })
 })
