@@ -72,7 +72,7 @@ describe('axe: lesson flow phases', () => {
     await user.type(screen.getByRole('textbox'), 'Too short.')
     await user.click(screen.getByRole('button', { name: /chốt bản nháp/i }))
     for (const button of screen.getAllByRole('button', { name: 'Đạt' })) await user.click(button)
-    await user.click(screen.getByRole('button', { name: /hoàn thành transfer/i }))
+    await user.click(screen.getByRole('button', { name: /hoàn thành tình huống mới \(transfer\)/i }))
     await expectNoViolations(transfer.container, 'written transfer missed')
   })
 

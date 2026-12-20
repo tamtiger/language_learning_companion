@@ -1,0 +1,813 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261219-204910-weekly-goal-quick-fixes",
+  "title": "Mục tiêu tuần và sửa nhỏ: phút/240, streak mission, nhắc backup, nhãn retry",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Mục tiêu tuần và sửa nhỏ: phút/240, streak mission, nhắc backup, nhãn retry",
+  "nonGoals": [
+    "Không đổi storageVersion, envelope hay backup; không đưa weeklyGoalMinutes vào backup",
+    "Không đổi cách đếm phút (useStudyTimer) và streak của SRS, phản xạ, tài liệu riêng",
+    "Không thêm thông báo đạt mục tiêu; không gợi ý bài theo mục tiêu (task B); không gọn Today (task C)",
+    "Không đổi isExportOverdue, không ẩn nhắc backup trong flow tập trung",
+    "Không sửa CHANGELOG và version (task C phát hành một lần)"
+  ],
+  "epicId": "20261219-204909-weekly-goal-star-prep",
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Khi trình duyệt chưa lưu cấu hình người học, `loadLearnerPreferences()` trả `weeklyGoalMinutes` bằng 240.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-goal-pref-2"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Khi `weeklyGoalMinutes` đã lưu không hợp lệ (chuỗi chữ, 0, số âm, số thập phân, lớn hơn 1200), `loadLearnerPreferences()` trả 240 cho trường đó và vẫn giữ nguyên `testedOutLevels` và `preferredTrack` đã lưu cùng chỗ.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-goal-pref-2"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Trong Cài đặt, nhập 300 vào ô có nhãn \"Mục tiêu học mỗi tuần (phút)\" rồi bấm Lưu thì `loadLearnerPreferences().weeklyGoalMinutes` bằng 300 và ô vẫn hiện 300 sau khi mở lại Cài đặt.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-goal-settings-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Trong Cài đặt, nhập giá trị không hợp lệ (rỗng, 29, 1201, 12.5, chữ) rồi bấm Lưu thì không lưu: hiện thông báo lỗi có chứa \"30\" và \"1200\" và preference giữ giá trị trước đó.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-goal-settings-1"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Với dữ liệu mới, phần tử `data-testid=\"study-minutes\"` trên Today chứa đúng cụm \"tuần này 0/240 phút\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-today-goal-1"
+      ]
+    },
+    {
+      "id": "ac-6",
+      "text": "Sau khi store ghi 95 phút học trong tuần hiện tại, phần tử `study-minutes` trên Today chứa \"95/240 phút\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-today-goal-1"
+      ]
+    },
+    {
+      "id": "ac-7",
+      "text": "Sau khi đặt mục tiêu tuần là 300, phần tử `study-minutes` chứa \"/300 phút\" và không còn chứa \"/240\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-today-goal-1"
+      ]
+    },
+    {
+      "id": "ac-8",
+      "text": "Sau khi `recordCapabilityAttempt` lưu một lượt baseline, `dailyStreak.currentDays` bằng 1, `lastStudyDate` bằng ngày địa phương của `attemptedAt` và `activeWeekDates` chứa ngày đó.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-attempt-streak-2"
+      ]
+    },
+    {
+      "id": "ac-9",
+      "text": "Hai lượt luyện lưu trong cùng một ngày địa phương giữ `dailyStreak.currentDays` bằng 1.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-attempt-streak-2"
+      ]
+    },
+    {
+      "id": "ac-10",
+      "text": "Một lượt luyện lưu vào ngày địa phương liền sau lượt trước làm `dailyStreak.currentDays` bằng 2.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-attempt-streak-2"
+      ]
+    },
+    {
+      "id": "ac-11",
+      "text": "Một lượt transfer không đạt (`assessment.qualifies` là false) vẫn được tính là ngày học: `dailyStreak.currentDays` bằng 1 sau khi lưu.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-attempt-streak-2"
+      ]
+    },
+    {
+      "id": "ac-12",
+      "text": "Sau khi lưu một lượt luyện, Today hiển thị chuỗi \"1 ngày liên tiếp\" thay cho \"0 ngày liên tiếp\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-today-streak-2"
+      ]
+    },
+    {
+      "id": "ac-13",
+      "text": "Khi App đang ở trang Cài đặt, có tiến độ và chưa từng xuất backup, phần tử `data-testid=\"export-reminder\"` không có trong DOM.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-export-reminder-2"
+      ]
+    },
+    {
+      "id": "ac-14",
+      "text": "Với cùng điều kiện (có tiến độ, chưa từng xuất), `export-reminder` vẫn hiển thị ở Today và ở Tiến bộ, và hiện lại khi người học từ Cài đặt quay về Today.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-export-reminder-2"
+      ]
+    },
+    {
+      "id": "ac-15",
+      "text": "Ở bước retry của bài viết, khối bài cũ của người học có nhãn \"Bài lượt trước (đề khác)\" và trang không còn chữ \"Output của bạn\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-retry-label-1"
+      ]
+    },
+    {
+      "id": "ac-16",
+      "text": "Ở bước tự đánh giá (FeedbackPhase), khối bài của người học vẫn có nhãn \"Output của bạn\" và không có chữ \"Bài lượt trước\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-retry-label-1"
+      ]
+    },
+    {
+      "id": "ac-17",
+      "text": "Với bài nói ở bước retry, khối bản ghi cũ cũng có nhãn \"Bài lượt trước (đề khác)\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-retry-label-1"
+      ]
+    },
+    {
+      "id": "ac-18",
+      "text": "Sau khi hoàn tất, `npm run test`, `npm run lint` và `npx tsc -b` đều kết thúc với exit code 0, và mọi thay đổi ở test cũ nằm trong danh sách thay đổi theo đặc tả của plan.md.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-conventions-1",
+        "ev-chk-lint-2",
+        "ev-chk-typecheck-2"
+      ]
+    },
+    {
+      "id": "ac-19",
+      "text": "Ở bước retry của bài viết, khối mẫu đối chiếu của đề lượt trước có nhãn \"Mẫu của đề lượt trước (để đối chiếu)\" và trang không còn chữ \"Model để đối chiếu\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-retry-label-1"
+      ]
+    },
+    {
+      "id": "ac-20",
+      "text": "Sau khi `recordInterviewMock` lưu một lượt Mock T7, `dailyStreak.currentDays` bằng 1 và `activeWeekDates` chứa ngày địa phương của lượt đó.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-streak-flows-2"
+      ]
+    },
+    {
+      "id": "ac-21",
+      "text": "Khi người học hoàn thành một phiên nhanh (bài nói qua `GuidedShadowing` mở từ Today) trong `App`, `dailyStreak.currentDays` bằng 1 và Today hiện \"1 ngày liên tiếp\" khi quay lại.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-streak-flows-2"
+      ]
+    },
+    {
+      "id": "ac-22",
+      "text": "Mỗi lần `addStudyMinutes` ghi số phút lớn hơn 0, `activeWeekDates` chứa ngày địa phương của lần ghi; Today không còn hiện đồng thời \"tuần này {n} phút\" với n lớn hơn 0 và \"0 ngày liên tiếp\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-streak-flows-2"
+      ]
+    },
+    {
+      "id": "ac-23",
+      "text": "Chạy thật trên trình duyệt (cổng 5183, localStorage trống): Today hiện \"tuần này 0/240 phút\"; đặt mục tiêu 300 ở Cài đặt rồi Today hiện \"/300 phút\"; nhập 29 bị từ chối với thông báo chứa \"30\" và \"1200\" và mục tiêu vẫn 300; lưu một lượt baseline thì Today hiện \"1 ngày liên tiếp\", nhắc backup không hiện ở Cài đặt nhưng hiện ở Today; sau 2 phút mô phỏng (`page.clock.runFor`, mỗi nhịp 2 giây) trong bài Today hiện số phút lớn hơn 0; suốt luồng không có `console.error`, không có `pageerror` và không có response 4xx hay 5xx.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-exercise-ui-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-10",
+        "ac-11",
+        "ac-12",
+        "ac-13",
+        "ac-14",
+        "ac-15",
+        "ac-16",
+        "ac-17",
+        "ac-18",
+        "ac-19",
+        "ac-2",
+        "ac-20",
+        "ac-21",
+        "ac-22",
+        "ac-23",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6",
+        "ac-7",
+        "ac-8",
+        "ac-9"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-goal-pref",
+      "description": "Test thất bại viết trước cho preference mục tiêu tuần (mặc định, giá trị hỏng, giữ trường khác)",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/infrastructure/storage/**",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/infrastructure/storage/weeklyGoalPreference.test.ts"
+      ],
+      "command": "npx vitest run tests/infrastructure/storage/weeklyGoalPreference.test.ts"
+    },
+    {
+      "id": "chk-goal-settings",
+      "description": "Test ô mục tiêu tuần trong Cài đặt: lưu hợp lệ và từ chối không hợp lệ",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/features/settings/**",
+        "src/infrastructure/storage/learnerPreferences.ts",
+        "tests/features/settings/weeklyGoalSettings.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/settings/weeklyGoalSettings.test.tsx"
+    },
+    {
+      "id": "chk-today-goal",
+      "description": "Test Today hiện phút tuần trên mục tiêu (240 mặc định, 95/240, đổi 300)",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-5",
+        "ac-6",
+        "ac-7"
+      ],
+      "inputs": [
+        "src/features/today/**",
+        "src/infrastructure/storage/learnerPreferences.ts",
+        "tests/features/today/weeklyGoalMinutes.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/today/weeklyGoalMinutes.test.tsx"
+    },
+    {
+      "id": "chk-attempt-streak",
+      "description": "Test store: lượt luyện được tính vào chuỗi ngày (một ngày, hai ngày liền, lượt không đạt)",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-10",
+        "ac-11",
+        "ac-8",
+        "ac-9"
+      ],
+      "inputs": [
+        "src/domain/progress/**",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/shared/hooks/attemptStreak.test.ts"
+      ],
+      "command": "npx vitest run tests/shared/hooks/attemptStreak.test.ts"
+    },
+    {
+      "id": "chk-today-streak",
+      "description": "Test Today hiện 1 ngày liên tiếp sau khi lưu một lượt luyện",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-12"
+      ],
+      "inputs": [
+        "src/features/today/**",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/features/today/streakAfterMission.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/today/streakAfterMission.test.tsx"
+    },
+    {
+      "id": "chk-export-reminder",
+      "description": "Test nhắc backup ẩn ở Cài đặt và còn ở các trang khác",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-13",
+        "ac-14"
+      ],
+      "inputs": [
+        "src/app/**",
+        "tests/app/ExportReminder.test.tsx"
+      ],
+      "command": "npx vitest run tests/app/ExportReminder.test.tsx"
+    },
+    {
+      "id": "chk-retry-label",
+      "description": "Test nhãn khối bài cũ ở retry (viết, nói) và ở tự đánh giá",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-15",
+        "ac-16",
+        "ac-17",
+        "ac-19"
+      ],
+      "inputs": [
+        "src/features/practice/task/**",
+        "tests/features/practice/task/retryOutputLabel.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/practice/task/retryOutputLabel.test.tsx"
+    },
+    {
+      "id": "chk-lint",
+      "description": "Lint chỉ đọc (oxlint) từ verify-plan",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-18"
+      ],
+      "inputs": [
+        "e2e/**",
+        "package.json",
+        "src/**",
+        "tests/**"
+      ],
+      "command": "npm run lint"
+    },
+    {
+      "id": "chk-typecheck",
+      "description": "Typecheck (tsc -b, noEmit) vì vitest không kiểm kiểu; không nằm trong verify-plan",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-18"
+      ],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.app.json",
+        "tsconfig.json",
+        "tsconfig.node.json"
+      ],
+      "command": "npx tsc -b"
+    },
+    {
+      "id": "chk-conventions",
+      "description": "Test quy ước dự án (store selector, hygiene, cấu trúc file) chạy hẹp trước khi chạy cả bộ",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-18"
+      ],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "tests/conventions/**"
+      ],
+      "command": "npx vitest run tests/conventions"
+    },
+    {
+      "id": "chk-streak-flows",
+      "description": "Mọi luồng học (mission, phiên nhanh, Mock T7, thời gian học) đều tính ngày học và Today nhất quán",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-20",
+        "ac-21",
+        "ac-22"
+      ],
+      "inputs": [
+        "src/app/**",
+        "src/features/today/**",
+        "src/shared/hooks/**",
+        "tests/app/quickSessionStreak.test.tsx",
+        "tests/features/today/streakConsistency.test.tsx",
+        "tests/shared/hooks/studyActivityStreak.test.ts"
+      ],
+      "command": "npx vitest run tests/shared/hooks/studyActivityStreak.test.ts tests/app/quickSessionStreak.test.tsx tests/features/today/streakConsistency.test.tsx"
+    },
+    {
+      "id": "chk-exercise-ui",
+      "description": "Chạy thật trên trình duyệt (with-server cổng 5183 và e2e-all, script weekly-goal): luồng chính, một biên, một lỗi, không console.error, pageerror hay 4xx/5xx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-23"
+      ],
+      "inputs": [
+        "content/**",
+        "e2e/**",
+        "package.json",
+        "src/**",
+        "vite.config.ts"
+      ],
+      "command": "harnix tool with-server --server \"npm run dev -- --port 5183 --strictPort --host 127.0.0.1\" --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only weekly-goal"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "task-contract-revision-01",
+      "recordedAt": "2026-12-19T22:34:31.511+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Vòng dùng thử 2: E4 xác nhận một phần (chuỗi ngày vẫn 0 sau mission, phiên nhanh và Mock T7 không tăng chuỗi, Today hiện 12 phút nhưng 0 ngày), E7 còn nhãn Model đề cũ; thêm check chạy thật trên trình duyệt. Gộp một lượt replan.",
+      "artifactPaths": [
+        ".harnix/tasks/20261219-204910-weekly-goal-quick-fixes/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-goal-pref-1",
+      "checkId": "chk-goal-pref",
+      "recordedAt": "2026-12-20T08:11:54.388+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/weeklyGoalPreference.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "085815a30f8521a5784464250d9b995ecd8a8681e53e0abd4aa6b3e67dc6c179",
+      "durationMs": 4536
+    },
+    {
+      "id": "ev-chk-goal-settings-1",
+      "checkId": "chk-goal-settings",
+      "recordedAt": "2026-12-20T08:12:48.749+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings/weeklyGoalSettings.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "519d943462dbaaaa3e642496959acd7df6d428e1ad928ced98defa1d4eec061c",
+      "durationMs": 8684
+    },
+    {
+      "id": "ev-chk-today-goal-1",
+      "checkId": "chk-today-goal",
+      "recordedAt": "2026-12-20T08:13:45.615+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/weeklyGoalMinutes.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "85a3a82ff1ba9cb97fcf8d24429d4ea5f53c90bdcb1578b261cfca2bbe1a7e94",
+      "durationMs": 13541
+    },
+    {
+      "id": "ev-chk-attempt-streak-1",
+      "checkId": "chk-attempt-streak",
+      "recordedAt": "2026-12-20T08:14:47.781+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/attemptStreak.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4bdce05fd645905617035b0edd8353c95b63a045b53f59986dc659d2ec7930e0",
+      "durationMs": 5632
+    },
+    {
+      "id": "ev-chk-today-streak-1",
+      "checkId": "chk-today-streak",
+      "recordedAt": "2026-12-20T08:15:09.950+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/streakAfterMission.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "654d98dafe69541b24b416fdff5e8af460ea650bda19caa87c811b5dd4439f43",
+      "durationMs": 7577
+    },
+    {
+      "id": "ev-chk-export-reminder-1",
+      "checkId": "chk-export-reminder",
+      "recordedAt": "2026-12-20T08:15:53.245+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/app/ExportReminder.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "51fa54bea986604f05dac407283413630c48a7330f74753186a9dac883a801e2",
+      "durationMs": 9346
+    },
+    {
+      "id": "ev-chk-retry-label-1",
+      "checkId": "chk-retry-label",
+      "recordedAt": "2026-12-20T08:18:38.407+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/retryOutputLabel.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "969c98bd2c778ca3b8e7c097cec4653d188b566d0a97c598f6f797750a0b81d3",
+      "durationMs": 19880
+    },
+    {
+      "id": "ev-chk-streak-flows-1",
+      "checkId": "chk-streak-flows",
+      "recordedAt": "2026-12-20T08:20:24.149+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/studyActivityStreak.test.ts tests/app/quickSessionStreak.test.tsx tests/features/today/streakConsistency.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "5ea425d4677e91908e4ab62b81e357888f52e207b090d5eec8d28a9bd620cd84",
+      "durationMs": 11704
+    },
+    {
+      "id": "ev-chk-exercise-ui-1",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T08:21:42.681+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only weekly-goal — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a13b71850f20432235a444a7cb1876fb8bd66af6a8ef0cc10a8078b108c1d8ea",
+      "durationMs": 8393
+    },
+    {
+      "id": "ev-chk-conventions-1",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T08:22:45.934+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "d02a185c43d617679406c00fb47acea4e431898b65e48d192dc3fcbe2b4fadf9",
+      "durationMs": 7373
+    },
+    {
+      "id": "ev-chk-lint-1",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-20T08:22:47.637+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "5b51e592c9c38701aeb5e5a893ffd6ae92d9866d85aef1b4dc68625088483f81",
+      "durationMs": 623
+    },
+    {
+      "id": "ev-chk-typecheck-1",
+      "checkId": "chk-typecheck",
+      "recordedAt": "2026-12-20T08:22:58.460+07:00",
+      "result": "fail",
+      "exitCode": 2,
+      "summary": "npx tsc -b — exit 2",
+      "artifactPaths": [],
+      "inputDigest": "b88be77d109cd4388c126620e6b713bfad7da2ca36295fb83bab90d7b5f93d6b",
+      "durationMs": 9513
+    },
+    {
+      "id": "ev-chk-typecheck-2",
+      "checkId": "chk-typecheck",
+      "recordedAt": "2026-12-20T08:28:36.436+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx tsc -b — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a9f0f00a273ec95d5c148c4aa6612b62c3c82aff0515b9f2198ba89ee871ebe3",
+      "durationMs": 10412
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-20T08:32:14.048+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "e587fe2f0b44f65f6ecedc84aceec0d74db09ef2831b83ea7dbffc186a14631f",
+      "durationMs": 216362
+    },
+    {
+      "id": "ev-chk-goal-pref-2",
+      "checkId": "chk-goal-pref",
+      "recordedAt": "2026-12-20T08:32:51.362+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/weeklyGoalPreference.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "89413c89973225be71b4bcbbeffcf4b208c4afe80404c4dfd2ac3115ddcbbe57",
+      "durationMs": 14632
+    },
+    {
+      "id": "ev-chk-attempt-streak-2",
+      "checkId": "chk-attempt-streak",
+      "recordedAt": "2026-12-20T08:33:14.416+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/attemptStreak.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "2efc87b3faf92d02a81b68bd23d3f63b15a68db17f6b93418ffd1d4fac54c38a",
+      "durationMs": 21962
+    },
+    {
+      "id": "ev-chk-today-streak-2",
+      "checkId": "chk-today-streak",
+      "recordedAt": "2026-12-20T08:33:28.884+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/streakAfterMission.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "3703c77806e1a498dfe27e5d61d21801920dfe768eb761a8b9c6d0a916ebf61b",
+      "durationMs": 13480
+    },
+    {
+      "id": "ev-chk-export-reminder-2",
+      "checkId": "chk-export-reminder",
+      "recordedAt": "2026-12-20T08:33:38.500+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/app/ExportReminder.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "57ead7b54148695ce531bdb45beeecbd6b18369d3d05fe4664c97f9284cb3a06",
+      "durationMs": 9286
+    },
+    {
+      "id": "ev-chk-streak-flows-2",
+      "checkId": "chk-streak-flows",
+      "recordedAt": "2026-12-20T08:33:53.317+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/studyActivityStreak.test.ts tests/app/quickSessionStreak.test.tsx tests/features/today/streakConsistency.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4f5aa2ca2ecc6998653e32d7caaa12f1d9b7c2b607b899aacc52c29fe7b1c037",
+      "durationMs": 14410
+    },
+    {
+      "id": "ev-chk-lint-2",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-20T08:33:54.614+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "0ea9eed672dbb2e969cf2e58a04bb274e726cc831f8c41c86888bf0fd4922ec6",
+      "durationMs": 783
+    }
+  ],
+  "relevantPaths": [
+    "e2e/_helpers.mjs",
+    "e2e/weekly-goal.mjs",
+    "src/app/App.tsx",
+    "src/app/ExportReminder.tsx",
+    "src/features/practice/task/AttemptPhase.tsx",
+    "src/features/practice/task/FeedbackPhase.tsx",
+    "src/features/practice/task/LearnerOutput.tsx",
+    "src/features/settings/Settings.tsx",
+    "src/features/today/TodayPage.tsx",
+    "src/infrastructure/storage/learnerPreferences.ts",
+    "src/shared/hooks/useAppStore.ts"
+  ],
+  "relevantSpecs": [
+    "docs/ARCHITECTURE.md",
+    "docs/PRODUCT.md"
+  ],
+  "createdAt": "2026-12-19T20:49:10.686+07:00",
+  "updatedAt": "2026-12-20T08:34:17.375+07:00",
+  "decisions": [
+    {
+      "id": "d-scope-verified",
+      "text": "Phạm vi task A chỉ gồm E1, E4, E6, E7 đã được xác minh trong mã (TodayPage.tsx dòng 293-295, SrsReviewSession/FluencyDrillSession/CustomMaterialSession là nơi duy nhất gọi recordDailyStudyActivity, App.tsx:193 render ExportReminder không theo trang, LearnerOutput.tsx:7 dùng chung cho retry và FeedbackPhase).",
+      "rationale": "Nguyên nhân người dùng nêu chưa kiểm chứng nên mỗi mục được đối chiếu với mã trước khi thành tiêu chí."
+    },
+    {
+      "id": "d-goal-in-prefs",
+      "text": "weeklyGoalMinutes nằm trong learnerPreferences (khóa localStorage riêng, không nằm trong envelope hay backup), mặc định 240, khoảng 30 đến 1200 phút, số nguyên; dùng .catch(240) riêng cho trường này.",
+      "rationale": "loadLearnerPreferences trả toàn bộ mặc định khi safeParse lỗi; .catch từng trường tránh một giá trị hỏng xóa testedOutLevels và preferredTrack. Không đụng backup nên không cần migration."
+    },
+    {
+      "id": "d-streak-in-store",
+      "text": "Streak được ghi trong recordCapabilityAttempt của store (một chỗ), dùng ngày địa phương của attemptedAt; mọi lượt đã lưu (kể cả baseline và transfer chưa đạt) đều tính là ngày học.",
+      "rationale": "Mission thật sự là học thật (đồng hồ phút đã chạy trong flow tập trung), một chỗ ghi tránh bỏ sót đường vào mới; lượt không đạt vẫn là một ngày có luyện."
+    },
+    {
+      "id": "d-reminder-by-page",
+      "text": "App chỉ render ExportReminder khi trang hiện tại khác Cài đặt; không đổi quy tắc isExportOverdue và không ẩn trong flow tập trung.",
+      "rationale": "Cài đặt đã có nút xuất và dòng Lần xuất cuối nên banner thừa ở đó; giữ nguyên phần còn lại để không phát sinh thay đổi ngoài yêu cầu."
+    },
+    {
+      "id": "d-retry-label",
+      "text": "LearnerOutput nhận prop nhãn; retry dùng \"Bài lượt trước (đề khác)\", FeedbackPhase và InteractionPhase giữ \"Output của bạn\".",
+      "rationale": "Chỉ retry hiển thị bài của lượt trước với dữ kiện practiceContexts.retry khác (mọi bài trong content/missions có performanceTask đều khai báo retry context riêng)."
+    },
+    {
+      "id": "d-release",
+      "text": "Task A không tăng version và không sửa CHANGELOG; task C (cuối epic) viết một entry 2.2.0 gom cả ba task.",
+      "rationale": "docs/RELEASE.md mục 10: task giữa epic không tự phát hành, task cuối tăng version một lần; check:changelog đòi heading mới nhất khớp package.json nên không dùng bản dev-pre-release."
+    },
+    {
+      "id": "d-streak-all-flows",
+      "text": "Mọi luồng học tính ngày học: mission qua `recordCapabilityAttempt` (đã có từ Slice 4), phiên nhanh qua `onComplete` của `GuidedShadowing` trong `App.tsx` gọi `recordDailyStudyActivity`, Mock T7 qua `recordInterviewMock` cập nhật `dailyStreak` cùng lệnh `set`, và `addStudyMinutes` với phút lớn hơn 0 cũng ghi ngày học.",
+      "rationale": "Vòng 2 quan sát Today hiện \"tuần này 12 phút\" cạnh \"0 ngày liên tiếp\"; mã cho thấy chỉ SRS, phản xạ và tài liệu riêng gọi `recordDailyStudyActivity`. Lấy thời gian học thật làm nguồn chung giữ hai số nhất quán cho mọi luồng sau này."
+    },
+    {
+      "id": "d-reminder-session-dismiss",
+      "text": "\"Để sau\" của nhắc backup tiếp tục chỉ có hiệu lực trong phiên (state cục bộ); task này không lưu việc bỏ qua vào localStorage.",
+      "rationale": "Vòng 2 chỉ quan sát hành vi này, chưa yêu cầu đổi; lưu việc bỏ qua cần khóa mới và quyết định riêng. Ghi nhận để người dùng quyết định sau."
+    },
+    {
+      "id": "d-e2e-convention",
+      "text": "Thư mục `e2e/` ở gốc repo chứa `_helpers.mjs` (watch, assertClean, shot, runClock, mở trang) và mỗi task một kịch bản `.mjs`; check chạy `harnix tool with-server` bọc `harnix tool e2e-all --dir e2e --helpers _helpers --only <tên>` trên cổng 5183 với `--host 127.0.0.1`. `watch` bắt `console.error`, `pageerror`, response 4xx và 5xx (bỏ favicon) và `assertClean` ném lỗi. Giả lập thời gian chỉ bằng `page.clock.install` rồi `page.clock.runFor` từng nhịp tối đa 2000 ms, không `fastForward`. Ảnh ghi vào `.harnix/tmp/e2e/` (bị ignore).",
+      "rationale": "Bộ đếm thời gian học giới hạn mỗi nhịp 2 giây nên nhảy thời gian một lần sẽ không cộng phút; Vite không nghe IPv4 nếu thiếu `--host` nên with-server báo server-timeout."
+    },
+    {
+      "id": "d-test-change-log",
+      "text": "Test cũ thay đổi theo đặc tả: tests/features/practice/spoken/InterviewMockSession.test.tsx (chuỗi kỳ vọng của study-minutes đổi thành 'tuần này 25/240 phút · 7 ngày gần nhất 25 phút', thuộc Slice 3); tests/app/ExportReminder.test.tsx chỉ thêm một ca mới (Slice 6). Không test cũ nào khác đổi.",
+      "rationale": "Khai báo để thay đổi test không bị đọc thành nới lỏng kỳ vọng hành vi."
+    }
+  ],
+  "residualRisks": [
+    {
+      "id": "r-streak-hidden-test",
+      "text": "Premortem: thêm ghi streak vào recordCapabilityAttempt làm vỡ test cũ giả định dailyStreak bằng 0 hoặc thay đổi snapshot store. Tripwire: tests/shared/hooks/useAppStore.test.ts, tests/domain/capabilityIds.test.ts hoặc test attempt đỏ ngay sau khi sửa store. Mitigation: viết test attemptStreak.test.ts trước, chạy toàn bộ tests/shared và tests/infrastructure trước khi sang UI. Stop: quá 3 test cũ đỏ vì cùng một lý do thì dừng, replan thay vì sửa test cũ.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-prefs-wipe",
+      "text": "Premortem: thêm trường vào LearnerPreferencesSchema làm mất testedOutLevels hoặc preferredTrack của người đang dùng. Tripwire: test ac-2 đỏ hoặc Settings.test.tsx đổi kết quả. Mitigation: .catch riêng cho trường mới, test dữ liệu hỏng chung với dữ liệu hợp lệ khác. Stop: loadLearnerPreferences trả mặc định toàn bộ với dữ liệu có một trường hợp lệ thì dừng.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-time-flaky",
+      "text": "Premortem: test streak và phút tuần phụ thuộc đồng hồ nên chập chờn quanh nửa đêm hoặc Chủ nhật. Tripwire: test đỏ ngẫu nhiên khi chạy lặp. Mitigation: dùng vi.useFakeTimers với ngày cố định giữa tuần và truyền Date vào store. Stop: một lần đỏ không tái lập thì chạy lặp 10 lần trước khi tiếp tục.",
+      "severity": "low"
+    },
+    {
+      "id": "r-e2e-environment",
+      "text": "Premortem: check chạy trình duyệt thật phụ thuộc Chrome hoặc Edge và Playwright của Harnix. Tripwire: e2e-all báo không mở được trình duyệt hoặc with-server báo server-timeout. Mitigation: kiểm `harnix tool browser text` trước; ghi mức `partial` hoặc `code-only` trong báo cáo, không coi là pass. Stop: không có trình duyệt thì dừng và hỏi người dùng.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-e2e-clock",
+      "text": "Premortem: `page.clock.install` làm Date và timer giả khiến kịch bản treo hoặc phút không cộng. Tripwire: phút vẫn 0 sau 2 phút mô phỏng. Mitigation: dùng `runFor` từng nhịp 2000 ms, chờ điều kiện sau mỗi nhịp, rời bài rồi kiểm Today. Stop: hai lần cùng kết quả thì dừng, ghi `partial` và replan.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-streak-mock-test-weight",
+      "text": "Premortem: kiểm Mock T7 và phiên nhanh qua `App` cần mock micro và nhịp bài nói nên test nặng hoặc flaky. Tripwire: test mất quá nửa phút hoặc lệch giữa các lần chạy. Mitigation: kiểm `recordInterviewMock` ở cấp store; phiên nhanh kiểm bằng cách gọi `onComplete` của `GuidedShadowing` đã mock. Stop: không mock được thì hạ ac-21 xuống cấp store và báo.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-e2e-note",
+      "text": "Check exercise chạy mức full (Chrome/Edge thật, Vite dev cổng 5183, phiên tạm); RED xác nhận bằng cách tạm bỏ thay đổi src thì kịch bản đỏ; 3/3 lần xanh. Chưa kiểm thủ công trên Safari/Firefox.",
+      "severity": "low"
+    }
+  ],
+  "completedAt": "2026-12-20T08:34:17.375+07:00"
+}

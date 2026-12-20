@@ -84,7 +84,7 @@ export function CatalogPage({ onStartLesson }: CatalogPageProps) {
             <option value="core-80-20">Tiếng Anh 80/20 (A2–C1)</option>
           </select>
         </label>
-        <label className="text-sm font-semibold">Capability
+        <label className="text-sm font-semibold">Kỹ năng
           <select value={capability} onChange={(event) => setCapability(event.target.value as CapabilityId | 'all')} className="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2">
             <option value="all">Tất cả capability</option>
             {Object.entries(CAPABILITY_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}

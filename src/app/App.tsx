@@ -32,6 +32,8 @@ const NAV_ITEMS: Array<{ id: Page; label: string; icon: typeof BookOpen }> = [
 
 export default function App() {
   const [page, setPage] = useState<Page>('today')
+  // Pressing Today while already on Today bumps this counter, which closes any open Today panel.
+  const [todayResetKey, setTodayResetKey] = useState(0)
   const [quickPracticeLessonId, setQuickPracticeLessonId] = useState<string | null>(null)
   const [quickPracticeDone, setQuickPracticeDone] = useState(false)
   const [srsReviewOpen, setSrsReviewOpen] = useState(false)
@@ -43,6 +45,7 @@ export default function App() {
   const lessons = useAppStore((state) => state.lessons)
   const activeLessonId = useAppStore((state) => state.activeLessonId)
   const setActiveLessonId = useAppStore((state) => state.setActiveLessonId)
+  const recordDailyStudyActivity = useAppStore((state) => state.recordDailyStudyActivity)
   const contentErrors = useAppStore((state) => state.contentErrors)
   const persistence = useAppStore((state) => state.persistence)
   const [lessonEntry, setLessonEntry] = useState<LessonEntry | undefined>(undefined)
@@ -86,6 +89,7 @@ export default function App() {
     setFluencyDrillOpen(false)
     setCustomMaterialOpen(false)
     setMockOpen(false)
+    if (nextPage === 'today' && page === 'today') setTodayResetKey((key) => key + 1)
     setPage(nextPage)
   }
 
@@ -190,7 +194,7 @@ export default function App() {
 
       <main id="main-content" ref={mainRef} tabIndex={-1} className={`mx-auto w-full max-w-6xl flex-1 px-4 focus:outline-none ${inFocusedFlow ? 'py-4 sm:py-6' : 'py-6 sm:py-8'}`}>
         <PersistenceBanner status={persistence.status} onOpenSettings={() => navigate('settings')} />
-        <ExportReminder onOpenSettings={() => navigate('settings')} />
+        {page !== 'settings' && <ExportReminder onOpenSettings={() => navigate('settings')} />}
         {contentErrors.length > 0 && (
           <div role="alert" className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
             Có {contentErrors.length} content file không hợp lệ. Catalog vẫn mở các lesson an toàn.
@@ -255,12 +259,16 @@ export default function App() {
                     lessonId={quickLesson.lessonId}
                     chunks={quickLoop.chunks}
                     steps={quickLoop.shadowingSteps}
-                    onComplete={() => setQuickPracticeDone(true)}
+                    onComplete={() => {
+                      recordDailyStudyActivity()
+                      setQuickPracticeDone(true)
+                    }}
                   />
                 )}
               </article>
             ) : page === 'today' ? (
               <TodayPage
+                closePanelsSignal={todayResetKey}
                 onStartLesson={startFullLesson}
                 onStartQuickPractice={startQuickPractice}
                 onStartSrsReview={startSrsReview}

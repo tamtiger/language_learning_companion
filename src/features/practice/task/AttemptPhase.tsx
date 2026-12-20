@@ -6,7 +6,9 @@ import { ListenBackChecklist } from '../spoken/ListenBackChecklist'
 import { TRANSFER_REASON_LABELS } from './taskConstants'
 import { countLanguageUnits, formatLanguageUnitCount } from '../../../domain/language/languageConfig'
 import { formatClock } from './taskSession'
+import { buildSelfCheck } from '../../../domain/learning/selfCheck'
 import { RubricEditor } from './RubricEditor'
+import { SelfCheckLine } from './SelfCheckLine'
 import { IndependenceEditor } from './IndependenceEditor'
 import { LearnerOutput } from './LearnerOutput'
 import { PracticeContextPanel } from './PracticeContextPanel'
@@ -47,9 +49,9 @@ export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
       <p lang={languageOf(prompt)} className="whitespace-pre-line text-lg leading-8 text-zinc-200">{prompt}</p>
       {phase === 'retry' && learnerOutput && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <LearnerOutput snapshot={learnerOutput} />
+          <LearnerOutput snapshot={learnerOutput} label="Bài lượt trước (đề khác)" />
           <div className="rounded-xl border border-zinc-700 bg-zinc-950 p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-purple-400">Model để đối chiếu</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-400">Mẫu của đề lượt trước (để đối chiếu)</p>
             <p lang="en" className="mt-3 leading-7 text-zinc-300">{task.modelResponse}</p>
           </div>
         </div>
@@ -81,6 +83,10 @@ export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
             }} disabled={!readOnceReady} readOnly={lockedDraft !== null} rows={7} className="mt-2 block w-full rounded-xl border border-zinc-700 bg-zinc-950 p-4 font-normal leading-7 disabled:cursor-not-allowed disabled:opacity-40" />
           </label>
           <p className="mt-2 text-xs text-zinc-400">{formatLanguageUnitCount(countLanguageUnits(response, languageProfile.unitMode), languageProfile)} · Bản nháp chỉ ở session hiện tại và không được persist.</p>
+          <SelfCheckLine
+            check={buildSelfCheck(response, task.outputContract)}
+            ratings={showRubricEditor ? task.rubric.map((item) => rubric[item.id] ?? 'not-rated') : []}
+          />
           <p role="timer" aria-label="Thời gian viết" className="mt-1 font-mono text-sm text-zinc-300">
             Thời gian: {formatClock(elapsedSeconds)} / {formatClock(timeLimitSeconds)}{lockedDraft ? ' · đã chốt' : ''}
           </p>
@@ -101,7 +107,7 @@ export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
           resetResponse()
           setBaselineJustSaved(true)
           setSession((current) => advancePhase(current, 'SUBMIT_BASELINE'))
-        }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Lưu baseline</GuardedButton>}
+        }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Lưu lượt đầu (baseline)</GuardedButton>}
         {phase === 'performance' && <GuardedButton disabledReason={responseBlockedReason} onClick={() => {
           const snapshot = createSnapshot(); if (!snapshot) return
           setLearnerOutput(snapshot)
@@ -117,7 +123,7 @@ export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
           setRubric({})
           resetResponse()
           setSession((current) => advancePhase(current, 'START_TRANSFER'))
-        }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Sang transfer</GuardedButton>}
+        }} className="rounded-xl bg-purple-700 px-5 py-3 font-bold disabled:opacity-40">Sang tình huống mới (transfer)</GuardedButton>}
         {phase === 'transfer' && <GuardedButton disabledReason={submitBlockedReason} onClick={() => {
           const snapshot = createSnapshot(); if (!snapshot) return
           const assessment = saveAttempt('transfer', snapshot)
@@ -129,14 +135,14 @@ export function AttemptPhase({ ctx }: { ctx: TaskContext }) {
             return
           }
           setSession((current) => advancePhase(current, 'SUBMIT_TRANSFER'))
-        }} className="rounded-xl bg-green-500 px-5 py-3 font-bold text-zinc-950 disabled:opacity-40">Hoàn thành transfer</GuardedButton>}
+        }} className="rounded-xl bg-green-500 px-5 py-3 font-bold text-zinc-950 disabled:opacity-40">Hoàn thành tình huống mới (transfer)</GuardedButton>}
         {phase === 'review' && <GuardedButton disabledReason={submitBlockedReason} onClick={() => {
           const snapshot = createSnapshot(); if (!snapshot) return
           setCompletionAssessment(saveAttempt('review', snapshot))
           setCompletionKind('review')
           resetResponse()
           setSession((current) => advancePhase(current, 'SUBMIT_REVIEW'))
-        }} className="rounded-xl bg-green-500 px-5 py-3 font-bold text-zinc-950 disabled:opacity-40">Lưu review</GuardedButton>}
+        }} className="rounded-xl bg-green-500 px-5 py-3 font-bold text-zinc-950 disabled:opacity-40">Lưu lượt ôn lại (review)</GuardedButton>}
       </div>
     </div>
   )

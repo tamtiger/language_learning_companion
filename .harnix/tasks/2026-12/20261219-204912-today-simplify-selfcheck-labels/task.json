@@ -1,0 +1,955 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261219-204912-today-simplify-selfcheck-labels",
+  "title": "Làm gọn Today, tự kiểm rubric, định vị lần đầu, nhãn dễ hiểu",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Làm gọn Today, tự kiểm rubric, định vị lần đầu, nhãn dễ hiểu",
+  "nonGoals": [
+    "Không tự chấm rubric, không lưu nội dung bài viết, không đổi schema lưu trữ hay backup",
+    "Không đổi nội dung bài học, không đổi định danh mã hay tên test",
+    "Không đổi khối Mục tiêu tuần và panel STAR của task B, không đổi logic hàng đợi",
+    "Không đổi nhãn đã có chú giải ở bảng thuật ngữ Tiến bộ",
+    "Không đánh giá độ khó từ vựng, không sửa hub"
+  ],
+  "epicId": "20261219-204909-weekly-goal-star-prep",
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Khi mở Today lần đầu, tám nút Ôn thẻ SRS (hoặc Thử ôn thẻ gợi ý), Bộ thẻ, Bắt đầu phiên nhanh, Phản xạ 60–45–30s, Tra cứu 1–4 từ, Định vị / Vượt cấp, Học từ tài liệu của bạn và Mock T7 đều nằm trong một phần tử `<details>` có `open` bằng false.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-quick-group-2"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Vùng \"Nhiệm vụ hôm nay\" có đúng một nút hành động chính (tên theo Ôn lại ngay, Tiếp tục bài đang dở, Bắt đầu lượt thử hoặc Mở bài), nằm ngoài mọi `<details>`, và bấm vào gọi `onStartLesson` với bài của nhiệm vụ.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-quick-group-2"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Dòng tóm tắt (summary) của nhóm thu gọn hiển thị số thẻ đến hạn, ví dụ \"3 thẻ đến hạn\", hoặc số cụm gợi ý khi chưa lưu thẻ nào.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-quick-group-2"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Sau khi mở nhóm thu gọn, tám nút vẫn giữ tên cũ và mỗi nút gọi đúng handler cũ của nó (onStartSrsReview, onStartQuickPractice, onStartFluencyDrill, onStartCustomMaterial, onStartInterviewMock; Bộ thẻ, Tra cứu, Định vị mở đúng panel).",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-quick-group-2"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Tiêu đề \"Phiên nhanh 3–5 phút\" là heading cấp 3 nằm trong nhóm thu gọn; chỉ \"Nhiệm vụ hôm nay\" còn là heading cấp 2 trong vùng đầu trang.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-quick-group-2"
+      ]
+    },
+    {
+      "id": "ac-6",
+      "text": "Với `currentCefrLevel` null, `testedOutLevels` rỗng và không bài nào có lượt luyện, Today hiển thị khối chứa chữ \"Làm Định vị 2 phút\" và một nút có tên \"Làm định vị 2 phút\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-placement-prompt-2"
+      ]
+    },
+    {
+      "id": "ac-7",
+      "text": "Bấm nút \"Làm định vị 2 phút\" mở hộp thoại có tiêu đề \"Định vị trình độ & Kiểm tra vượt cấp\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-placement-prompt-2"
+      ]
+    },
+    {
+      "id": "ac-8",
+      "text": "Khối định vị lần đầu biến mất khi đúng một trong ba điều kiện thành đúng: `currentCefrLevel` khác null, `testedOutLevels` không rỗng, hoặc một bài có `attemptCount` lớn hơn 0.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-placement-prompt-2"
+      ]
+    },
+    {
+      "id": "ac-9",
+      "text": "Bấm \"Để sau\" ẩn khối định vị lần đầu trong phiên hiện tại và không lưu gì vào localStorage.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-placement-prompt-2"
+      ]
+    },
+    {
+      "id": "ac-10",
+      "text": "Ở bài viết có `outputContract.minWords` và `maxWords`, dưới ô nháp có dòng \"Tự kiểm: N từ (cần 40–60)\" cập nhật theo nội dung đang gõ; với bài A2 hỏi đồng nghiệp, ô trống hiện \"0 từ (cần 40–60)\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-selfcheck-ui-2"
+      ]
+    },
+    {
+      "id": "ac-11",
+      "text": "Với bài có phần tử yêu cầu chứa chữ \"question\" trong `requiredElements`, dòng tự kiểm hiện \"Dấu hỏi: 0\" khi chưa có và \"Dấu hỏi: 1\" sau khi gõ một ký tự \"?\"; bài không có phần tử đó không hiện \"Dấu hỏi\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-selfcheck-ui-2"
+      ]
+    },
+    {
+      "id": "ac-12",
+      "text": "Dòng tự kiểm chỉ là gợi ý: gõ bài đạt đủ số từ và dấu hỏi không làm đổi trạng thái chấm nào của rubric (các nút Đạt và Chưa đạt giữ aria-pressed false).",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-selfcheck-ui-2"
+      ]
+    },
+    {
+      "id": "ac-13",
+      "text": "Sau khi lưu lượt baseline, không khóa localStorage nào chứa nội dung bài nháp đã gõ (thiết kế riêng tư giữ nguyên).",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-selfcheck-ui-2"
+      ]
+    },
+    {
+      "id": "ac-14",
+      "text": "`summarizeRubricByPhase(attempts, taskId)` trả, cho từng phase performance, retry và transfer, số tiêu chí `met` trên tổng số tiêu chí của lượt mới nhất của task đó, bỏ qua lượt của task khác và tính `not-rated` là chưa đạt.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-selfcheck-domain-1"
+      ]
+    },
+    {
+      "id": "ac-15",
+      "text": "Màn Mission hoàn thành hiện dòng \"Rubric theo lượt\" liệt kê các lượt đã có, ví dụ \"Lượt chính 2/4 · Làm lại 3/4 · Tình huống mới 4/4\"; lượt chưa có không xuất hiện.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-rubric-trend-ui-2"
+      ]
+    },
+    {
+      "id": "ac-16",
+      "text": "Ô streak trên Today có nhãn \"Ngày có học\" và không còn chuỗi \"Ôn thẻ / bài\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-plain-labels-2"
+      ]
+    },
+    {
+      "id": "ac-17",
+      "text": "Bộ lọc trong Catalog có nhãn \"Kỹ năng\" và không còn nhãn \"Capability\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-plain-labels-2"
+      ]
+    },
+    {
+      "id": "ac-18",
+      "text": "Các nút bước thực hành có tên \"Lưu lượt đầu (baseline)\", \"Sang tình huống mới (transfer)\", \"Hoàn thành tình huống mới (transfer)\" và \"Lưu lượt ôn lại (review)\"; không còn tên cũ \"Lưu baseline\", \"Sang transfer\", \"Hoàn thành transfer\", \"Lưu review\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-plain-labels-2"
+      ]
+    },
+    {
+      "id": "ac-19",
+      "text": "Nhóm chấm rubric có chú thích \"Tự chấm theo tiêu chí (self-rubric)\" và không còn \"Self-rubric\" đứng một mình.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-plain-labels-2"
+      ]
+    },
+    {
+      "id": "ac-20",
+      "text": "`package.json` và `package-lock.json` cùng version 2.2.0, CHANGELOG.md có mục `## [2.2.0] - <ngày>` ngay dưới `[Unreleased]` liệt kê các thay đổi của cả bốn task trong epic (A, B, D, C) và có tiêu đề con \"### Cảnh báo hạ cấp\" nhắc `weeklySummary`; `npm run check:changelog` và `npm run check:release` exit 0.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-changelog-entry-1",
+        "ev-chk-changelog-rule-1",
+        "ev-chk-release-1"
+      ]
+    },
+    {
+      "id": "ac-21",
+      "text": "Sau khi hoàn tất, `npm run test`, `npm run lint` và `npx tsc -b` đều exit 0, và mọi thay đổi ở test cũ nằm trong danh sách thay đổi theo đặc tả của plan.md.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-conventions-1",
+        "ev-chk-lint-1",
+        "ev-chk-typecheck-1"
+      ]
+    },
+    {
+      "id": "ac-22",
+      "text": "Trên Today, mở một trong bốn panel (Bộ thẻ, Tra cứu 1–4 từ, Định vị / Vượt cấp, Cách học) thì mọi panel còn lại đóng: không lúc nào có hai panel mở cùng lúc.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-today-panels-2"
+      ]
+    },
+    {
+      "id": "ac-23",
+      "text": "Bấm phím Esc khi một panel trên Today đang mở thì đóng panel đó và đưa focus về nút đã mở nó; Esc khi không có panel nào mở không làm gì.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-today-panels-2"
+      ]
+    },
+    {
+      "id": "ac-24",
+      "text": "Bấm nút \"Today\" trên thanh điều hướng khi đang ở Today với một panel đang mở thì đóng panel đó.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-today-panels-2"
+      ]
+    },
+    {
+      "id": "ac-25",
+      "text": "Khi người học chấm \"Đạt\" mọi tiêu chí rubric trong lúc dòng tự kiểm báo lệch (số từ nằm ngoài khoảng cần, hoặc \"Dấu hỏi: 0\" ở bài cần dấu hỏi), hiện một cảnh báo `role=\"status\"` nêu lý do lệch và nói người học vẫn có thể lưu.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-selfcheck-warning-1"
+      ]
+    },
+    {
+      "id": "ac-26",
+      "text": "Khi cảnh báo ac-25 đang hiện ở lượt có bảng rubric (retry, transfer hoặc review), nút lưu lượt vẫn bấm được và lưu thành công lượt đó với đúng điểm tự chấm của người học (không bị đổi hay chặn); lượt baseline không có bảng rubric nên không hiện cảnh báo.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-selfcheck-warning-1"
+      ]
+    },
+    {
+      "id": "ac-27",
+      "text": "Khi dòng tự kiểm không báo lệch (đủ số từ và đủ dấu hỏi) hoặc người học chưa chấm \"Đạt\" mọi tiêu chí thì không hiện cảnh báo ở ac-25.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-selfcheck-warning-1"
+      ]
+    },
+    {
+      "id": "ac-28",
+      "text": "Chạy thật trên trình duyệt (cổng 5183, localStorage trống), toàn bộ kịch bản `e2e/` của epic (weekly-goal, star-story, import-labels, today-simplify) cùng đạt: Today lần đầu có nhóm thu gọn đóng và mở nhóm làm số nút nhìn thấy trong `main` tăng ít nhất 8; khối \"Làm định vị 2 phút\" hiện và bấm mở hộp thoại; mở \"Tra cứu 1–4 từ\" rồi \"Bộ thẻ\" thì chỉ còn một panel mở và Esc đóng nó; trong bài viết A2 dòng \"Tự kiểm: 0 từ (cần 40–60)\" cập nhật khi gõ, chấm Đạt hết khi chưa đủ từ hiện cảnh báo mà vẫn lưu được; nhãn \"Ngày có học\" hiện; suốt luồng không có `console.error`, không có `pageerror` và không có response 4xx hay 5xx.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-exercise-ui-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-10",
+        "ac-11",
+        "ac-12",
+        "ac-13",
+        "ac-14",
+        "ac-15",
+        "ac-16",
+        "ac-17",
+        "ac-18",
+        "ac-19",
+        "ac-2",
+        "ac-20",
+        "ac-21",
+        "ac-22",
+        "ac-23",
+        "ac-24",
+        "ac-25",
+        "ac-26",
+        "ac-27",
+        "ac-28",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6",
+        "ac-7",
+        "ac-8",
+        "ac-9"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-quick-group",
+      "description": "Test nhóm Phiên nhanh thu gọn, một nút chính, tóm tắt, tám handler, cấp heading",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5"
+      ],
+      "inputs": [
+        "src/features/today/**",
+        "tests/features/today/quickSessionGroup.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/today/quickSessionGroup.test.tsx"
+    },
+    {
+      "id": "chk-placement-prompt",
+      "description": "Test khối định vị lần đầu",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-6",
+        "ac-7",
+        "ac-8",
+        "ac-9"
+      ],
+      "inputs": [
+        "src/features/practice/placement/**",
+        "src/features/today/**",
+        "tests/features/today/placementPrompt.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/today/placementPrompt.test.tsx"
+    },
+    {
+      "id": "chk-selfcheck-domain",
+      "description": "Test thuần tự kiểm: số từ, khoảng yêu cầu, đếm dấu hỏi, tóm tắt rubric theo lượt",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-14"
+      ],
+      "inputs": [
+        "src/domain/learning/selfCheck.ts",
+        "src/domain/progress/rubricTrend.ts",
+        "tests/domain/learning/selfCheck.test.ts",
+        "tests/domain/progress/rubricTrend.test.ts"
+      ],
+      "command": "npx vitest run tests/domain/learning/selfCheck.test.ts tests/domain/progress/rubricTrend.test.ts"
+    },
+    {
+      "id": "chk-selfcheck-ui",
+      "description": "Test dòng tự kiểm khi viết và riêng tư của bản nháp",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-10",
+        "ac-11",
+        "ac-12",
+        "ac-13"
+      ],
+      "inputs": [
+        "src/domain/learning/selfCheck.ts",
+        "src/features/practice/task/**",
+        "tests/features/practice/task/selfCheckHints.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/practice/task/selfCheckHints.test.tsx"
+    },
+    {
+      "id": "chk-rubric-trend-ui",
+      "description": "Test dòng Rubric theo lượt ở màn Mission hoàn thành",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-15"
+      ],
+      "inputs": [
+        "src/domain/progress/rubricTrend.ts",
+        "src/features/practice/task/**",
+        "tests/features/practice/task/completedRubricTrend.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/practice/task/completedRubricTrend.test.tsx"
+    },
+    {
+      "id": "chk-plain-labels",
+      "description": "Test nhãn dễ hiểu ở Today, Catalog và bước thực hành",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-16",
+        "ac-17",
+        "ac-18",
+        "ac-19"
+      ],
+      "inputs": [
+        "src/features/**",
+        "tests/features/practice/task/plainLabels.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/practice/task/plainLabels.test.tsx"
+    },
+    {
+      "id": "chk-changelog-rule",
+      "description": "Quy tắc changelog và version của dự án",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-20"
+      ],
+      "inputs": [
+        "CHANGELOG.md",
+        "docs/RELEASE.md",
+        "package-lock.json",
+        "package.json",
+        "scripts/check-changelog-rule.mjs"
+      ],
+      "command": "npm run check:changelog"
+    },
+    {
+      "id": "chk-release",
+      "description": "Version, lock và heading CHANGELOG khớp nhau",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-20"
+      ],
+      "inputs": [
+        "CHANGELOG.md",
+        "package-lock.json",
+        "package.json",
+        "scripts/check-release.mjs"
+      ],
+      "command": "npm run check:release"
+    },
+    {
+      "id": "chk-changelog-entry",
+      "description": "Test nội dung mục 2.2.0: cảnh báo hạ cấp và weeklySummary",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-20"
+      ],
+      "inputs": [
+        "CHANGELOG.md",
+        "tests/conventions/changelogEntry.test.ts"
+      ],
+      "command": "npx vitest run tests/conventions/changelogEntry.test.ts"
+    },
+    {
+      "id": "chk-lint",
+      "description": "Lint chỉ đọc (oxlint) từ verify-plan",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-21"
+      ],
+      "inputs": [
+        "e2e/**",
+        "package.json",
+        "src/**",
+        "tests/**"
+      ],
+      "command": "npm run lint"
+    },
+    {
+      "id": "chk-typecheck",
+      "description": "Typecheck (tsc -b, noEmit) vì vitest không kiểm kiểu; không nằm trong verify-plan",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-21"
+      ],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.app.json",
+        "tsconfig.json",
+        "tsconfig.node.json"
+      ],
+      "command": "npx tsc -b"
+    },
+    {
+      "id": "chk-conventions",
+      "description": "Test quy ước dự án (store selector, hygiene, cấu trúc file) chạy hẹp trước khi chạy cả bộ",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-21"
+      ],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "tests/conventions/**"
+      ],
+      "command": "npx vitest run tests/conventions"
+    },
+    {
+      "id": "chk-today-panels",
+      "description": "Panel Today mở độc quyền, Esc và nút Today đóng panel",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-22",
+        "ac-23",
+        "ac-24"
+      ],
+      "inputs": [
+        "src/app/**",
+        "src/features/practice/**",
+        "src/features/today/**",
+        "tests/features/today/panelExclusive.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/today/panelExclusive.test.tsx"
+    },
+    {
+      "id": "chk-selfcheck-warning",
+      "description": "Cảnh báo khi tự chấm Đạt hết mâu thuẫn với dòng tự kiểm, không chặn lưu",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-25",
+        "ac-26",
+        "ac-27"
+      ],
+      "inputs": [
+        "src/domain/learning/selfCheck.ts",
+        "src/features/practice/task/**",
+        "tests/features/practice/task/selfCheckConflictWarning.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/practice/task/selfCheckConflictWarning.test.tsx"
+    },
+    {
+      "id": "chk-exercise-ui",
+      "description": "Chạy thật trên trình duyệt (with-server cổng 5183 và e2e-all cả thư mục e2e, kể cả today-simplify): luồng chính, một biên, một lỗi, không console.error, pageerror hay 4xx/5xx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-28"
+      ],
+      "inputs": [
+        "content/**",
+        "e2e/**",
+        "package.json",
+        "src/**",
+        "vite.config.ts"
+      ],
+      "command": "harnix tool with-server --server \"npm run dev -- --port 5183 --strictPort --host 127.0.0.1\" --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "task-contract-revision-01",
+      "recordedAt": "2026-12-19T22:37:02.444+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Vòng dùng thử 2: E5 (panel Today mở chồng, Esc và nút Today không đóng), E8 (tự chấm Đạt hết dù gợi ý cục bộ báo lệch; chỉ cảnh báo, không chặn lưu), N7 (Esc cho panel); phát hành gom thêm member D; check chạy thật trên trình duyệt chạy lại cả bộ kịch bản của epic. Gộp một lượt replan.",
+      "artifactPaths": [
+        ".harnix/tasks/20261219-204912-today-simplify-selfcheck-labels/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-quick-group-1",
+      "checkId": "chk-quick-group",
+      "recordedAt": "2026-12-20T09:28:41.147+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/quickSessionGroup.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "0b295a16de61910871992f2b1ac11218b89575f1c8cad5c7f12432825288b96c",
+      "durationMs": 7154
+    },
+    {
+      "id": "ev-chk-placement-prompt-1",
+      "checkId": "chk-placement-prompt",
+      "recordedAt": "2026-12-20T09:29:55.248+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/placementPrompt.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "e5bb9aa452d9a50ecc636e6cbdbaf999460b7309b6068d2710d757ac49cfb951",
+      "durationMs": 6669
+    },
+    {
+      "id": "ev-chk-selfcheck-domain-1",
+      "checkId": "chk-selfcheck-domain",
+      "recordedAt": "2026-12-20T09:30:49.170+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/selfCheck.test.ts tests/domain/progress/rubricTrend.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "5f4a67f127208df7e17d1d6e4649c0eebe78313aa26ae5ef23b4ff86c68ebd22",
+      "durationMs": 3969
+    },
+    {
+      "id": "task-contract-revision-02",
+      "recordedAt": "2026-12-20T09:31:16.770+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: ac-26 nói 'lượt baseline' nhưng ở mã nguồn lượt baseline không có bảng rubric (RubricEditor chỉ hiện ở retry, transfer và review), nên người học không thể chấm Đạt trong lượt baseline. Sửa ac-26 sang các lượt có chấm (retry, transfer, review); ac-25 và ac-27 không đổi.",
+      "artifactPaths": [
+        ".harnix/tasks/20261219-204912-today-simplify-selfcheck-labels/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-selfcheck-ui-1",
+      "checkId": "chk-selfcheck-ui",
+      "recordedAt": "2026-12-20T09:33:54.239+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/selfCheckHints.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ef9f6af49e612c6f837b021c94a04839a4a704e9aa81c0ad87cd984243d80fe4",
+      "durationMs": 8208
+    },
+    {
+      "id": "ev-chk-rubric-trend-ui-1",
+      "checkId": "chk-rubric-trend-ui",
+      "recordedAt": "2026-12-20T09:34:48.330+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/completedRubricTrend.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "3996ff5e54b75be8030dec859d54e0c3331f032452237fd880e1908b3b49fa61",
+      "durationMs": 8054
+    },
+    {
+      "id": "ev-chk-plain-labels-1",
+      "checkId": "chk-plain-labels",
+      "recordedAt": "2026-12-20T09:36:50.920+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/plainLabels.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a7213ed4f991dd878e311abbb3f67dbbdebc90efc000e130b29248cf7a377b2d",
+      "durationMs": 8455
+    },
+    {
+      "id": "ev-chk-today-panels-1",
+      "checkId": "chk-today-panels",
+      "recordedAt": "2026-12-20T09:39:11.751+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/panelExclusive.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "742fc21381b30384959dbd92ff37c113ae61d613d0ca6df9f7635c6a279ee7e7",
+      "durationMs": 11194
+    },
+    {
+      "id": "ev-chk-selfcheck-warning-1",
+      "checkId": "chk-selfcheck-warning",
+      "recordedAt": "2026-12-20T09:40:31.435+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/selfCheckConflictWarning.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "8d9d2706f36db154ffc9cda86bc572fe9b6c52f7fd3a0c63bb64e731482dbcdb",
+      "durationMs": 8690
+    },
+    {
+      "id": "ev-chk-changelog-rule-1",
+      "checkId": "chk-changelog-rule",
+      "recordedAt": "2026-12-20T09:41:25.612+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm check:changelog — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ab33265335f609c2ca2b0484c64ca774aca679fc9543122410a71e8fe8a69fbc",
+      "durationMs": 530
+    },
+    {
+      "id": "ev-chk-release-1",
+      "checkId": "chk-release",
+      "recordedAt": "2026-12-20T09:41:27.054+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm check:release — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "e54d4611f517b2a7cd4fc395c897e2106b18fbfbfd152fb0cb3bfca0d93a94af",
+      "durationMs": 544
+    },
+    {
+      "id": "ev-chk-changelog-entry-1",
+      "checkId": "chk-changelog-entry",
+      "recordedAt": "2026-12-20T09:41:32.751+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions/changelogEntry.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "76fc60e80c34a82becf9b1b2f0ebe38764ad975e8bee2209010567fca088ee62",
+      "durationMs": 4803
+    },
+    {
+      "id": "ev-chk-quick-group-2",
+      "checkId": "chk-quick-group",
+      "recordedAt": "2026-12-20T09:47:06.248+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/quickSessionGroup.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "be311ead6356ce6495893d29d4675e472b04c7d418d9aab259603e7d846c0a3f",
+      "durationMs": 8055
+    },
+    {
+      "id": "ev-chk-placement-prompt-2",
+      "checkId": "chk-placement-prompt",
+      "recordedAt": "2026-12-20T09:47:13.863+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/placementPrompt.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a987ba79cdee8c1ce276befa1ff65bac97bf22317f2a631982299b6747081185",
+      "durationMs": 7370
+    },
+    {
+      "id": "ev-chk-selfcheck-ui-2",
+      "checkId": "chk-selfcheck-ui",
+      "recordedAt": "2026-12-20T09:47:21.503+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/selfCheckHints.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "25251b1a237beb54c580d748130ce26344d30fc67dacada5f89effa4482361c6",
+      "durationMs": 7410
+    },
+    {
+      "id": "ev-chk-rubric-trend-ui-2",
+      "checkId": "chk-rubric-trend-ui",
+      "recordedAt": "2026-12-20T09:47:28.610+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/completedRubricTrend.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "30843235b8e9cf47102446fd86137a55de85761fbe94da41ef66a99e5cb0cad5",
+      "durationMs": 6859
+    },
+    {
+      "id": "ev-chk-plain-labels-2",
+      "checkId": "chk-plain-labels",
+      "recordedAt": "2026-12-20T09:47:36.287+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/task/plainLabels.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "289c781942755b13393d7db7da8c55960699f13de7fb89aea2617c94638db893",
+      "durationMs": 7407
+    },
+    {
+      "id": "ev-chk-conventions-1",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T09:47:43.009+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "0fad9d803419d2947703ccaf2d5882b256c30fa3f9f72def8b85636f9b34e736",
+      "durationMs": 6395
+    },
+    {
+      "id": "ev-chk-today-panels-2",
+      "checkId": "chk-today-panels",
+      "recordedAt": "2026-12-20T09:47:52.998+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/panelExclusive.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "3b72a03b5fc18eef871d44b49b839822ae1346cb8358165c53f683978998ec0f",
+      "durationMs": 9652
+    },
+    {
+      "id": "ev-chk-exercise-ui-1",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T09:48:13.580+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4ba91f1439892ad378b8f6a0d1d9708b929b2eeaa8e86bcb2dd7bf0a873419ff",
+      "durationMs": 20155
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-20T09:51:05.058+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "b2178e87e96e4b5be9dd097b864518d1b1d6ab498ceacf17ae0e77e4e84e044d",
+      "durationMs": 170961
+    },
+    {
+      "id": "ev-chk-lint-1",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-20T09:51:06.091+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "c4026a7d9948ff6014124e0c1d5026a1e8c70f51d11ece8882dd901ba9593213",
+      "durationMs": 557
+    },
+    {
+      "id": "ev-chk-typecheck-1",
+      "checkId": "chk-typecheck",
+      "recordedAt": "2026-12-20T09:51:14.757+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx tsc -b — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "db3e24b5cddeb018e9224359357af61222bf7adb5fc6a69033119498b67f7b7a",
+      "durationMs": 8166
+    }
+  ],
+  "relevantPaths": [
+    "CHANGELOG.md",
+    "e2e/today-simplify.mjs",
+    "package-lock.json",
+    "package.json",
+    "src/app/App.tsx",
+    "src/domain/learning/selfCheck.ts",
+    "src/domain/progress/rubricTrend.ts",
+    "src/features/catalog/CatalogPage.tsx",
+    "src/features/practice/task/AttemptPhase.tsx",
+    "src/features/practice/task/CompletedView.tsx",
+    "src/features/practice/task/RubricEditor.tsx",
+    "src/features/practice/task/SelfCheckLine.tsx",
+    "src/features/today/PlacementPrompt.tsx",
+    "src/features/today/QuickSessionGroup.tsx",
+    "src/features/today/TodayPage.tsx"
+  ],
+  "relevantSpecs": [
+    "docs/PRODUCT.md",
+    "docs/RELEASE.md"
+  ],
+  "createdAt": "2026-12-19T20:49:12.686+07:00",
+  "updatedAt": "2026-12-20T09:51:49.053+07:00",
+  "decisions": [
+    {
+      "id": "d-scope-verified",
+      "text": "Phạm vi task C sau khi đối chiếu mã: E5 đúng (khối phải có 8 nút, \"Phiên nhanh\" là h2 ngang \"Nhiệm vụ hôm nay\" ở TodayPage.tsx dòng 356 và 445); E8 sửa lại (số từ đã hiện ở AttemptPhase.tsx; điểm rubric từng lượt ĐÃ được lưu trong AttemptEvidence.rubric, recentAttempts tối đa 50, nên chỉ thiếu phần hiển thị so sánh và dòng dấu hỏi); E9 đúng một phần (nút Định vị / Vượt cấp và QuickGuidePanel đã có, thiếu gợi ý lần đầu; nhận định từ vựng A2 quá dễ là chủ quan nên không đưa vào tiêu chí); E10 giới hạn ở nhãn Today, Catalog, nút bước thực hành và chú thích rubric.",
+      "rationale": "Chỉ đưa vào tiêu chí điều quan sát được trong mã; mục sai hoặc đã làm một phần được thu hẹp."
+    },
+    {
+      "id": "d-collapse-whole-card",
+      "text": "Cả thẻ \"Phiên nhanh 3–5 phút\" (tám nút) vào một <details> đóng mặc định với summary nêu số thẻ đến hạn; nút chính của nhiệm vụ là nút duy nhất ngoài nhóm.",
+      "rationale": "Người dùng cần một nút chính; summary giữ thông tin thẻ đến hạn để không mất thói quen ôn."
+    },
+    {
+      "id": "d-selfcheck-hints-only",
+      "text": "Tự kiểm chỉ hiển thị gợi ý (số từ so với minWords và maxWords, số dấu hỏi khi có phần tử question), không tự chấm rubric và không lưu nội dung bài; so sánh rubric từng lượt dùng dữ liệu đã lưu sẵn.",
+      "rationale": "Giữ thiết kế riêng tư (bài viết chỉ ở phiên) và nguyên tắc người học tự chấm."
+    },
+    {
+      "id": "d-labels-vi-first",
+      "text": "Nhãn chuyển sang tiếng Việt trước, giữ thuật ngữ gốc trong ngoặc; không đổi định danh mã, tên test, hay thuật ngữ đã có chú giải ở bảng thuật ngữ màn Tiến bộ.",
+      "rationale": "Tránh phình phạm vi; bảng thuật ngữ đã giải thích Baseline và Transfer."
+    },
+    {
+      "id": "d-release",
+      "text": "Task C là task cuối epic nên tăng version lên 2.2.0 (MINOR: thêm khả năng tương thích ngược, trường backup tùy chọn) một lần bằng `npm version 2.2.0 --no-git-tag-version` và viết một mục CHANGELOG gom cả A, B, C, kèm mục Cảnh báo hạ cấp.",
+      "rationale": "docs/RELEASE.md mục 4, 6, 10, 12; check:changelog đòi heading mới nhất khớp package.json nên A và B không phát hành."
+    },
+    {
+      "id": "d-test-changes",
+      "text": "Test cũ được phép đổi vì đặc tả đổi, và chỉ các test sau: tests/features/today/TodayPage.test.tsx và tests/features/today/newcomerSrsLabel.test.tsx (nút nằm trong nhóm thu gọn, cấp heading), tests/features/catalog/CatalogPage.test.tsx (nhãn Kỹ năng), tests/features/lesson/LessonFlow.test.tsx và các test khác tìm nút theo tên cũ (lưu baseline, sang transfer, hoàn thành transfer, lưu review, theo kết quả grep khi implement).",
+      "rationale": "Khai báo trước để thay đổi test không bị đọc thành nới lỏng; mỗi thay đổi chỉ cập nhật tên hoặc thao tác mở nhóm, không đổi kỳ vọng hành vi."
+    },
+    {
+      "id": "d-selfcheck-warn-not-block",
+      "text": "E8 là quyết định sản phẩm nhỏ đã chọn: KHÔNG chặn lưu. Khi người học chấm \"Đạt\" mọi tiêu chí trong lúc dòng tự kiểm cục bộ báo lệch, chỉ hiện cảnh báo `role=\"status\"` nói rõ lý do lệch và rằng vẫn lưu được; điểm tự chấm giữ nguyên. Nguồn lệch là dòng tự kiểm của task này (số từ so với khoảng, dấu hỏi), không phải phản hồi AI Coach của member D.",
+      "rationale": "Người học tự chấm là nguyên tắc của app; gợi ý cục bộ chỉ là heuristic nên không được quyết định thay người học. Vòng 2 thấy người học bấm Đạt đủ bốn tiêu chí dù gợi ý báo chạm 0/3 và vẫn lưu được; cảnh báo làm mâu thuẫn hiện ra mà không đổi quyền quyết định."
+    },
+    {
+      "id": "d-esc-scope",
+      "text": "Esc và tính độc quyền chỉ áp dụng cho bốn panel nằm ngay trên Today (Bộ thẻ, Tra cứu, Định vị / Vượt cấp, Cách học). Phiên ôn thẻ SRS (`SrsReviewSession`) là một màn riêng có nút Quay lại, không đóng bằng Esc.",
+      "rationale": "Esc thoát nhầm một phiên ôn đang dở làm mất trạng thái phiên; vòng 2 nêu panel Tra cứu/SRS nhưng chỉ Tra cứu thực sự là panel chồng. Ghi rõ để người dùng quyết định nếu muốn Esc cho cả SRS."
+    },
+    {
+      "id": "d-e2e-convention",
+      "text": "Check trình duyệt dùng quy ước chung của epic (xem task A): `e2e/_helpers.mjs`, cổng 5183 với `--host 127.0.0.1`, listener console.error, pageerror và 4xx/5xx, `page.clock.runFor` không `fastForward`, ảnh ở `.harnix/tmp/e2e/`. Task cuối chạy cả thư mục `e2e/` (không `--only`) để bắt hồi quy của A, B, D sau khi C đổi bố cục và nhãn; helper `openQuickGroup` mở nhóm thu gọn khi có.",
+      "rationale": "C là task đổi bố cục Today và tên nút, nên là chỗ dễ làm vỡ kịch bản của task trước."
+    },
+    {
+      "id": "d-release-all-members",
+      "text": "Mục CHANGELOG 2.2.0 gom thay đổi của cả bốn member (A mục tiêu tuần, streak, nhắc backup, nhãn retry; B STAR, tóm tắt tuần, backup `weeklySummary`; D gợi ý chấm, lỗi nhập, nhóm chủ đề, nhãn ngôn ngữ; C Today gọn, tự kiểm, định vị, nhãn) và nêu cảnh báo hạ cấp.",
+      "rationale": "Member D được thêm sau vòng dùng thử 2 nhưng chạy trước C; C vẫn là member cuối nên phát hành một lần."
+    }
+  ],
+  "residualRisks": [
+    {
+      "id": "r-details-a11y",
+      "text": "Premortem: thu gọn thành <details> làm test cũ tìm nút theo role không thấy hoặc ngược lại thấy cả khi đóng, và người dùng bàn phím mất đường tắt. Tripwire: TodayPage.test.tsx hoặc newcomerSrsLabel.test.tsx đỏ ngay sau khi đổi bố cục, hoặc axe đỏ (tests/app/axeMatrix.test.tsx). Mitigation: viết quickSessionGroup.test.tsx trước và kiểm `details.open`; summary là phần tử có thể focus. Stop: quá 5 test cũ đỏ vì cùng lý do ngoài danh sách d-test-changes thì dừng và replan.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-today-b-overlap",
+      "text": "Premortem: sửa bố cục Today làm vỡ khối Mục tiêu tuần và panel STAR của task B. Tripwire: test của B (weeklyFocus, storyBankPanel) đỏ khi chạy lại ở C. Mitigation: B nằm trong file riêng và C chỉ bọc thẻ Phiên nhanh; chạy lại test B trước khi sửa. Stop: C buộc đổi chữ hay vị trí khối của B thì quay lại replan.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-label-rename-wide",
+      "text": "Premortem: đổi tên nút thực hành vỡ nhiều test và axe vì tên nút là hợp đồng với test cũ. Tripwire: grep tên cũ trong tests cho kết quả ngoài LessonFlow.test.tsx. Mitigation: đếm trước bằng `harnix repo-map --refs` hoặc grep và cập nhật theo danh sách d-test-changes. Stop: danh sách thay đổi test vượt 6 file thì dừng, thu hẹp ac-18.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-selfcheck-privacy",
+      "text": "Premortem: tính số từ hoặc dấu hỏi kéo theo việc ghi bản nháp vào store hoặc localStorage. Tripwire: ac-13 đỏ. Mitigation: hàm selfCheck thuần nhận chuỗi từ state cục bộ của component, không gọi store. Stop: cần lưu nháp để hiển thị thì bỏ tiêu chí.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-release-gate",
+      "text": "Premortem: tăng version làm check:release hoặc check:changelog đỏ vì lock lệch hoặc thiếu heading. Tripwire: hai lệnh đó exit khác 0. Mitigation: dùng npm version rồi viết mục CHANGELOG; không sửa mục cũ (RELEASE.md mục 11). Stop: lệnh đỏ hai lần cùng thông báo thì dừng báo lỗi.",
+      "severity": "low"
+    },
+    {
+      "id": "r-e2e-environment",
+      "text": "Premortem: check chạy trình duyệt thật phụ thuộc Chrome hoặc Edge và Playwright của Harnix, và chạy cả bốn kịch bản nên lâu hơn. Tripwire: e2e-all báo không mở được trình duyệt hoặc quá thời gian mỗi kịch bản. Mitigation: kiểm `harnix tool browser text` trước; báo mức `partial` hoặc `code-only`, không coi là pass. Stop: không có trình duyệt thì dừng và hỏi người dùng.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-e2e-prior-scripts-break",
+      "text": "Premortem: đổi bố cục và nhãn ở C làm vỡ kịch bản e2e của A, B, D (nút bị thu gọn, đổi tên). Tripwire: chạy cả thư mục e2e đỏ ở kịch bản không phải today-simplify. Mitigation: helper `saveBaseline` và `openQuickGroup` đã chịu cả hai trạng thái; sửa kịch bản của task trước chỉ ở C và ghi trong báo cáo. Stop: phải đổi kỳ vọng hành vi của kịch bản trước thì replan.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-warning-noise",
+      "text": "Premortem: cảnh báo tự chấm hiện quá nhiều làm người học bỏ qua hoặc khó chịu. Tripwire: ac-27 đỏ hoặc phản hồi dùng thử. Mitigation: chỉ hiện khi chấm Đạt mọi tiêu chí và có lệch cụ thể; có thể đổi điều kiện sau. Stop: không có.",
+      "severity": "low"
+    }
+  ],
+  "completedAt": "2026-12-20T09:51:49.053+07:00"
+}

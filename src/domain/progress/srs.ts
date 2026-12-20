@@ -81,6 +81,11 @@ function mondayOfWeek(date: Date): Date {
   return copy
 }
 
+/** Monday of the local week of `date` as YYYY-MM-DD. */
+export function weekStartKey(date: Date): string {
+  return localDateKey(mondayOfWeek(date))
+}
+
 export function recordStudyDate(streak: DailyStreak, now: Date): DailyStreak {
   const todayKey = localDateKey(now)
   const mondayKey = localDateKey(mondayOfWeek(now))

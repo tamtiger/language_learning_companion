@@ -87,7 +87,7 @@ describe('CapabilityTask semantics', () => {
     const { lesson, task } = mission('workplace-issue-update-b1')
     render(<CapabilityTask lesson={lesson} task={task} />)
 
-    const save = screen.getByRole('button', { name: /lưu baseline/i })
+    const save = screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i })
     expect(save.hasAttribute('disabled')).toBe(false)
     expect(isBlocked(save)).toBe(true)
     expect(reasonOf(save)).toMatch(/viết|nháp/i)
@@ -112,11 +112,11 @@ describe('CapabilityTask semantics', () => {
     resumeAt(lesson.lessonId, 'retry')
     render(<CapabilityTask lesson={lesson} task={task} />)
 
-    const next = screen.getByRole('button', { name: /sang transfer/i })
+    const next = screen.getByRole('button', { name: /sang tình huống mới \(transfer\)/i })
     expect(reasonOf(next)).toMatch(/viết|nháp/i)
 
     await user.type(screen.getByRole('textbox'), 'Retry text in English.')
-    expect(reasonOf(screen.getByRole('button', { name: /sang transfer/i }))).toMatch(/chấm|rubric/i)
+    expect(reasonOf(screen.getByRole('button', { name: /sang tình huống mới \(transfer\)/i }))).toMatch(/chấm|rubric/i)
   })
 
   it('shows what meeting and missing each criterion look like when the rubric has anchors', async () => {

@@ -3,13 +3,20 @@ import type { LanguageCode, NativeLanguageCode } from '../../domain/language/lan
 
 export type CurriculumTrackFilter = 'all' | 'software-engineer' | 'core-80-20'
 export type TestOutLevel = 'A2' | 'B1' | 'B2'
+export type WeeklyFocus = 'general' | 'star-interview'
 
 export interface LearnerPreferences {
   targetLanguage: LanguageCode
   nativeLanguage: NativeLanguageCode
   preferredTrack: CurriculumTrackFilter
   testedOutLevels: TestOutLevel[]
+  weeklyGoalMinutes: number
+  weeklyFocus: WeeklyFocus
 }
+
+export const WEEKLY_GOAL_MIN = 30
+export const WEEKLY_GOAL_MAX = 1200
+export const DEFAULT_WEEKLY_GOAL_MINUTES = 240
 
 export const LEARNER_PREFS_STORAGE_KEY = 'language-companion-learner-prefs-v1'
 
@@ -17,19 +24,23 @@ export const DEFAULT_LEARNER_PREFERENCES: LearnerPreferences = {
   targetLanguage: 'en',
   nativeLanguage: 'vi',
   preferredTrack: 'all',
-  testedOutLevels: []
+  testedOutLevels: [],
+  weeklyGoalMinutes: DEFAULT_WEEKLY_GOAL_MINUTES,
+  weeklyFocus: 'general'
 }
 
 const LearnerPreferencesSchema = z.object({
   targetLanguage: z.enum(['en', 'ja', 'zh', 'ko', 'es', 'fr', 'de']).default('en'),
   nativeLanguage: z.enum(['vi', 'en']).default('vi'),
   preferredTrack: z.enum(['all', 'software-engineer', 'core-80-20']).default('all'),
-  testedOutLevels: z.array(z.enum(['A2', 'B1', 'B2'])).default([])
+  testedOutLevels: z.array(z.enum(['A2', 'B1', 'B2'])).default([]),
+  weeklyGoalMinutes: z.number().int().min(WEEKLY_GOAL_MIN).max(WEEKLY_GOAL_MAX).catch(DEFAULT_WEEKLY_GOAL_MINUTES).default(DEFAULT_WEEKLY_GOAL_MINUTES),
+  weeklyFocus: z.enum(['general', 'star-interview']).catch('general').default('general')
 })
 
 const memoryStore = new Map<string, string>()
 
-function getSafeLocalStorage() {
+export function getSafeLocalStorage() {
   try {
     if (typeof window !== 'undefined') {
       const candidate = window.localStorage

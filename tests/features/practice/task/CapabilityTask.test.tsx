@@ -203,14 +203,14 @@ describe('CapabilityTask session evidence', () => {
     const listenerCheck = () => screen.getByRole('group', { name: /listener check/i })
     for (const checkbox of within(listenerCheck()).getAllByRole('checkbox')) await user.click(checkbox)
     await rateAllMet(user)
-    expect(isBlocked(screen.getByRole('button', { name: /hoàn thành transfer/i }))).toBe(false)
+    expect(isBlocked(screen.getByRole('button', { name: /hoàn thành tình huống mới \(transfer\)/i }))).toBe(false)
 
     await user.click(screen.getByRole('button', { name: /làm lại/i }))
     await recordAndFinish()
 
     const currentChecklist = within(listenerCheck()).getAllByRole('checkbox') as HTMLInputElement[]
     expect(currentChecklist.every((checkbox) => checkbox.disabled && !checkbox.checked)).toBe(true)
-    expect(isBlocked(screen.getByRole('button', { name: /hoàn thành transfer/i }))).toBe(true)
+    expect(isBlocked(screen.getByRole('button', { name: /hoàn thành tình huống mới \(transfer\)/i }))).toBe(true)
   })
 
   it('shows the learner written output during self-feedback without persisting it', async () => {
@@ -219,7 +219,7 @@ describe('CapabilityTask session evidence', () => {
     render(<CapabilityTask lesson={lesson} task={task} />)
 
     await user.type(screen.getByRole('textbox'), 'Baseline output.')
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
     completeAutoChecks(lesson)
     await user.click(screen.getByRole('button', { name: /bắt đầu lượt chính/i }))
     await user.type(screen.getByRole('textbox'), 'My unique measured incident update.')
@@ -236,7 +236,7 @@ describe('CapabilityTask session evidence', () => {
 
     expect(document.activeElement).not.toBe(screen.getByRole('heading', { level: 2, name: new RegExp('^' + task.title) }))
     await user.type(screen.getByRole('textbox'), 'Baseline output.')
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: new RegExp('^' + task.title) }))
     const startMain = screen.getByRole('button', { name: /bắt đầu lượt chính/i }) as HTMLButtonElement
     expect(isBlocked(startMain)).toBe(true)
@@ -369,7 +369,7 @@ describe('CapabilityTask session evidence', () => {
     expect(screen.queryByText(/cachectl migrate --target v2/i)).toBeNull()
     expect((screen.getByRole('textbox') as HTMLTextAreaElement).disabled).toBe(false)
     await user.type(screen.getByRole('textbox'), 'Prerequisite, command, success signal and rollback from memory.')
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
     expect(screen.getByText(/reading ladder.*bước 1\/3/i)).toBeTruthy()
     expect(isBlocked(screen.getByRole('button', { name: /bắt đầu lượt chính/i }))).toBe(true)
   })
@@ -425,7 +425,7 @@ describe('CapabilityTask session evidence', () => {
       expect(isBlocked(screen.getByRole('button', { name: /tôi đã nói xong/i }))).toBe(false)
     }, { timeout: 1_500 })
     await user.click(screen.getByRole('button', { name: /tôi đã nói xong/i }))
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
     completeAutoChecks(lesson)
     await user.click(screen.getByRole('button', { name: /bắt đầu lượt chính/i }))
 
@@ -523,7 +523,7 @@ describe('CapabilityTask session evidence', () => {
     await user.click(screen.getByRole('textbox'))
     await user.paste(Array.from({ length: 80 }, (_, index) => `evidence${index}`).join(' '))
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /hoàn thành transfer/i }))
+    await user.click(screen.getByRole('button', { name: /hoàn thành tình huống mới \(transfer\)/i }))
 
     expect(screen.getByText(/transfer evidence đã được lưu/i)).toBeTruthy()
     expect(screen.queryByText(/review đã được lưu/i)).toBeNull()
@@ -546,7 +546,7 @@ describe('CapabilityTask session evidence', () => {
 
     await user.type(screen.getByRole('textbox'), 'A fresh review response using the new incident evidence.')
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /lưu review/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt ôn lại \(review\)/i }))
 
     expect(screen.getByText(/review đã được lưu/i)).toBeTruthy()
     expect(screen.queryByText(/transfer evidence đã được lưu/i)).toBeNull()
@@ -635,7 +635,7 @@ describe('CapabilityTask session evidence', () => {
     await user.click(screen.getByRole('textbox'))
     await user.paste(Array.from({ length: 80 }, (_, index) => `review${index}`).join(' '))
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /lưu review/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt ôn lại \(review\)/i }))
 
     expect(useAppStore.getState().lessonProgress[lesson.lessonId]).toMatchObject({
       status: 'in-progress',

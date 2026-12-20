@@ -102,6 +102,6 @@ describe('Today: thời gian học thật', () => {
   it('hiển thị tuần này và 7 ngày gần nhất', () => {
     useAppStore.setState({ studyLog: { [localDateKey(new Date())]: 25 } })
     render(<TodayPage onStartLesson={() => undefined} />)
-    expect(screen.getByTestId('study-minutes').textContent).toBe('Học thật: tuần này 25 phút / 7 ngày gần nhất 25 phút')
+    expect(screen.getByTestId('study-minutes').textContent).toBe('Học thật: tuần này 25/240 phút · 7 ngày gần nhất 25 phút')
   })
 })

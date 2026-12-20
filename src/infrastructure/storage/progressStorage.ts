@@ -282,8 +282,22 @@ export const ProgressEnvelopeSchema = z.object({
   interviewMocks: InterviewMocksSchema.default([])
 }).strict()
 
+const WeekStartSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).refine((value) => {
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+}, 'weekStart must be a real calendar date')
+
+/** Optional, informational summary of the current week; never read back into the app state. */
+export const WeeklySummarySchema = z.object({
+  weekStart: WeekStartSchema,
+  studyMinutes: z.number().int().nonnegative(),
+  starStories: z.number().int().nonnegative()
+}).strict()
+
 export const ProgressBackupSchema = ProgressEnvelopeSchema.extend({
-  exportedAt: z.string().datetime()
+  exportedAt: z.string().datetime(),
+  weeklySummary: WeeklySummarySchema.optional()
 }).strict()
 
 export type ProgressEnvelope = z.infer<typeof ProgressEnvelopeSchema>
@@ -444,9 +458,10 @@ export function migrateProgressEnvelope(input: unknown): EnvelopeMigrationResult
 
 export function createBackup(
   envelope: ProgressEnvelope,
-  exportedAt = new Date().toISOString()
+  exportedAt = new Date().toISOString(),
+  weeklySummary?: z.infer<typeof WeeklySummarySchema>
 ): ProgressBackup {
-  return ProgressBackupSchema.parse({ ...envelope, exportedAt })
+  return ProgressBackupSchema.parse({ ...envelope, exportedAt, ...(weeklySummary ? { weeklySummary } : {}) })
 }
 
 export function serializeBackup(backup: ProgressBackup): string {
@@ -480,12 +495,13 @@ export function parseBackup(input: unknown): BackupParseResult {
       return { success: false, error: formatZodError(backupResult.error) }
     }
 
-    const { exportedAt, ...envelope } = backupResult.data
+    const { exportedAt, ...rest } = backupResult.data
+    const { weeklySummary, ...envelope } = rest as typeof rest & { weeklySummary?: z.infer<typeof WeeklySummarySchema> }
     const migrated = migrateProgressEnvelope(envelope)
     if (!migrated.success) return migrated
     return {
       success: true,
-      data: ProgressBackupSchema.parse({ ...migrated.data, exportedAt })
+      data: ProgressBackupSchema.parse({ ...migrated.data, exportedAt, ...(weeklySummary ? { weeklySummary } : {}) })
     }
   } catch (error) {
     return { success: false, error: error instanceof Error ? error.message : String(error) }

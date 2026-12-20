@@ -1,0 +1,577 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261219-223129-coach-import-labels-polish",
+  "title": "Gợi ý chấm, lỗi nhập backup, ô chọn chủ đề và nhãn Cài đặt dễ hiểu",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Sửa gợi ý chấm cục bộ so khớp sai theo nhãn, bỏ câu tự thêm vào bản viết lại, đổi lỗi nhập backup sang tiếng Việt, gom ô chọn chủ đề Phản xạ theo loại bài và làm nhãn Cài đặt ngôn ngữ dễ hiểu",
+  "nonGoals": [],
+  "epicId": "20261219-204909-weekly-goal-star-prep",
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Với bài viết A2 hỏi đồng nghiệp (`requiredElements`: \"problem\", \"what I tried\", \"one question\") và bản nháp \"Hello Mai, my build fails because the config file is missing. The error says app/config.json was not found. I ran npm install and npm start again, but nothing changed. Where can I find a template for the config file?\", `buildOfflineCoachFeedback(...).goalAssessment` bắt đầu bằng \"Đã phủ 3/3\" dù bản nháp không chứa nguyên văn các chữ \"problem\", \"tried\" hay \"question\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-coach-feedback-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Với cùng bài, bản nháp \"My build fails because app/config.json is missing.\" (không có dấu hỏi, không nêu việc đã thử) cho `goalAssessment` chứa \"Đã chạm 1/3\" và liệt kê \"what I tried\" và \"one question\" trong phần cần bổ sung.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-coach-feedback-1"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Phần tử yêu cầu không thuộc ba khái niệm trên (ví dụ \"deadline\") vẫn được so khớp theo chữ như trước: bản nháp có chữ \"deadline\" tính là phủ, bản nháp không có tính là thiếu; test cũ `tests/domain/learning/aiCoachFeedback.test.ts` giữ nguyên và vẫn xanh.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-coach-feedback-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "`personalizedRewrite` của gợi ý cục bộ chỉ gồm nội dung của người học sau khi sửa lỗi theo quy tắc và không còn chứa câu \"Next, I will keep the team updated\"; với bản nháp \"Yesterday I fix the login bug\" kết quả bằng \"Yesterday I resolved the login bug.\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-coach-feedback-1"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Trong Cài đặt, chọn file không phải JSON hiện thông báo tiếng Việt chứa \"không phải JSON hợp lệ\" và không chứa \"Unexpected token\"; dữ liệu hiện tại giữ nguyên.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-errors-2"
+      ]
+    },
+    {
+      "id": "ac-6",
+      "text": "Trong Cài đặt, chọn backup có `storageVersion` không được hỗ trợ (ví dụ 2) hiện thông báo tiếng Việt nêu đúng số phiên bản đó và không chứa \"Unsupported storage version\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-errors-2"
+      ]
+    },
+    {
+      "id": "ac-7",
+      "text": "Trong Cài đặt, chọn backup có khóa lạ (`foo`) hoặc sai kiểu (`weeklySummary.studyMinutes` là chữ) hiện thông báo tiếng Việt nêu tên khóa hoặc đường dẫn đó và không chứa \"Unrecognized key\", \"Expected\" hay \"Required\"; dữ liệu hiện tại giữ nguyên.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-errors-2"
+      ]
+    },
+    {
+      "id": "ac-8",
+      "text": "Ô \"Chọn chủ đề luyện phản xạ\" gom lựa chọn bằng `<optgroup>`: nhóm \"Bài nói có luyện cụm\" chứa đúng các chủ đề của bài nói có `learningLoop`, nhóm \"Bài khác (luyện theo cụm ngôn ngữ)\" chứa phần còn lại; tổng số `<option>` bằng `buildFluencyPrompts(lessons).length`; chọn một mục ở nhóm thứ hai vẫn đổi chủ đề đang luyện.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-fluency-groups-3"
+      ]
+    },
+    {
+      "id": "ac-9",
+      "text": "Trong Cài đặt, nhãn nhìn thấy của hai ô ngôn ngữ là \"Ngôn ngữ đang học\" và \"Ngôn ngữ hướng dẫn\", không còn chứa chuỗi \"targetLanguage\" hay \"nativeLanguage\".",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-language-labels-1"
+      ]
+    },
+    {
+      "id": "ac-10",
+      "text": "Trong ô \"Ngôn ngữ đang học\", mọi ngôn ngữ ngoài tiếng Anh có hậu tố \"(chưa có bài học)\" và thuộc tính `disabled`, tiếng Anh chọn được; khi preference đã lưu khác tiếng Anh thì mục đó vẫn hiển thị là đang chọn và preference không bị đổi.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-language-labels-1"
+      ]
+    },
+    {
+      "id": "ac-11",
+      "text": "Chạy thật trên trình duyệt (cổng 5183, localStorage trống): Cài đặt không còn chữ \"targetLanguage\" và \"nativeLanguage\"; chọn file không phải JSON hiện lỗi tiếng Việt không có \"Unexpected token\"; chọn backup có khóa lạ hiện lỗi nêu tên khóa; ô chọn chủ đề Phản xạ có `<optgroup>`; suốt luồng không có `console.error`, không có `pageerror` và không có response 4xx hay 5xx.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-exercise-ui-4"
+      ]
+    },
+    {
+      "id": "ac-12",
+      "text": "Sau khi hoàn tất, `npx vitest run tests/conventions`, `npm run test`, `npm run lint` và `npx tsc -b` đều kết thúc với exit code 0, và không có test cũ nào bị đổi.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-conventions-4",
+        "ev-chk-lint-1",
+        "ev-chk-typecheck-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-10",
+        "ac-11",
+        "ac-12",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6",
+        "ac-7",
+        "ac-8",
+        "ac-9"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-coach-feedback",
+      "description": "Gợi ý chấm cục bộ so khớp theo khái niệm và bản viết lại không thêm câu",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/domain/learning/**",
+        "tests/domain/learning/aiCoachFeedback.test.ts",
+        "tests/domain/learning/aiCoachMatching.test.ts"
+      ],
+      "command": "npx vitest run tests/domain/learning/aiCoachMatching.test.ts tests/domain/learning/aiCoachFeedback.test.ts"
+    },
+    {
+      "id": "chk-backup-errors",
+      "description": "Lỗi nhập backup hiển thị tiếng Việt, nêu tên khóa",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-5",
+        "ac-6",
+        "ac-7"
+      ],
+      "inputs": [
+        "src/features/settings/**",
+        "src/infrastructure/storage/**",
+        "tests/features/settings/backupErrorMessages.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/settings/backupErrorMessages.test.tsx"
+    },
+    {
+      "id": "chk-fluency-groups",
+      "description": "Ô chọn chủ đề Phản xạ gom theo optgroup",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-8"
+      ],
+      "inputs": [
+        "src/domain/learning/fluency.ts",
+        "src/features/practice/fluency/**",
+        "tests/features/practice/fluency/promptGroups.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/practice/fluency/promptGroups.test.tsx"
+    },
+    {
+      "id": "chk-language-labels",
+      "description": "Nhãn và lựa chọn ngôn ngữ trong Cài đặt",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-10",
+        "ac-9"
+      ],
+      "inputs": [
+        "src/features/settings/**",
+        "tests/features/settings/languageLabels.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/settings/languageLabels.test.tsx"
+    },
+    {
+      "id": "chk-exercise-ui",
+      "description": "Chạy thật trên trình duyệt (with-server cổng 5183 và e2e-all, script import-labels): luồng chính, một biên, một lỗi, không console.error, pageerror hay 4xx/5xx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-11"
+      ],
+      "inputs": [
+        "content/**",
+        "e2e/**",
+        "package.json",
+        "src/**",
+        "vite.config.ts"
+      ],
+      "command": "harnix tool with-server --server \"npm run dev -- --port 5183 --strictPort --host 127.0.0.1\" --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only import-labels"
+    },
+    {
+      "id": "chk-conventions",
+      "description": "Test quy ước dự án (store selector, hygiene, cấu trúc file) chạy hẹp trước khi chạy cả bộ",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-12"
+      ],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "tests/conventions/**"
+      ],
+      "command": "npx vitest run tests/conventions"
+    },
+    {
+      "id": "chk-lint",
+      "description": "Lint chỉ đọc (oxlint) từ verify-plan",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-12"
+      ],
+      "inputs": [
+        "e2e/**",
+        "package.json",
+        "src/**",
+        "tests/**"
+      ],
+      "command": "npm run lint"
+    },
+    {
+      "id": "chk-typecheck",
+      "description": "Typecheck (tsc -b, noEmit) vì vitest không kiểm kiểu",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-12"
+      ],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.app.json",
+        "tsconfig.json",
+        "tsconfig.node.json"
+      ],
+      "command": "npx tsc -b"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-coach-feedback-1",
+      "checkId": "chk-coach-feedback",
+      "recordedAt": "2026-12-20T09:06:53.093+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/aiCoachMatching.test.ts tests/domain/learning/aiCoachFeedback.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "413eab3c36221f2cf670a301b4f9d50b612f4c2cfbf7e8c949df30c5be38df96",
+      "durationMs": 4524
+    },
+    {
+      "id": "ev-chk-backup-errors-1",
+      "checkId": "chk-backup-errors",
+      "recordedAt": "2026-12-20T09:08:07.895+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings/backupErrorMessages.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a4f2a32d13bf5311c661b7ba515276367fb32bcabd8e8c490af9ba08f32cd43a",
+      "durationMs": 6798
+    },
+    {
+      "id": "ev-chk-fluency-groups-1",
+      "checkId": "chk-fluency-groups",
+      "recordedAt": "2026-12-20T09:09:04.350+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/fluency/promptGroups.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ba188c91275210813d4664d7cbe4ac0093be350e2f442cef18a6457e9d28c81f",
+      "durationMs": 6753
+    },
+    {
+      "id": "ev-chk-language-labels-1",
+      "checkId": "chk-language-labels",
+      "recordedAt": "2026-12-20T09:10:11.649+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings/languageLabels.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "327ce1bb90b9b8729f7ee52cb65c2dfd57e00127b4aa744cff65f684edfd78b2",
+      "durationMs": 6597
+    },
+    {
+      "id": "ev-chk-exercise-ui-1",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T09:10:31.559+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only import-labels — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "3f84ca645e20bc53e7b076436b2ccad0fde94c6b5de33812d1ad714dd5df5821",
+      "durationMs": 6497
+    },
+    {
+      "id": "ev-chk-backup-errors-2",
+      "checkId": "chk-backup-errors",
+      "recordedAt": "2026-12-20T09:11:01.197+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings/backupErrorMessages.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "18cd684f9bff98e27628d8a661831a96bdc17fc30e915a6405512c87f92f2fc1",
+      "durationMs": 7132
+    },
+    {
+      "id": "ev-chk-conventions-1",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T09:11:07.353+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "2e426671539c3f7a6374c57fa95b8d2aea901bf1ae34fc6af7a8ea7d43b519a9",
+      "durationMs": 5887
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-20T09:13:44.124+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npm test — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "1feba598ce3b8abb37b1daa8fe0f3ec18fcdd4b8b0f1ffeba0bd1af27aa988e7",
+      "durationMs": 156290
+    },
+    {
+      "id": "ev-chk-conventions-2",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T09:15:00.176+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4a85a0b37ef9533ccf79f0e355c3d19ad1e223e888e2a59110b65f4c6a5ed480",
+      "durationMs": 5956
+    },
+    {
+      "id": "ev-chk-exercise-ui-2",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T09:15:06.147+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only import-labels — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ec618e6ecc67f8ddeba7bb9a8b910a58f161d5a044d9b8410b31552258c65767",
+      "durationMs": 5589
+    },
+    {
+      "id": "ev-chk-fluency-groups-2",
+      "checkId": "chk-fluency-groups",
+      "recordedAt": "2026-12-20T09:15:13.264+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/fluency/promptGroups.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "802b7336e490be49f82acfd589c0144ff94694abaa1bdf0cb3f20246bd38f25d",
+      "durationMs": 6852
+    },
+    {
+      "id": "ev-check-suite-2",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-20T09:17:51.068+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npm test — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "c159df6b003c92f5912aa60741674c8f1fbba95e43e8873f77d5da4560ddb7d3",
+      "durationMs": 157413
+    },
+    {
+      "id": "ev-chk-exercise-ui-3",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T09:19:12.055+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only import-labels — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "eaf401467b1a6b920230ae83d61325c8639098cf1764fff783ae927d13a20661",
+      "durationMs": 5606
+    },
+    {
+      "id": "ev-chk-conventions-3",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T09:19:18.336+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npx vitest run tests/conventions — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "ade107bc0b1e4281f80de9b6da7c9f45daa8067df36be4b5d4ce9c1c7e40acfc",
+      "durationMs": 5942
+    },
+    {
+      "id": "ev-chk-exercise-ui-4",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T09:21:44.348+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only import-labels — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "72a138e9e5434c83ed9910361d58c9a6b7784dbf322efd756cc5ef5872ca48c6",
+      "durationMs": 5797
+    },
+    {
+      "id": "ev-chk-conventions-4",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T09:21:51.323+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "2c40a087ad536d4e495ac5145de6100d820f13a7a58f25b33435123bb864b7be",
+      "durationMs": 6605
+    },
+    {
+      "id": "ev-chk-fluency-groups-3",
+      "checkId": "chk-fluency-groups",
+      "recordedAt": "2026-12-20T09:21:58.517+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/fluency/promptGroups.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "c80301ce95c33f7279f313c4fec6536c82ec19259e77c5391da7635e4c644771",
+      "durationMs": 6952
+    },
+    {
+      "id": "ev-check-suite-3",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-20T09:25:01.527+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "93055ac05c824ff007e16853d371dc715c67ec34a2c834dde80deeda7b9e869f",
+      "durationMs": 182584
+    },
+    {
+      "id": "ev-chk-lint-1",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-20T09:25:02.637+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "f69fcb679697335c1278c82093c431cfca83901ef11babda83927e119cc1e1fe",
+      "durationMs": 642
+    },
+    {
+      "id": "ev-chk-typecheck-1",
+      "checkId": "chk-typecheck",
+      "recordedAt": "2026-12-20T09:25:11.522+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx tsc -b — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "c7eac4879bca3bfee56a12b72180f5a1a40934299cfb394a707051d7db097cd0",
+      "durationMs": 8438
+    }
+  ],
+  "relevantPaths": [
+    "e2e/_helpers.mjs",
+    "e2e/import-labels.mjs",
+    "src/domain/learning/aiCoachFeedback.ts",
+    "src/features/practice/fluency/FluencyDrillSession.tsx",
+    "src/features/settings/LanguageSettings.tsx",
+    "src/features/settings/Settings.tsx",
+    "src/features/settings/backupErrorMessages.ts"
+  ],
+  "relevantSpecs": [],
+  "createdAt": "2026-12-19T22:31:29.557+07:00",
+  "updatedAt": "2026-12-20T09:25:27.910+07:00",
+  "decisions": [
+    {
+      "id": "d-scope-verified",
+      "text": "Phạm vi member D sau khi đối chiếu mã vòng dùng thử 2: N1 đúng (`aiCoachFeedback.ts` dòng 124-127 so khớp chữ trong nhãn requiredElements với bản nháp, nên \"what I tried\" và \"one question\" không bao giờ khớp văn bản tự nhiên); N2 đúng (dòng 68 luôn nối câu \"Next, I will keep the team updated…\"); N3 đúng (`Settings.tsx` dòng 90 nối nguyên `result.error` của zod); N6 đúng (`FluencyDrillSession.tsx` liệt kê mọi bài có performanceTask trong một ô chọn); N8 đúng (`Settings.tsx` dòng 295-330 hiện `(targetLanguage)` và `(nativeLanguage)`, ô ngôn ngữ đang học liệt kê toàn bộ LANGUAGE_PROFILES).",
+      "rationale": "Chỉ đưa vào tiêu chí điều đã đọc thấy trong mã."
+    },
+    {
+      "id": "d-coach-concepts",
+      "text": "So khớp phần tử yêu cầu theo khái niệm: bảng gợi ý chữ cho ba khái niệm của bài hỏi đồng nghiệp (vấn đề: error, fail, missing, not found, issue, bug, problem; việc đã thử: tried, ran, restarted, again, checked; câu hỏi: có dấu \"?\" hoặc cụm can/could you, where can I) và phần tử khác so theo chữ như cũ.",
+      "rationale": "Giữ hành vi cũ cho mọi phần tử chưa có khái niệm, chỉ sửa chỗ so khớp nhãn sai."
+    },
+    {
+      "id": "d-rewrite-no-invention",
+      "text": "Bản viết lại cục bộ không thêm câu mới; chỉ sửa theo quy tắc và thêm dấu chấm cuối nếu thiếu.",
+      "rationale": "Mô tả giao diện là \"bản viết lại từ ý của bạn\", nên không được thêm ý người học chưa nói."
+    },
+    {
+      "id": "d-error-layer",
+      "text": "Việt hóa lỗi nhập ở tầng giao diện bằng hàm thuần `describeBackupError` trong `src/features/settings/backupErrorMessages.ts`; `parseBackup` và chuỗi lỗi gốc của lớp lưu trữ giữ nguyên (tiêu chí của task B vẫn kiểm đường dẫn `weeklySummary` ở lớp lưu trữ).",
+      "rationale": "Không đụng lớp lưu trữ và không phá test của B; vẫn nêu tên khóa để người học biết sai ở đâu."
+    },
+    {
+      "id": "d-language-options",
+      "text": "Ngôn ngữ ngoài tiếng Anh trong ô \"Ngôn ngữ đang học\" bị `disabled` kèm \"(chưa có bài học)\" thay vì bị xóa; ô \"Ngôn ngữ hướng dẫn\" giữ nguyên (chỉ bỏ tên trường kỹ thuật).",
+      "rationale": "Giữ tương thích dữ liệu đã lưu và cấu hình đa ngôn ngữ trong mã, nhưng không mời người học chọn thứ chưa có nội dung. Là quyết định sản phẩm nhỏ, đảo ngược được."
+    },
+    {
+      "id": "d-fluency-groups",
+      "text": "Ô chọn chủ đề Phản xạ chỉ đổi cách trình bày (optgroup); `buildFluencyPrompts` và thứ tự prompt không đổi.",
+      "rationale": "Tránh phá `tests/domain/learning/fluency.test.ts` và dữ liệu phiên."
+    },
+    {
+      "id": "d-no-release",
+      "text": "Member D không đổi version và không sửa CHANGELOG; task C (member cuối) phát hành 2.2.0 một lần và gom thay đổi của A, B, D, C.",
+      "rationale": "docs/RELEASE.md: một lần phát hành mỗi epic."
+    }
+  ],
+  "residualRisks": [
+    {
+      "id": "r-coach-concept-false-positive",
+      "text": "Premortem: bảng khái niệm làm bản nháp thiếu ý vẫn được tính phủ (ví dụ \"again\" xuất hiện trong câu không nói việc đã thử). Tripwire: ac-2 đỏ hoặc phản hồi dùng thử báo 3/3 cho bản nháp thiếu. Mitigation: bảng chữ gợi ý hẹp, test có ca thiếu từng ý. Stop: hai ca thiếu ý bị tính phủ thì thu hẹp bảng.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-settings-file-size",
+      "text": "Premortem: Settings.tsx vượt giới hạn dòng khi thêm thông báo lỗi và nhãn. Tripwire: tests/conventions đỏ về cỡ file. Mitigation: tách `LanguageSettings.tsx` và `backupErrorMessages.ts`. Stop: vẫn vượt thì tách thêm, không nới giới hạn.",
+      "severity": "low"
+    },
+    {
+      "id": "r-e2e-environment",
+      "text": "Premortem: check chạy trình duyệt thật phụ thuộc Chrome hoặc Edge và Playwright của Harnix trên máy. Tripwire: e2e-all báo không mở được trình duyệt. Mitigation: ghi mức `partial` hoặc `code-only` trong báo cáo, không coi là pass. Stop: không có trình duyệt thì dừng và hỏi người dùng.",
+      "severity": "medium"
+    }
+  ],
+  "completedAt": "2026-12-20T09:25:27.910+07:00"
+}

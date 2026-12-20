@@ -1,8 +1,10 @@
+import { formatRubricTrend, summarizeRubricByPhase } from '../../../domain/progress/rubricTrend'
 import { formatCompletionReason } from './taskConstants'
 import type { TaskContext } from './taskContext'
 
 export function CompletedView({ ctx }: { ctx: TaskContext }) {
-  const { lesson, task, confirmingRepeat, setConfirmingRepeat, completionAssessment, completionKind, taskTitleRef, beginRepeat } = ctx
+  const { lesson, task, progress, confirmingRepeat, setConfirmingRepeat, completionAssessment, completionKind, taskTitleRef, beginRepeat } = ctx
+  const trend = formatRubricTrend(summarizeRubricByPhase(progress?.recentAttempts ?? [], task.id))
   return (
     <section aria-labelledby="mission-complete-title" className="rounded-2xl border border-green-500/30 bg-green-500/10 p-8 text-center">
       <h2 ref={taskTitleRef} tabIndex={-1} id="mission-complete-title" className="text-2xl font-black">Mission hoàn thành</h2>
@@ -13,6 +15,7 @@ export function CompletedView({ ctx }: { ctx: TaskContext }) {
             ? 'Review đã được lưu. Lịch ôn tiếp theo đã được cập nhật theo review policy của bài học.'
             : 'Mission này đã hoàn tất. Bạn có thể luyện lại để bắt đầu một vòng mới mà vẫn giữ lịch sử luyện tập.'}
       </p>
+      {trend && <p className="mt-3 text-sm text-zinc-200">Rubric theo lượt: {trend}</p>}
       {completionKind === 'review' && completionAssessment && (
         <p role="status" aria-label="Kết quả review" className={`mt-4 rounded-xl p-4 text-sm ${completionAssessment.qualifies ? 'bg-green-500/10 text-green-200' : 'bg-amber-500/10 text-amber-200'}`}>
           {completionAssessment.qualifies

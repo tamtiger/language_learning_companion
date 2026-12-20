@@ -49,12 +49,12 @@ describe('CatalogPage learning feature discovery', () => {
     const user = userEvent.setup()
     render(<CatalogPage onStartLesson={() => undefined} />)
 
-    await user.selectOptions(screen.getByLabelText('Capability'), 'international-interview')
+    await user.selectOptions(screen.getByLabelText('Kỹ năng'), 'international-interview')
     await user.selectOptions(screen.getByLabelText('CEFR'), 'C1')
     expect(screen.getByRole('status').textContent).toMatch(/không có bài học phù hợp/i)
 
     await user.click(screen.getByRole('button', { name: /xóa bộ lọc/i }))
-    expect((screen.getByLabelText('Capability') as HTMLSelectElement).value).toBe('all')
+    expect((screen.getByLabelText('Kỹ năng') as HTMLSelectElement).value).toBe('all')
     expect((screen.getByLabelText('CEFR') as HTMLSelectElement).value).toBe('all')
     expect(screen.queryByRole('status')).toBeNull()
     expect(screen.getByRole('button', { name: /write an evidence-safe incident update/i })).toBeTruthy()

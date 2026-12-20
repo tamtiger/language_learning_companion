@@ -62,6 +62,14 @@ import {
   type ProgressEnvelope
 } from '../../infrastructure/storage/progressStorage'
 import { withLegacyKey } from '../../infrastructure/storage/legacyKey'
+import {
+  clearStarStoryTexts,
+  loadStarStoryTexts,
+  saveStarStoryTexts,
+  type StarStoryTexts
+} from '../../infrastructure/storage/starStoryText'
+import { buildWeeklySummary } from '../../domain/progress/weeklySummary'
+import { checkStarStoryInput, type StarStoryInput } from '../../domain/progress/starStories'
 import { clearByokApiKey } from '../../infrastructure/ai/aiCoachConfig'
 
 const catalog = getBundledCatalog()
@@ -98,6 +106,20 @@ const storageSelection = selectStorage(typeof window === 'undefined' ? undefined
 /** The key carries the data version so a future format change picks a new key; v3 is the key used before. */
 const PERSIST_KEY = 'language-learning-companion-storage-v6'
 const LEGACY_PERSIST_KEY = 'language-learning-companion-storage-v3'
+
+function newStoryId(): string {
+  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `story-${Date.now()}`
+}
+
+/** After an import, keeps the saved STAR text of stories that still exist and drops the rest. */
+function keepTextsOf(storyBank: readonly { id: string }[]): StarStoryTexts {
+  const ids = new Set(storyBank.map((story) => story.id))
+  const kept = Object.fromEntries(Object.entries(loadStarStoryTexts()).filter(([id]) => ids.has(id)))
+  saveStarStoryTexts(kept)
+  return kept
+}
 
 export type PersistenceStatus = 'ok' | 'memory-only' | 'quarantined' | 'write-failed'
 
@@ -160,6 +182,9 @@ export interface AppState {
   /** Stories the learner can tell in interviews: short labels and competencies only. */
   storyBank: StoryEntry[]
   addStory: (story: StoryInput) => string | null
+  /** Learner-written STAR text, kept outside the persisted state and every backup. */
+  starTexts: StarStoryTexts
+  saveStarStory: (input: StarStoryInput) => { ok: true; id: string } | { ok: false; reason: string }
   updateStory: (id: string, patch: Partial<StoryInput>) => boolean
   removeStory: (id: string) => void
   markStoryPracticed: (id: string) => void
@@ -339,8 +364,9 @@ export function migratePersistedAppState(
 }
 
 export function createCapabilityBackup(
-  source: Pick<AppState, 'theme' | 'lessonProgress' | 'storyBank' | 'srsProgress' | 'savedCardIds' | 'customDecks' | 'dailyStreak' | 'studyLog' | 'interviewMocks'>,
-  exportedAt = new Date().toISOString()
+  source: Pick<AppState, 'theme' | 'lessonProgress' | 'storyBank' | 'srsProgress' | 'savedCardIds' | 'customDecks' | 'dailyStreak' | 'studyLog' | 'interviewMocks'> & Partial<Pick<AppState, 'starTexts'>>,
+  exportedAt = new Date().toISOString(),
+  now = new Date()
 ): ProgressBackup {
   const lessonProgress = Object.fromEntries(
     Object.entries(source.lessonProgress).map(([lessonId, progress]) => [
@@ -365,7 +391,7 @@ export function createCapabilityBackup(
     dailyStreak: source.dailyStreak,
     studyLog: source.studyLog,
     interviewMocks: source.interviewMocks
-  }, exportedAt)
+  }, exportedAt, buildWeeklySummary(source.studyLog, source.storyBank, source.starTexts ?? {}, now))
 }
 
 export const parseCapabilityBackup = parseBackup
@@ -387,6 +413,7 @@ export const useAppStore = create<AppState>()(
       learnerPreferences: loadLearnerPreferences(),
       lessonProgress: {},
       storyBank: [],
+      starTexts: loadStarStoryTexts(),
       srsProgress: {},
       savedCardIds: [],
       customDecks: [],
@@ -531,7 +558,10 @@ export const useAppStore = create<AppState>()(
               activePhase: preserveActiveCycle ? current.activePhase : null
             }
           }
-          return { lessonProgress: { ...state.lessonProgress, [attempt.lessonId]: next } }
+          return {
+            lessonProgress: { ...state.lessonProgress, [attempt.lessonId]: next },
+            dailyStreak: recordStudyDate(state.dailyStreak, attemptedAt)
+          }
         })
         return assessment
       },
@@ -550,7 +580,27 @@ export const useAppStore = create<AppState>()(
         set({ storyBank: result.stories })
         return true
       },
-      removeStory: (id) => set((state) => ({ storyBank: removeStoryEntry(state.storyBank, id) })),
+      saveStarStory: (input) => {
+        const checked = checkStarStoryInput(input)
+        if (!checked.ok) return checked
+        const state = get()
+        const existing = input.id !== undefined && state.storyBank.some((story) => story.id === input.id)
+        const id = existing && input.id !== undefined ? input.id : newStoryId()
+        const bankInput = { label: checked.label, competencyIds: [checked.competency] }
+        const result = existing
+          ? updateStoryEntry(state.storyBank, id, bankInput)
+          : addStoryEntry(state.storyBank, bankInput, new Date(), id)
+        if (!result.ok) return result
+        const starTexts = { ...state.starTexts, [id]: checked.parts }
+        if (!saveStarStoryTexts(starTexts)) return { ok: false, reason: 'Trình duyệt không cho lưu văn bản STAR; chưa có gì được thay đổi.' }
+        set({ storyBank: result.stories, starTexts })
+        return { ok: true, id }
+      },
+      removeStory: (id) => set((state) => {
+        const { [id]: _removed, ...starTexts } = state.starTexts
+        saveStarStoryTexts(starTexts)
+        return { storyBank: removeStoryEntry(state.storyBank, id), starTexts }
+      }),
       markStoryPracticed: (id) => set((state) => ({ storyBank: markStoryPracticedEntry(state.storyBank, id, new Date()) })),
       toggleSavedCard: (cardId) => set((state) => {
         const exists = state.savedCardIds.includes(cardId)
@@ -658,10 +708,11 @@ export const useAppStore = create<AppState>()(
       })),
       addStudyMinutes: (minutes, now = new Date()) => set((state) => {
         const studyLog = addStudyMinutesToLog(state.studyLog, minutes, now)
-        return studyLog === state.studyLog ? state : { studyLog }
+        return studyLog === state.studyLog ? state : { studyLog, dailyStreak: recordStudyDate(state.dailyStreak, now) }
       }),
       recordInterviewMock: (entry) => set((state) => ({
-        interviewMocks: appendInterviewMock(state.interviewMocks, entry)
+        interviewMocks: appendInterviewMock(state.interviewMocks, entry),
+        dailyStreak: recordStudyDate(state.dailyStreak, new Date(entry.at))
       })),
       restoreEnvelope: (envelope) => {
         allowPersistenceRecovery()
@@ -669,6 +720,7 @@ export const useAppStore = create<AppState>()(
           theme: envelope.settings.theme,
           lessonProgress: envelope.lessonProgress,
           storyBank: envelope.storyBank,
+          starTexts: keepTextsOf(envelope.storyBank),
           srsProgress: envelope.srsProgress,
           savedCardIds: envelope.savedCardIds,
           customDecks: envelope.customDecks,
@@ -708,12 +760,14 @@ export const useAppStore = create<AppState>()(
         allowPersistenceRecovery()
         clearByokApiKey()
         resetLearnerPreferences()
+        clearStarStoryTexts()
         set({
           currentCefrLevel: null,
           activeLessonId: null,
           learnerPreferences: loadLearnerPreferences(),
           lessonProgress: {},
           storyBank: [],
+          starTexts: {},
           srsProgress: {},
           savedCardIds: [],
           customDecks: [],

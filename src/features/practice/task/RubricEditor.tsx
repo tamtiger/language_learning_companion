@@ -11,7 +11,7 @@ export function RubricEditor({ task, answers, setAnswers }: {
   const groupId = useId()
   return (
     <fieldset className="space-y-4">
-      <legend className="text-lg font-bold">Self-rubric</legend>
+      <legend className="text-lg font-bold">Tự chấm theo tiêu chí (self-rubric)</legend>
       {task.rubric.map((item) => (
         <div key={item.id} role="group" aria-labelledby={`${groupId}-${item.id}`} className="rounded-xl border border-zinc-700 p-4">
           <p id={`${groupId}-${item.id}`} className="font-semibold">{item.label}</p>

@@ -1,11 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Bot, CheckCircle2, Download, Globe2, HardDrive, ShieldAlert, Trash2, Upload } from 'lucide-react'
-import {
-  LANGUAGE_PROFILES,
-  getLanguageProfile,
-  type LanguageCode,
-  type NativeLanguageCode
-} from '../../domain/language/languageConfig'
+import { Bot, CheckCircle2, Download, HardDrive, ShieldAlert, Trash2, Upload } from 'lucide-react'
+import { LanguageSettings } from './LanguageSettings'
+import { WeeklyGoalField } from './WeeklyGoalField'
+import { describeBackupError } from './backupErrorMessages'
+import { buildWeeklySummary } from '../../domain/progress/weeklySummary'
 import { createCapabilityBackup, parseCapabilityBackup, useAppStore } from '../../shared/hooks/useAppStore'
 import type { ProgressEnvelope } from '../../infrastructure/storage/progressStorage'
 import {
@@ -32,8 +30,10 @@ export function Settings() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [persistState, setPersistState] = useState<PersistState | null>(null)
   const [lastExportedAt, setLastExported] = useState(() => getLastExportedAt())
-  const learnerPreferences = useAppStore((state) => state.learnerPreferences)
-  const updateLearnerPreferences = useAppStore((state) => state.updateLearnerPreferences)
+  const studyLog = useAppStore((state) => state.studyLog)
+  const storyBank = useAppStore((state) => state.storyBank)
+  const starTexts = useAppStore((state) => state.starTexts)
+  const summary = buildWeeklySummary(studyLog, storyBank, starTexts, new Date())
 
   const initialCoach = loadAiCoachConfig()
   const [coachMode, setCoachMode] = useState<AiCoachMode>(initialCoach.mode)
@@ -41,7 +41,6 @@ export function Settings() {
   const [coachModel, setCoachModel] = useState(initialCoach.model)
   const [byokKey, setByokKey] = useState(() => loadByokApiKey())
   const [coachStatus, setCoachStatus] = useState<string | null>(null)
-  const activeProfile = getLanguageProfile(learnerPreferences.targetLanguage, learnerPreferences.nativeLanguage)
   const readGeneration = useRef(0)
   const messageRef = useRef<HTMLDivElement>(null)
   const confirmImportRef = useRef<HTMLButtonElement>(null)
@@ -87,10 +86,10 @@ export function Settings() {
       const result = parseCapabilityBackup(reader.result)
       if (!result.success) {
         setPending(null)
-        setMessage(`Backup không hợp lệ hoặc không thuộc version được hỗ trợ; dữ liệu hiện tại được giữ nguyên. ${result.error}`)
+        setMessage(`Backup không hợp lệ hoặc không thuộc version được hỗ trợ; dữ liệu hiện tại được giữ nguyên. ${describeBackupError(result.error)}`)
         return
       }
-      const { exportedAt: _exportedAt, ...envelope } = result.data
+      const { exportedAt: _exportedAt, weeklySummary: _weeklySummary, ...envelope } = result.data
       setPending({
         envelope,
         fileName: file.name
@@ -149,6 +148,8 @@ export function Settings() {
       </div>
       {message && <div ref={messageRef} tabIndex={-1} role="status" className="rounded-xl border border-purple-500/30 bg-purple-500/10 p-4 text-sm">{message}</div>}
 
+      <WeeklyGoalField onMessage={setMessage} />
+
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-6">
         <h2 className="flex items-center gap-2 text-xl font-bold"><HardDrive className="h-5 w-5 text-purple-400" />Bảo vệ dữ liệu</h2>
         <p className="mt-2 text-sm text-zinc-300">
@@ -171,6 +172,8 @@ export function Settings() {
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/30 p-6">
         <h2 className="flex items-center gap-2 text-xl font-bold"><Download className="h-5 w-5 text-purple-400" />Backup version 7</h2>
         <p className="mt-2 text-sm text-zinc-400">Nhận backup v7 và tự migrate backup v3/v4/v5/v6; backup v1/v2 hoặc version tương lai bị từ chối.</p>
+        <p className="mt-2 text-sm text-zinc-400">Backup có thêm trường tùy chọn weeklySummary (tuần bắt đầu, số phút, số câu STAR) chỉ để tham khảo, không gồm nội dung STAR. Bản cũ hơn của app sẽ từ chối file có trường này.</p>
+        <p className="mt-2 text-sm text-cyan-200">Tóm tắt tuần sẽ ghi vào backup: tuần bắt đầu {summary.weekStart} · {summary.studyMinutes} phút · {summary.starStories} câu STAR</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <button type="button" onClick={exportBackup} className="rounded-xl bg-purple-700 px-4 py-3 font-bold">Tải backup metadata</button>
           <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-zinc-700 px-4 py-3 font-bold focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-purple-400">
@@ -289,52 +292,7 @@ export function Settings() {
         </div>
       </section>
 
-      <section aria-labelledby="multilang-settings-title" className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/30 p-6">
-        <div>
-          <h2 id="multilang-settings-title" className="flex items-center gap-2 text-xl font-bold text-white">
-            <Globe2 className="h-5 w-5 text-purple-300" />
-            Ngôn ngữ học & Đa ngôn ngữ
-          </h2>
-          <p className="mt-1 text-sm text-zinc-300">
-            Tách cấu hình ngôn ngữ mục tiêu, locale TTS/STT và bộ đếm đơn vị (từ vs ký tự) sẵn sàng cho đa ngôn ngữ.
-          </p>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-zinc-200">
-            Ngôn ngữ đang học (targetLanguage)
-            <select
-              aria-label="Ngôn ngữ đang học"
-              value={learnerPreferences.targetLanguage}
-              onChange={(event) => updateLearnerPreferences({ targetLanguage: event.target.value as LanguageCode })}
-              className="mt-1.5 block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm font-normal text-white"
-            >
-              {Object.values(LANGUAGE_PROFILES).map((profile) => (
-                <option key={profile.targetLanguage} value={profile.targetLanguage}>
-                  {profile.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block text-sm font-semibold text-zinc-200">
-            Ngôn ngữ hướng dẫn (nativeLanguage)
-            <select
-              aria-label="Ngôn ngữ hướng dẫn"
-              value={learnerPreferences.nativeLanguage}
-              onChange={(event) => updateLearnerPreferences({ nativeLanguage: event.target.value as NativeLanguageCode })}
-              className="mt-1.5 block w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm font-normal text-white"
-            >
-              <option value="vi">Tiếng Việt (vi)</option>
-              <option value="en">English (en)</option>
-            </select>
-          </label>
-        </div>
-
-        <p className="text-xs text-zinc-400">
-          Cấu hình đang chạy: TTS/STT locale <strong className="text-zinc-200">{activeProfile.ttsLocale}</strong> · Bộ đếm <strong className="text-zinc-200">{activeProfile.unitMode === 'character' ? 'ký tự (character)' : 'từ (word)'}</strong>. Nội dung học hiện ưu tiên tiếng Anh.
-        </p>
-      </section>
+      <LanguageSettings />
 
       <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-6">
         <h2 className="flex items-center gap-2 text-xl font-bold text-red-300"><ShieldAlert className="h-5 w-5" />Danger zone</h2>

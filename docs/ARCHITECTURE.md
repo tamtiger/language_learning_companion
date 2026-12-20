@@ -133,6 +133,8 @@ inputProgress (tùy chọn) là điểm tiếp tục của phần luyện đầu
 
 Version 6 (nhánh local) thêm `contentRevision` vào mỗi lesson progress (phiên bản nội dung mà vòng học hiện tại bắt đầu; migration đặt 1) và `storyBank` ở mức envelope: tối đa 30 câu chuyện, mỗi câu chỉ có nhãn ngắn (≤ 60 ký tự), 1 đến 4 năng lực và thời điểm tạo hoặc luyện, không có nội dung câu chuyện. Nhãn do người học đặt nên có thể chứa thông tin nhạy cảm và nằm trong backup.
 
+Văn bản STAR (bốn phần S, T, A, R, mỗi phần tối đa 600 ký tự) nằm ngoài envelope, trong khóa localStorage riêng `language-companion-star-story-text-v1`; không có trong persist chính, backup hay `handleStorageEvent`. Backup v7 có thêm trường tùy chọn `weeklySummary` {weekStart (thứ Hai địa phương, YYYY-MM-DD), studyMinutes, starStories} do `createCapabilityBackup` tính; khi nhập chỉ được validate rồi bỏ đi. `storageVersion` vẫn là 7, nên bản cũ của app sẽ từ chối file backup có trường `weeklySummary`.
+
 Version 7 hợp nhất hai nhánh: ngoài các trường trên còn có tiến độ SRS (`srsProgress`, `savedCardIds`), bộ thẻ tự tạo (`customDecks`) và streak (`dailyStreak`). API key BYOK không bao giờ nằm trong envelope.
 
 Không lưu audio/blob URL, transcript, written response, free-text hoặc API key. Backup import

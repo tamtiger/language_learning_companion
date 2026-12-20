@@ -71,6 +71,23 @@ describe('ExportReminder', () => {
     expect(screen.queryByTestId('export-reminder')).toBeNull()
   })
 
+  it('is hidden on the Settings page but kept on Today and Progress, and returns after leaving Settings', async () => {
+    const user = userEvent.setup()
+    withProgress()
+    render(<App />)
+    expect(screen.getByTestId('export-reminder')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Cài đặt' }))
+    await screen.findByRole('heading', { name: /backup version 7/i })
+    expect(screen.queryByTestId('export-reminder')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Today' }))
+    expect(screen.getByTestId('export-reminder')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Tiến bộ' }))
+    expect(screen.getByTestId('export-reminder')).toBeTruthy()
+  })
+
   it('is shown by the app, which also asks the browser for persistent storage once', async () => {
     const persist = vi.fn().mockResolvedValue(true)
     vi.stubGlobal('navigator', Object.assign(Object.create(window.navigator), {

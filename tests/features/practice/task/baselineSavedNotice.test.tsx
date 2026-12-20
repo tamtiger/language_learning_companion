@@ -23,7 +23,7 @@ describe('thông báo sau khi lưu baseline', () => {
     expect(notice()).toBeUndefined()
 
     await user.type(screen.getByRole('textbox'), 'My private baseline sentence.')
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
 
     const el = notice()
     expect(el).toBeDefined()
@@ -36,7 +36,7 @@ describe('thông báo sau khi lưu baseline', () => {
     const { lesson, task } = mission()
     const first = render(<CapabilityTask lesson={lesson} task={task} />)
     await user.type(screen.getByRole('textbox'), 'Baseline output.')
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
     expect(notice()).toBeDefined()
     first.unmount()
 

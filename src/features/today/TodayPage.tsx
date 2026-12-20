@@ -6,24 +6,17 @@ import {
   CalendarClock,
   Check,
   ChevronDown,
-  Compass,
-  FileText,
   Flag,
   Flame,
   GraduationCap,
   HelpCircle,
-  Layers,
   MessageCircleQuestion,
   MessageSquareQuote,
   Network,
-  Plus,
   RotateCcw,
-  Search,
   Target,
-  Timer,
   Trophy,
   UsersRound,
-  Zap,
   type LucideIcon
 } from 'lucide-react'
 import type { CapabilityId, CanonicalLesson } from '../../content/schema'
@@ -47,6 +40,10 @@ import { PhraseLookupPanel } from '../practice/coach/PhraseLookupPanel'
 import { CustomDeckModal } from '../practice/deck/CustomDeckModal'
 import { PlacementAndTestOutModal } from '../practice/placement/PlacementAndTestOutModal'
 import { QuickGuidePanel } from './QuickGuidePanel'
+import { PlacementPrompt } from './PlacementPrompt'
+import { QuickSessionGroup } from './QuickSessionGroup'
+import { WeeklyFocusCard } from './WeeklyFocusCard'
+import { prioritizeForFocus } from '../../domain/learning/weeklyGoal'
 
 export interface TodayPageProps {
   onStartLesson: (lessonId: string, entry?: LessonEntry) => void
@@ -56,7 +53,11 @@ export interface TodayPageProps {
   onStartCustomMaterial?: () => void
   onStartInterviewMock?: () => void
   onOpenSettings?: () => void
+  /** Changing this value closes any open panel (used when the Today navigation button is pressed on Today). */
+  closePanelsSignal?: number
 }
+
+type TodayPanel = 'guide' | 'deck' | 'lookup' | 'placement'
 
 function entryFor(kind: TodayQueueItem['kind']): LessonEntry | undefined {
   return kind === 'review' ? 'review' : kind === 'resume' ? 'continue' : undefined
@@ -192,7 +193,7 @@ function buildWorkIntentCandidates(
   })
 }
 
-export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill, onStartCustomMaterial, onStartInterviewMock, onOpenSettings }: TodayPageProps) {
+export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsReview, onStartFluencyDrill, onStartCustomMaterial, onStartInterviewMock, onOpenSettings, closePanelsSignal }: TodayPageProps) {
   const lessons = useAppStore((state) => state.lessons)
   const lessonProgress = useAppStore((state) => state.lessonProgress)
   const srsProgress = useAppStore((state) => state.srsProgress)
@@ -205,10 +206,24 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
   const startLessonRepeat = useAppStore((state) => state.startLessonRepeat)
   const now = useNow()
   const [pendingRepeatId, setPendingRepeatId] = useState<string | null>(null)
-  const [showDeckModal, setShowDeckModal] = useState(false)
-  const [showLookupModal, setShowLookupModal] = useState(false)
-  const [showPlacementModal, setShowPlacementModal] = useState(false)
-  const [showGuide, setShowGuide] = useState(false)
+  const [openPanel, setOpenPanel] = useState<TodayPanel | null>(null)
+  const panelOpenerRef = useRef<HTMLElement | null>(null)
+  const togglePanel = (panel: TodayPanel, trigger?: HTMLElement) => {
+    if (trigger) panelOpenerRef.current = trigger
+    setOpenPanel((current) => (current === panel ? null : panel))
+  }
+  useEffect(() => setOpenPanel(null), [closePanelsSignal])
+  useEffect(() => {
+    if (!openPanel) return undefined
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpenPanel(null)
+      if (panelOpenerRef.current?.isConnected) panelOpenerRef.current.focus()
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [openPanel])
+  const [placementPromptHidden, setPlacementPromptHidden] = useState(false)
   const confirmRepeatRef = useRef<HTMLButtonElement>(null)
   const pendingRepeat = lessons.find((lesson) => lesson.lessonId === pendingRepeatId)
   useEffect(() => {
@@ -231,9 +246,13 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
     cefrLevel: lesson.cefrLevel
   })), lessonProgress, now)
   // Knowledge-only lessons (pronunciation) are reached from the catalog, never as the mission of the day.
-  const actionable = queue.filter((item) =>
-    scopedLessons.find((lesson) => lesson.lessonId === item.lessonId)?.performanceTask
+  const actionable = prioritizeForFocus(
+    queue.filter((item) => scopedLessons.find((lesson) => lesson.lessonId === item.lessonId)?.performanceTask),
+    learnerPreferences.weeklyFocus
   )
+  const isFirstTimeLearner = currentCefrLevel === null
+    && learnerPreferences.testedOutLevels.length === 0
+    && !Object.values(lessonProgress).some((progress) => progress.attemptCount > 0)
   const next = actionable[0]
   const nextLesson = scopedLessons.find((lesson) => lesson.lessonId === next?.lessonId)
   const quickSpokenLesson = actionable
@@ -260,9 +279,9 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              aria-expanded={showGuide}
-              onClick={() => setShowGuide((open) => !open)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${showGuide
+              aria-expanded={openPanel === 'guide'}
+              onClick={(event) => togglePanel('guide', event.currentTarget)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${openPanel === 'guide'
                 ? 'border-cyan-400 bg-cyan-400/15 text-cyan-100'
                 : 'border-zinc-700 bg-zinc-900/70 text-zinc-200 hover:border-cyan-400 hover:text-cyan-100'}`}
             >
@@ -274,7 +293,7 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
                 <span className="inline-flex items-center gap-1 text-amber-300">
                   <Flame aria-hidden="true" className="h-4 w-4" />{dailyStreak.currentDays} ngày liên tiếp
                 </span>
-                <span className="text-zinc-400">Ôn thẻ / bài</span>
+                <span className="text-zinc-400">Ngày có học</span>
               </div>
               <ul className="mt-2 flex gap-1.5">
                 {weekDays.map((day) => (
@@ -291,21 +310,18 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
                 ))}
               </ul>
               <p className="mt-2 text-xs text-zinc-300" data-testid="study-minutes">
-                Học thật: tuần này {sumThisWeek(studyLog, now)} phút / 7 ngày gần nhất {sumLastDays(studyLog, now, 7)} phút
+                Học thật: tuần này {sumThisWeek(studyLog, now)}/{learnerPreferences.weeklyGoalMinutes} phút · 7 ngày gần nhất {sumLastDays(studyLog, now, 7)} phút
               </p>
             </div>
           </div>
         </div>
         <p className="mt-2 max-w-2xl text-zinc-300">Chỉ rảnh vài phút thì ôn thẻ SRS hoặc vào phiên nhanh cụm câu; có 10–15 phút thì hoàn tất tình huống thực tế.</p>
 
-        {showGuide && (
+        {openPanel === 'guide' && (
           <div className="mt-5">
             <QuickGuidePanel
-              onClose={() => setShowGuide(false)}
-              onOpenPlacement={() => {
-                setShowGuide(false)
-                setShowPlacementModal(true)
-              }}
+              onClose={() => setOpenPanel(null)}
+              onOpenPlacement={() => setOpenPanel('placement')}
               onStartSrsReview={onStartSrsReview}
               onStartCustomMaterial={onStartCustomMaterial}
               onOpenSettings={onOpenSettings}
@@ -313,24 +329,24 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
           </div>
         )}
 
-        {showDeckModal && (
+        {openPanel === 'deck' && (
           <div className="mt-5">
-            <CustomDeckModal onClose={() => setShowDeckModal(false)} />
+            <CustomDeckModal onClose={() => setOpenPanel(null)} />
           </div>
         )}
 
-        {showLookupModal && (
+        {openPanel === 'lookup' && (
           <div className="mt-5">
-            <PhraseLookupPanel onClose={() => setShowLookupModal(false)} />
+            <PhraseLookupPanel onClose={() => setOpenPanel(null)} />
           </div>
         )}
 
-        {showPlacementModal && (
+        {openPanel === 'placement' && (
           <div className="mt-5">
             <PlacementAndTestOutModal
-              onClose={() => setShowPlacementModal(false)}
+              onClose={() => setOpenPanel(null)}
               onStartLesson={(lessonId) => {
-                setShowPlacementModal(false)
+                setOpenPanel(null)
                 onStartLesson(lessonId)
               }}
             />
@@ -345,6 +361,12 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
             )}
           </p>
         )}
+
+        {isFirstTimeLearner && !placementPromptHidden && (
+          <PlacementPrompt onStart={(trigger) => { panelOpenerRef.current = trigger; setOpenPanel('placement') }} onLater={() => setPlacementPromptHidden(true)} />
+        )}
+
+        <WeeklyFocusCard />
 
         <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(19rem,0.9fr)] lg:items-stretch sm:mt-6">
           {nextLesson && next && mission ? (
@@ -436,95 +458,21 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
             </div>
           )}
 
-          <div className="flex flex-col justify-between gap-3 rounded-lg border border-purple-500/35 bg-zinc-900/60 p-4 sm:p-5">
-            <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-amber-300">
-                <Zap aria-hidden="true" className="h-4 w-4" />
-                Ít thời gian · Nhớ sâu & phản xạ
-              </p>
-              <h2 className="mt-1 text-lg font-black text-white sm:text-xl">Phiên nhanh 3–5 phút</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
-                {srsQueue.usingSuggestedFallback
-                  ? `Có ${srsQueue.dueCards.length} cụm gợi ý sẵn sàng ôn active recall trong 3 phút.`
-                  : `Có ${srsQueue.dueCards.length} thẻ đến hạn ôn (${srsQueue.totalSaved} thẻ đã lưu).`}
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => onStartSrsReview?.()}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-cyan-400 px-3.5 py-2.5 text-sm font-black text-zinc-950 hover:bg-cyan-300"
-                >
-                  <Layers aria-hidden="true" className="h-4 w-4" />{srsQueue.usingSuggestedFallback ? `Thử ôn thẻ gợi ý (${srsQueue.dueCards.length})` : `Ôn thẻ SRS (${srsQueue.dueCards.length})`}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowDeckModal((open) => !open)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-zinc-700 px-3 py-2.5 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
-                >
-                  <Plus aria-hidden="true" className="h-4 w-4" />Bộ thẻ
-                </button>
-              </div>
-
-              {quickSpokenLesson && (
-                <button
-                  type="button"
-                  onClick={() => (onStartQuickPractice ?? onStartLesson)(quickSpokenLesson.lessonId)}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-purple-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
-                >
-                  Bắt đầu phiên nhanh ({quickSpokenLesson.title}) <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
-                </button>
-              )}
-
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => onStartFluencyDrill?.(quickSpokenLesson?.lessonId)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-amber-400/50 bg-amber-400/15 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-400/25"
-                >
-                  <Timer aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  Phản xạ 60–45–30s
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowLookupModal((open) => !open)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
-                >
-                  <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  Tra cứu 1–4 từ
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPlacementModal((open) => !open)}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-cyan-400 hover:bg-zinc-800"
-                >
-                  <Compass aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  Định vị / Vượt cấp
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onStartCustomMaterial?.()}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-cyan-400 hover:bg-zinc-800"
-                >
-                  <FileText aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  Học từ tài liệu của bạn
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onStartInterviewMock?.()}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-cyan-400 hover:bg-zinc-800"
-                >
-                  <Timer aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  Mock T7 (bấm giờ + rubric)
-                </button>
-              </div>
-            </div>
-          </div>
+          <QuickSessionGroup
+            dueCount={srsQueue.dueCards.length}
+            totalSaved={srsQueue.totalSaved}
+            usingSuggestedFallback={srsQueue.usingSuggestedFallback}
+            quickSpokenLesson={quickSpokenLesson}
+            onStartLesson={onStartLesson}
+            onStartQuickPractice={onStartQuickPractice}
+            onStartSrsReview={onStartSrsReview}
+            onStartFluencyDrill={onStartFluencyDrill}
+            onStartCustomMaterial={onStartCustomMaterial}
+            onStartInterviewMock={onStartInterviewMock}
+            onToggleDeck={(trigger) => togglePanel('deck', trigger)}
+            onToggleLookup={(trigger) => togglePanel('lookup', trigger)}
+            onTogglePlacement={(trigger) => togglePanel('placement', trigger)}
+          />
         </div>
       </div>
 

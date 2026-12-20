@@ -1,10 +1,10 @@
 import { languageOf } from '../../../shared/lang'
 import type { SessionAttemptSnapshot } from './taskTypes'
 
-export function LearnerOutput({ snapshot }: { snapshot: SessionAttemptSnapshot }) {
+export function LearnerOutput({ snapshot, label = 'Output của bạn' }: { snapshot: SessionAttemptSnapshot; label?: string }) {
   return (
     <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-sky-300">Output của bạn · chỉ trong phiên này</p>
+      <p className="text-xs font-bold uppercase tracking-wider text-sky-300">{label} · chỉ trong phiên này</p>
       {snapshot.kind === 'written' ? (
         <p lang={languageOf(snapshot.text)} className="mt-3 whitespace-pre-wrap leading-7 text-zinc-200">{snapshot.text}</p>
       ) : (

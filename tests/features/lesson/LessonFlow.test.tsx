@@ -66,7 +66,7 @@ describe('generic capability lesson flow', () => {
     expect(screen.queryByText(/schema\s+v[123]/i)).toBeNull()
 
     await user.type(screen.getByRole('textbox'), 'Initial issue update in English.')
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
     completeRequiredAutoChecks(lesson)
     await user.click(screen.getByRole('button', { name: /bắt đầu lượt chính/i }))
     await user.type(screen.getByRole('textbox'), 'A clearer issue update with impact and a request.')
@@ -76,13 +76,13 @@ describe('generic capability lesson flow', () => {
     await rateAllMet(user)
     await user.click(screen.getByRole('button', { name: /lưu self-feedback/i }))
     await user.type(screen.getByRole('textbox'), 'Retry with a concrete impact, owner and request.')
-    expect(isBlocked(screen.getByRole('button', { name: /sang transfer/i }))).toBe(true)
+    expect(isBlocked(screen.getByRole('button', { name: /sang tình huống mới \(transfer\)/i }))).toBe(true)
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /sang transfer/i }))
+    await user.click(screen.getByRole('button', { name: /sang tình huống mới \(transfer\)/i }))
     await user.click(screen.getByRole('textbox'))
     await user.paste(words(80, 'transfer'))
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /hoàn thành transfer/i }))
+    await user.click(screen.getByRole('button', { name: /hoàn thành tình huống mới \(transfer\)/i }))
 
     expect(screen.getByRole('heading', { name: /mission hoàn thành/i })).toBeTruthy()
     const attempts = useAppStore.getState().lessonProgress[lesson.lessonId]?.recentAttempts ?? []
@@ -105,7 +105,7 @@ describe('generic capability lesson flow', () => {
     render(<LessonFlow lesson={lesson} onBack={() => undefined} />)
     await user.type(screen.getByRole('textbox'), 'Too short for the transfer contract.')
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /hoàn thành transfer/i }))
+    await user.click(screen.getByRole('button', { name: /hoàn thành tình huống mới \(transfer\)/i }))
 
     expect(screen.queryByRole('heading', { name: /mission hoàn thành/i })).toBeNull()
     expect(screen.getByRole('status', { name: /kết quả transfer/i }).textContent).toMatch(/chưa đạt.*ngắn hơn yêu cầu/i)
@@ -117,7 +117,7 @@ describe('generic capability lesson flow', () => {
     await user.click(screen.getByRole('textbox'))
     await user.paste(words(80, 'retry'))
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /hoàn thành transfer/i }))
+    await user.click(screen.getByRole('button', { name: /hoàn thành tình huống mới \(transfer\)/i }))
 
     expect(screen.getByRole('heading', { name: /mission hoàn thành/i })).toBeTruthy()
     const passed = useAppStore.getState().lessonProgress[lesson.lessonId]
@@ -147,7 +147,7 @@ describe('generic capability lesson flow', () => {
     render(<LessonFlow lesson={lesson} onBack={() => undefined} />)
     await user.type(screen.getByRole('textbox'), 'Too short to count as a review.')
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /lưu review/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt ôn lại \(review\)/i }))
 
     expect(screen.getByRole('status', { name: /kết quả review/i }).textContent).toMatch(/chưa đạt.*ngắn hơn yêu cầu/i)
     expect(useAppStore.getState().lessonProgress[lesson.lessonId].reviewStage).toBe(1)
@@ -163,7 +163,7 @@ describe('generic capability lesson flow', () => {
 
     render(<LessonFlow lesson={lesson} onBack={() => undefined} />)
     await user.type(screen.getByRole('textbox'), 'Initial issue update.')
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
     completeRequiredAutoChecks(lesson)
     await user.click(screen.getByRole('button', { name: /bắt đầu lượt chính/i }))
     await user.type(screen.getByRole('textbox'), 'Main issue update.')
@@ -183,7 +183,7 @@ describe('generic capability lesson flow', () => {
 
     await user.type(screen.getByRole('textbox'), 'Retry focused on the missing criterion.')
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /sang transfer/i }))
+    await user.click(screen.getByRole('button', { name: /sang tình huống mới \(transfer\)/i }))
 
     const retryAttempt = useAppStore.getState().lessonProgress[lesson.lessonId]
       ?.recentAttempts.find((attempt) => attempt.phase === 'retry')
@@ -201,14 +201,14 @@ describe('generic capability lesson flow', () => {
     const firstRender = render(<LessonFlow lesson={lesson} onBack={() => undefined} />)
     await user.type(screen.getByRole('textbox'), 'A baseline response completed with translation help.')
     await user.click(screen.getByRole('checkbox', { name: /dùng công cụ dịch/i }))
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
 
     expect(useAppStore.getState().lessonProgress[lesson.lessonId]?.recentAttempts[0]?.independence.usedTranslation).toBe(true)
     firstRender.unmount()
 
     render(<LessonFlow lesson={lesson} onBack={() => undefined} />)
     expect(screen.getByRole('button', { name: /bắt đầu lượt chính/i })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /lưu baseline/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /lưu lượt đầu \(baseline\)/i })).toBeNull()
   })
 
   it('requires every pronunciation auto-check to be correct and restart clears completion', async () => {
@@ -276,7 +276,7 @@ describe('generic capability lesson flow', () => {
     await user.click(screen.getByRole('textbox'))
     await user.paste(words(80, 'review'))
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /lưu review/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt ôn lại \(review\)/i }))
 
     expect(screen.getByRole('heading', { name: /mission hoàn thành/i })).toBeTruthy()
     const progress = useAppStore.getState().lessonProgress[lesson.lessonId]

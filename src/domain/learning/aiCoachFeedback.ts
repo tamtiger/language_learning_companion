@@ -48,6 +48,25 @@ function extractKeywordsFromElements(elements: string[]): string[] {
     .filter(Boolean)
 }
 
+const PROBLEM_CUES = /\b(?:fail(?:s|ed|ing|ure)?|errors?|bugs?|issues?|problems?|missing|broken|crash(?:es|ed|ing)?|not found|stuck|blocked|blocker|cannot|can['’]t|doesn['’]t|does not|won['’]t|will not|wrong)\b/iu
+const TRIED_CUES = /\b(?:tried|trying|attempted|ran|run|re-?ran|re-?run|restarted|re-?installed|checked|searched|looked|googled|updated|reset|cleared|tested|debugged|i have|i['’]ve)\b/iu
+const QUESTION_CUES = /\?|\b(?:could you|can you|would you|will you|do you know|where can|how can|how do|what should|please tell|please advise)\b/iu
+
+/** Elements about a problem, an attempt or a question are matched by meaning; any other element by its words. */
+const CONCEPTS: ReadonlyArray<{ word: string; cues: RegExp }> = [
+  { word: 'problem', cues: PROBLEM_CUES },
+  { word: 'tried', cues: TRIED_CUES },
+  { word: 'question', cues: QUESTION_CUES }
+]
+
+function elementIsCovered(element: string, lowerText: string): boolean {
+  const name = element.toLowerCase()
+  const concept = CONCEPTS.find((item) => name.includes(item.word))
+  if (concept) return concept.cues.test(lowerText) || lowerText.includes(concept.word)
+  const tokens = name.split(/[\s/,_-]+/u).filter((t) => t.length >= 3)
+  return tokens.length === 0 ? lowerText.includes(name) : tokens.some((t) => lowerText.includes(t))
+}
+
 function buildPersonalizedFallbackRewrite(request: AiCoachRequest): string {
   const cleaned = request.learnerText.trim()
   if (!cleaned) {
@@ -65,7 +84,7 @@ function buildPersonalizedFallbackRewrite(request: AiCoachRequest): string {
     rewritten = `${rewritten}.`
   }
 
-  return `${rewritten} Next, I will keep the team updated as soon as it is verified.`
+  return rewritten
 }
 
 function detectHeuristicUpgrades(learnerText: string): UpgradePhraseItem[] {
@@ -118,10 +137,7 @@ export function buildOfflineCoachFeedback(request: AiCoachRequest): AiCoachFeedb
   const lower = text.toLowerCase()
   const elements = extractKeywordsFromElements(request.requiredElements)
 
-  const matched = elements.filter((element) => {
-    const tokens = element.toLowerCase().split(/[\s/,_-]+/u).filter((t) => t.length >= 3)
-    return tokens.length === 0 ? lower.includes(element.toLowerCase()) : tokens.some((t) => lower.includes(t))
-  })
+  const matched = elements.filter((element) => elementIsCovered(element, lower))
   const missing = elements.filter((element) => !matched.includes(element))
 
   const goalAssessment = !text

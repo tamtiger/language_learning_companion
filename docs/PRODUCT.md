@@ -60,7 +60,8 @@ Completion count chỉ là metadata phụ. App không suy diễn proficiency sco
 - Audio, written response, live STT transcript, WPM và phản hồi sửa câu chỉ sống trong session; không persist vào `ProgressEnvelope` và không xuất ra JSON backup.
 - **Opt-in Browser STT & AI Coach (tùy chọn):** người học có thể chủ động bật Speech-to-Text trình duyệt (tính WPM và đối chiếu từ khóa trong phiên) và/hoặc AI Coach (Local LLM endpoint hoặc BYOK HTTPS API key) để nhận 3 ý sửa lỗi, Personalized Rewrite và bảng nâng cấp cụm từ.
 - **Tách biệt bí mật:** cấu hình endpoint/model lưu cục bộ riêng biệt, BYOK API key chỉ giữ trong `sessionStorage` của phiên hiện tại và tuyệt đối không xuất ra file backup JSON; khi tắt hoặc lỗi mạng luôn fallback 100% cục bộ offline.
-- Progress backup (`storageVersion: 7`) chỉ chứa allowlisted metadata (`lessonProgress`, `srsProgress`, `savedCardIds`, `customDecks`, `dailyStreak`, `settings`), được validate trước khi import.
+- Progress backup (`storageVersion: 7`) chỉ chứa allowlisted metadata (`lessonProgress`, `srsProgress`, `savedCardIds`, `customDecks`, `dailyStreak`, `settings`), được validate trước khi import. Backup có thêm trường tùy chọn `weeklySummary` ({weekStart, studyMinutes, starStories}, chỉ để tham khảo); bản cũ của app sẽ từ chối file backup có trường `weeklySummary`.
+- **Văn bản STAR (ngoại lệ cục bộ):** bốn phần Situation, Task, Action, Result do người học viết chỉ nằm trong khóa localStorage riêng `language-companion-star-story-text-v1`, không vào persist chính và không vào backup; backup chỉ có nhãn câu chuyện.
 - Media permission chỉ được hỏi sau thao tác rõ ràng của người dùng và luôn có timer-only fallback.
 - **Phạm vi offline.** Service worker precache toàn bộ app và nội dung; lần mở đầu tiên cần có
   mạng, sau đó học được khi offline. Dữ liệu chỉ nằm trong một trình duyệt (không đồng bộ giữa

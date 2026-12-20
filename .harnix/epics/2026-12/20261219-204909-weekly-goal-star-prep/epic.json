@@ -1,0 +1,15 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 1,
+  "id": "20261219-204909-weekly-goal-star-prep",
+  "title": "Ứng dụng tiếng Anh hỗ trợ mục tiêu tuần: 4 giờ và 2 câu STAR",
+  "goal": "Ứng dụng tiếng Anh hỗ trợ mục tiêu tuần: 4 giờ và 2 câu STAR",
+  "createdAt": "2026-12-19T20:49:09.686+07:00",
+  "updatedAt": "2026-12-19T22:37:54.383+07:00",
+  "order": [
+    "20261219-204910-weekly-goal-quick-fixes",
+    "20261219-204911-star-story-bank-weekly-summary",
+    "20261219-223129-coach-import-labels-polish",
+    "20261219-204912-today-simplify-selfcheck-labels"
+  ]
+}

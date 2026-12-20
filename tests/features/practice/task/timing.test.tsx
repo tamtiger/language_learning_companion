@@ -61,7 +61,7 @@ describe('written timing', () => {
     expect(screen.getByRole('textbox').hasAttribute('readonly')).toBe(true)
     act(() => { vi.advanceTimersByTime(90_000) })
     await rateAllMet(user)
-    await user.click(screen.getByRole('button', { name: /hoàn thành transfer/i }))
+    await user.click(screen.getByRole('button', { name: /hoàn thành tình huống mới \(transfer\)/i }))
 
     const attempt = useAppStore.getState().lessonProgress[lesson.lessonId].recentAttempts[0]
     expect(attempt.durationSeconds).toBeGreaterThanOrEqual(30)
@@ -77,7 +77,7 @@ describe('written timing', () => {
 
     await user.click(screen.getByRole('textbox'))
     await user.paste(words(80))
-    const next = screen.getByRole('button', { name: /sang transfer/i })
+    const next = screen.getByRole('button', { name: /sang tình huống mới \(transfer\)/i })
     expect(next.getAttribute('aria-disabled')).toBe('true')
     expect(document.getElementById(next.getAttribute('aria-describedby') as string)?.textContent).toMatch(/chốt bản nháp/i)
   })
@@ -110,7 +110,7 @@ describe('written timing', () => {
     act(() => { vi.advanceTimersByTime(4_000) })
     await user.click(screen.getByRole('textbox'))
     await user.paste('Prerequisite, command, success signal and rollback from memory.')
-    await user.click(screen.getByRole('button', { name: /lưu baseline/i }))
+    await user.click(screen.getByRole('button', { name: /lưu lượt đầu \(baseline\)/i }))
 
     const attempt = useAppStore.getState().lessonProgress[lesson.lessonId].recentAttempts[0]
     expect(attempt.independence.preparationSeconds).toBeLessThan(10)

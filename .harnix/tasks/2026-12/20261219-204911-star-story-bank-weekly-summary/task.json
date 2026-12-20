@@ -1,0 +1,1332 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261219-204911-star-story-bank-weekly-summary",
+  "title": "STAR, story bank, tóm tắt tuần và backup tương thích",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "STAR, story bank, tóm tắt tuần và backup tương thích",
+  "nonGoals": [
+    "Không đưa văn bản STAR vào backup, envelope hay khóa persist của store",
+    "Không nâng storageVersion, không đổi ProgressEnvelopeSchema",
+    "Không AI chấm hay sinh STAR, không ghi âm, không dùng văn bản STAR trong Mock T7",
+    "Không gắn tag vào schema nội dung, không sửa nội dung bài",
+    "Không sửa hub (web/signals.py), không tự động chuyển backup sang hub",
+    "Không thêm hơn 2 ô câu chuyện, không xuất câu chuyện ra file riêng",
+    "Không gọn Today hay đổi nhãn (task C); không sửa CHANGELOG và version"
+  ],
+  "epicId": "20261219-204909-weekly-goal-star-prep",
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "`loadLearnerPreferences().weeklyFocus` mặc định là \"general\"; khi giá trị đã lưu không thuộc {\"general\", \"star-interview\"} thì trả \"general\" và vẫn giữ `weeklyGoalMinutes`, `testedOutLevels`, `preferredTrack` hợp lệ đã lưu cùng chỗ.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-focus-pref-2"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Với focus \"star-interview\" và hàng đợi không có mục review hay resume, `prioritizeForFocus` đặt `interview-behavioral-story-bank-b2` ở vị trí 1, `behavioral-interview-ownership-b2` ở vị trí 2 và giữ nguyên thứ tự tương đối của các mục còn lại.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-focus-queue-1"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Với focus \"star-interview\", mọi mục review và resume vẫn đứng trước hai bài STAR trong hàng đợi.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-focus-queue-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Với focus \"general\", `prioritizeForFocus` trả đúng hàng đợi đầu vào (cùng thứ tự, cùng phần tử).",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-focus-queue-1"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Khi cả hai bài STAR không còn trong hàng đợi (đã hoàn thành), focus \"star-interview\" trả hàng đợi đầu vào không đổi.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-focus-queue-1"
+      ]
+    },
+    {
+      "id": "ac-6",
+      "text": "Hai mã bài STAR dùng làm mục tiêu tồn tại trong `allLessons`, có `performanceTask` và capability `international-interview` (test này đỏ nếu nội dung bị đổi tên).",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-focus-queue-1"
+      ]
+    },
+    {
+      "id": "ac-7",
+      "text": "Trên Today, bấm nút \"Chuẩn bị 2 câu STAR\" (aria-pressed chuyển thành true) thì khối \"Nhiệm vụ hôm nay\" hiện tiêu đề bài \"Pick a story from your story bank (B2)\"; khi chưa bấm, khối đó không hiện tiêu đề này.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-focus-today-4"
+      ]
+    },
+    {
+      "id": "ac-8",
+      "text": "Sau khi chọn \"Chuẩn bị 2 câu STAR\", render lại Today (hoặc đọc lại `loadLearnerPreferences()`) vẫn thấy nút ở trạng thái aria-pressed true.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-focus-today-4"
+      ]
+    },
+    {
+      "id": "ac-9",
+      "text": "`loadStarStoryTexts()` trả `{}` và không ném lỗi khi khóa trống, JSON sai cú pháp, một phần dài hơn 600 ký tự, hoặc thiếu một trong bốn phần situation, task, action, result.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-storage-1"
+      ]
+    },
+    {
+      "id": "ac-10",
+      "text": "`saveStarStory` với nhãn 1 đến 60 ký tự, một năng lực trong STORY_COMPETENCIES và bốn phần mỗi phần 1 đến 600 ký tự tạo đúng một `StoryEntry` trong `storyBank` (nhãn, năng lực, không chứa nội dung) và ghi bốn phần vào khóa localStorage riêng `language-companion-star-story-text-v1` theo id.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-store-2"
+      ]
+    },
+    {
+      "id": "ac-11",
+      "text": "`saveStarStory` với nhãn rỗng hoặc dài hơn 60, thiếu năng lực, một phần rỗng hoặc dài hơn 600 ký tự trả lỗi tiếng Việt và không làm đổi `storyBank` lẫn khóa văn bản.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-store-2"
+      ]
+    },
+    {
+      "id": "ac-12",
+      "text": "Lưu lại cùng id cập nhật nhãn và văn bản mà không tạo thêm entry: `storyBank.length` vẫn bằng 1.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-store-2"
+      ]
+    },
+    {
+      "id": "ac-13",
+      "text": "`removeStory(id)` xóa cả `StoryEntry` lẫn văn bản STAR của id đó khỏi khóa localStorage.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-store-2"
+      ]
+    },
+    {
+      "id": "ac-14",
+      "text": "`resetProgress()` xóa khóa văn bản STAR khỏi localStorage.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-store-2"
+      ]
+    },
+    {
+      "id": "ac-15",
+      "text": "`restoreEnvelope` (nhập backup) không xóa văn bản STAR đã lưu của id còn có trong `storyBank` mới.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-store-2"
+      ]
+    },
+    {
+      "id": "ac-16",
+      "text": "`countPreparedStories(storyBank, texts)` chỉ đếm entry có trong `storyBank` và đủ bốn phần không rỗng sau trim; entry thiếu một phần, hoặc văn bản mồ côi không có entry, không được đếm.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-weekly-summary-2"
+      ]
+    },
+    {
+      "id": "ac-17",
+      "text": "Khối \"Mục tiêu tuần\" trên Today hiện \"STAR 0/2\" khi chưa có câu nào, \"STAR 1/2\" sau khi lưu một câu đủ bốn phần, \"STAR 2/2\" sau hai câu.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-ui-3"
+      ]
+    },
+    {
+      "id": "ac-18",
+      "text": "Bấm \"Soạn câu chuyện STAR\" ở khối Mục tiêu tuần mở panel có đúng 2 ô câu chuyện; điền nhãn, chọn năng lực, điền bốn phần rồi bấm Lưu một ô thì khối hiện \"STAR 1/2\" và panel giữ nội dung đã lưu khi mở lại.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-ui-3"
+      ]
+    },
+    {
+      "id": "ac-19",
+      "text": "Panel nêu đúng câu \"Nội dung STAR chỉ nằm trong trình duyệt này và không có trong backup; nhãn câu chuyện thì có trong backup.\"",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-ui-3"
+      ]
+    },
+    {
+      "id": "ac-20",
+      "text": "Chuỗi JSON của backup tạo bởi `createCapabilityBackup` và `serializeBackup` sau khi lưu câu STAR chứa nhãn câu chuyện nhưng không chứa bất kỳ phần văn bản S, T, A, R nào.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-privacy-1"
+      ]
+    },
+    {
+      "id": "ac-21",
+      "text": "Giá trị localStorage của khóa persist của store (PERSIST_KEY) sau khi lưu câu STAR không chứa bất kỳ phần văn bản S, T, A, R nào.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-star-privacy-1"
+      ]
+    },
+    {
+      "id": "ac-22",
+      "text": "`buildWeeklySummary(studyLog, storyBank, texts, now)` trả `weekStart` là thứ Hai địa phương dạng YYYY-MM-DD (đúng khi `now` là Chủ nhật, thứ Hai và thứ Tư), `studyMinutes` bằng tổng phút từ thứ Hai đến hôm nay và `starStories` bằng `countPreparedStories`.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-weekly-summary-2"
+      ]
+    },
+    {
+      "id": "ac-23",
+      "text": "`createCapabilityBackup` thêm `weeklySummary` dạng {weekStart, studyMinutes, starStories} vào backup, `storageVersion` vẫn là 7, và mọi trường khác bằng đầu ra trước thay đổi.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-summary-2"
+      ]
+    },
+    {
+      "id": "ac-24",
+      "text": "Backup v7 không có `weeklySummary` (fixture hiện có) vẫn `parseBackup` thành công.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-summary-2"
+      ]
+    },
+    {
+      "id": "ac-25",
+      "text": "Backup v7 có `weeklySummary` hợp lệ `parseBackup` thành công và phần envelope trả về (không có `weeklySummary`) vượt `migrateProgressEnvelope` và `restoreEnvelope` giống hệt bản không có trường này.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-summary-2"
+      ]
+    },
+    {
+      "id": "ac-26",
+      "text": "`parseBackup` từ chối `weeklySummary` sai (studyMinutes âm, starStories 1.5, weekStart \"2026-13-40\" hoặc \"14/12/2026\", thiếu một khóa, có khóa thừa) với thông báo lỗi chứa đường dẫn `weeklySummary`.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-summary-2"
+      ]
+    },
+    {
+      "id": "ac-27",
+      "text": "Backup v3, v4, v5 và hai biến thể v6 trong fixture hiện có vẫn nhập được và migrate lên v7 với kết quả bằng trước thay đổi; state zustand đã lưu bởi bản trước (không có trường mới) vẫn hydrate.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-legacy-3"
+      ]
+    },
+    {
+      "id": "ac-28",
+      "text": "Trong Cài đặt, chọn file backup có `weeklySummary` hợp lệ hiện bước xác nhận và sau xác nhận không thêm `weeklySummary` vào state; chọn file có `weeklySummary` sai báo lỗi có tên trường và giữ nguyên dữ liệu hiện tại.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-settings-backup-1"
+      ]
+    },
+    {
+      "id": "ac-29",
+      "text": "Cài đặt hiện dòng \"Tóm tắt tuần sẽ ghi vào backup: tuần bắt đầu {weekStart} · {n} phút · {k} câu STAR\" khớp giá trị `buildWeeklySummary` hiện tại.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-settings-backup-1"
+      ]
+    },
+    {
+      "id": "ac-30",
+      "text": "Màn Tiến bộ có khối \"Tuần này\" hiện \"{phút}/{mục tiêu} phút\" và \"STAR {k}/2\" theo cùng nguồn với Today (ví dụ \"95/240 phút\" và \"STAR 1/2\").",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-progress-week-1"
+      ]
+    },
+    {
+      "id": "ac-31",
+      "text": "docs/PRODUCT.md và docs/ARCHITECTURE.md nêu rõ khóa văn bản STAR cục bộ không nằm trong backup, trường tùy chọn `weeklySummary` và rằng bản cũ hơn sẽ từ chối backup có trường này; `npm run check:docs` exit 0.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-docs-layout-1",
+        "ev-chk-privacy-docs-1"
+      ]
+    },
+    {
+      "id": "ac-32",
+      "text": "Sau khi hoàn tất, `npm run test`, `npm run lint` và `npx tsc -b` đều exit 0, và mọi thay đổi ở test cũ nằm trong danh sách thay đổi theo đặc tả của plan.md.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-conventions-3",
+        "ev-chk-lint-2",
+        "ev-chk-typecheck-2"
+      ]
+    },
+    {
+      "id": "ac-33",
+      "text": "Trong Mock T7 loại STAR, ở câu 1 (năng lực `ownership`), sau khi lưu một câu chuyện năng lực `ownership` bằng `saveStarStory` thì màn câu hỏi hiện dòng \"Story gợi ý từ story bank: {nhãn}\" với đúng nhãn đó; khi kho câu chuyện rỗng dòng này không hiện.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-mock-story-hint-3"
+      ]
+    },
+    {
+      "id": "ac-34",
+      "text": "Backup v7 thiếu `studyLog` và `interviewMocks` (đúng như bản trước) vẫn nhập được với kết quả migrate bằng trước thay đổi, còn backup có khóa lạ ngoài `weeklySummary` (ví dụ `foo`) vẫn bị từ chối với lỗi nêu `foo`.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-backup-optional-1"
+      ]
+    },
+    {
+      "id": "ac-35",
+      "text": "Chạy thật trên trình duyệt (cổng 5183, localStorage trống): bấm \"Chuẩn bị 2 câu STAR\" thì khối \"Nhiệm vụ hôm nay\" hiện \"Pick a story from your story bank (B2)\" và vẫn hiện sau khi tải lại trang; lưu câu STAR khi nhãn rỗng hiện lỗi tiếng Việt và không thêm câu nào; điền đủ nhãn, năng lực và bốn phần rồi lưu thì Today và Tiến bộ đều hiện \"STAR 1/2\"; backup xuất ra có `weeklySummary` với `starStories` bằng 1 và không chứa nội dung bốn phần; suốt luồng không có `console.error`, không có `pageerror` và không có response 4xx hay 5xx.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-3",
+        "ev-chk-exercise-ui-3"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-10",
+        "ac-11",
+        "ac-12",
+        "ac-13",
+        "ac-14",
+        "ac-15",
+        "ac-16",
+        "ac-17",
+        "ac-18",
+        "ac-19",
+        "ac-2",
+        "ac-20",
+        "ac-21",
+        "ac-22",
+        "ac-23",
+        "ac-24",
+        "ac-25",
+        "ac-26",
+        "ac-27",
+        "ac-28",
+        "ac-29",
+        "ac-3",
+        "ac-30",
+        "ac-31",
+        "ac-32",
+        "ac-33",
+        "ac-34",
+        "ac-35",
+        "ac-4",
+        "ac-5",
+        "ac-6",
+        "ac-7",
+        "ac-8",
+        "ac-9"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-focus-pref",
+      "description": "Test preference weeklyFocus (mặc định, giá trị hỏng, giữ trường khác)",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1"
+      ],
+      "inputs": [
+        "src/infrastructure/storage/learnerPreferences.ts",
+        "tests/infrastructure/storage/weeklyFocusPreference.test.ts"
+      ],
+      "command": "npx vitest run tests/infrastructure/storage/weeklyFocusPreference.test.ts"
+    },
+    {
+      "id": "chk-focus-queue",
+      "description": "Test thuần sắp xếp hàng đợi theo mục tiêu tuần và chống lệch mã bài",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "content/missions/international-interview/**",
+        "src/domain/learning/weeklyGoal.ts",
+        "src/domain/progress/progress.ts",
+        "tests/domain/learning/weeklyGoal.test.ts"
+      ],
+      "command": "npx vitest run tests/domain/learning/weeklyGoal.test.ts"
+    },
+    {
+      "id": "chk-focus-today",
+      "description": "Test Today đổi bài nhiệm vụ khi chọn mục tiêu STAR và nhớ lựa chọn",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-7",
+        "ac-8"
+      ],
+      "inputs": [
+        "src/domain/learning/weeklyGoal.ts",
+        "src/features/today/**",
+        "tests/features/today/weeklyFocus.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/today/weeklyFocus.test.tsx"
+    },
+    {
+      "id": "chk-star-storage",
+      "description": "Test đọc văn bản STAR cục bộ chịu được dữ liệu hỏng",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-9"
+      ],
+      "inputs": [
+        "src/infrastructure/storage/starStoryText.ts",
+        "tests/infrastructure/storage/starStoryText.test.ts"
+      ],
+      "command": "npx vitest run tests/infrastructure/storage/starStoryText.test.ts"
+    },
+    {
+      "id": "chk-star-store",
+      "description": "Test store: lưu, cập nhật, xóa, reset, import với văn bản STAR",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-10",
+        "ac-11",
+        "ac-12",
+        "ac-13",
+        "ac-14",
+        "ac-15"
+      ],
+      "inputs": [
+        "src/domain/progress/storyBank.ts",
+        "src/infrastructure/storage/starStoryText.ts",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/shared/hooks/starStories.test.ts"
+      ],
+      "command": "npx vitest run tests/shared/hooks/starStories.test.ts"
+    },
+    {
+      "id": "chk-weekly-summary",
+      "description": "Test thuần đếm câu STAR đã chuẩn bị và dựng tóm tắt tuần",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-16",
+        "ac-22"
+      ],
+      "inputs": [
+        "src/domain/progress/srs.ts",
+        "src/domain/progress/studyTime.ts",
+        "src/domain/progress/weeklySummary.ts",
+        "tests/domain/progress/weeklySummary.test.ts"
+      ],
+      "command": "npx vitest run tests/domain/progress/weeklySummary.test.ts"
+    },
+    {
+      "id": "chk-star-ui",
+      "description": "Test khối Mục tiêu tuần và panel câu chuyện STAR trên Today",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-17",
+        "ac-18",
+        "ac-19"
+      ],
+      "inputs": [
+        "src/features/today/**",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/features/today/storyBankPanel.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/today/storyBankPanel.test.tsx"
+    },
+    {
+      "id": "chk-star-privacy",
+      "description": "Test riêng tư: văn bản STAR không vào backup hay khóa persist của store",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-20",
+        "ac-21"
+      ],
+      "inputs": [
+        "src/infrastructure/storage/**",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/infrastructure/storage/starStoryPrivacy.test.ts"
+      ],
+      "command": "npx vitest run tests/infrastructure/storage/starStoryPrivacy.test.ts"
+    },
+    {
+      "id": "chk-backup-summary",
+      "description": "Test backup có weeklySummary tùy chọn: xuất, nhập, từ chối giá trị sai",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-23",
+        "ac-24",
+        "ac-25",
+        "ac-26"
+      ],
+      "inputs": [
+        "src/domain/progress/weeklySummary.ts",
+        "src/infrastructure/storage/progressStorage.ts",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/infrastructure/storage/weeklySummaryBackup.test.ts"
+      ],
+      "command": "npx vitest run tests/infrastructure/storage/weeklySummaryBackup.test.ts"
+    },
+    {
+      "id": "chk-backup-legacy",
+      "description": "Fixture cũ v3 đến v7 và hydrate state cũ vẫn đúng (bộ test migration hiện có, không được sửa)",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-27"
+      ],
+      "inputs": [
+        "src/infrastructure/storage/**",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/infrastructure/storage/**",
+        "tests/shared/hooks/**"
+      ],
+      "command": "npx vitest run tests/infrastructure/storage/migrationV6.test.ts tests/infrastructure/storage/progressStorage.test.ts tests/infrastructure/storage/backupStudyMock.test.ts tests/infrastructure/storage/legacyKey.test.ts tests/shared/hooks/useAppStore.test.ts tests/shared/hooks/useAppStoreLegacyKey.test.ts"
+    },
+    {
+      "id": "chk-settings-backup",
+      "description": "Test Cài đặt: nhập backup có weeklySummary, báo lỗi giá trị sai, dòng tóm tắt tuần",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-28",
+        "ac-29"
+      ],
+      "inputs": [
+        "src/features/settings/**",
+        "src/infrastructure/storage/progressStorage.ts",
+        "tests/features/settings/weeklySummarySettings.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/settings/weeklySummarySettings.test.tsx"
+    },
+    {
+      "id": "chk-progress-week",
+      "description": "Test khối Tuần này trên màn Tiến bộ",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-30"
+      ],
+      "inputs": [
+        "src/domain/progress/weeklySummary.ts",
+        "src/features/progress/**",
+        "tests/features/progress/weekBlock.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/progress/weekBlock.test.tsx"
+    },
+    {
+      "id": "chk-privacy-docs",
+      "description": "Test tài liệu riêng tư và kiểm cấu trúc docs",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-31"
+      ],
+      "inputs": [
+        "docs/ARCHITECTURE.md",
+        "docs/PRODUCT.md",
+        "tests/conventions/privacyDocs.test.ts"
+      ],
+      "command": "npx vitest run tests/conventions/privacyDocs.test.ts"
+    },
+    {
+      "id": "chk-docs-layout",
+      "description": "Kiểm bố cục docs của dự án",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-31"
+      ],
+      "inputs": [
+        "docs/**",
+        "package.json",
+        "scripts/check-docs-layout.mjs"
+      ],
+      "command": "npm run check:docs"
+    },
+    {
+      "id": "chk-lint",
+      "description": "Lint chỉ đọc (oxlint) từ verify-plan",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-32"
+      ],
+      "inputs": [
+        "e2e/**",
+        "package.json",
+        "src/**",
+        "tests/**"
+      ],
+      "command": "npm run lint"
+    },
+    {
+      "id": "chk-typecheck",
+      "description": "Typecheck (tsc -b, noEmit) vì vitest không kiểm kiểu; không nằm trong verify-plan",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-32"
+      ],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.app.json",
+        "tsconfig.json",
+        "tsconfig.node.json"
+      ],
+      "command": "npx tsc -b"
+    },
+    {
+      "id": "chk-conventions",
+      "description": "Test quy ước dự án (store selector, hygiene, cấu trúc file) chạy hẹp trước khi chạy cả bộ",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-32"
+      ],
+      "inputs": [
+        "package.json",
+        "src/**",
+        "tests/conventions/**"
+      ],
+      "command": "npx vitest run tests/conventions"
+    },
+    {
+      "id": "chk-mock-story-hint",
+      "description": "Mock T7 gợi ý câu chuyện từ story bank sau khi người học lưu câu STAR",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-33"
+      ],
+      "inputs": [
+        "src/features/practice/spoken/**",
+        "src/features/today/**",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/features/practice/spoken/interviewMockStoryHint.test.tsx"
+      ],
+      "command": "npx vitest run tests/features/practice/spoken/interviewMockStoryHint.test.tsx"
+    },
+    {
+      "id": "chk-backup-optional",
+      "description": "Trường tùy chọn của backup v7 (studyLog, interviewMocks, weeklySummary) và từ chối khóa lạ",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-34"
+      ],
+      "inputs": [
+        "src/infrastructure/storage/**",
+        "tests/infrastructure/storage/backupOptionalFields.test.ts"
+      ],
+      "command": "npx vitest run tests/infrastructure/storage/backupOptionalFields.test.ts"
+    },
+    {
+      "id": "chk-exercise-ui",
+      "description": "Chạy thật trên trình duyệt (with-server cổng 5183 và e2e-all, script star-story): luồng chính, một biên, một lỗi, không console.error, pageerror hay 4xx/5xx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-35"
+      ],
+      "inputs": [
+        "content/**",
+        "e2e/**",
+        "package.json",
+        "src/**",
+        "vite.config.ts"
+      ],
+      "command": "harnix tool with-server --server \"npm run dev -- --port 5183 --strictPort --host 127.0.0.1\" --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only star-story"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "task-contract-revision-01",
+      "recordedAt": "2026-12-19T22:35:45.709+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Vòng dùng thử 2: N5 (Mock T7 tìm storyBank luôn rỗng vì không UI nào thêm câu chuyện, cùng gốc E3), N4 (giữ tương thích trường tùy chọn khi thêm weeklySummary) và thêm check chạy thật trên trình duyệt. Gộp một lượt replan.",
+      "artifactPaths": [
+        ".harnix/tasks/20261219-204911-star-story-bank-weekly-summary/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-backup-legacy-1",
+      "checkId": "chk-backup-legacy",
+      "recordedAt": "2026-12-20T08:34:41.476+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/migrationV6.test.ts tests/infrastructure/storage/progressStorage.test.ts tests/infrastructure/storage/backupStudyMock.test.ts tests/infrastructure/storag... — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "abb6b50953f404aa3f6fe9f374ccfc4152e1fa1a6afbdd78d732c4c0d4912836",
+      "durationMs": 8217
+    },
+    {
+      "id": "ev-chk-focus-pref-1",
+      "checkId": "chk-focus-pref",
+      "recordedAt": "2026-12-20T08:35:36.159+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/weeklyFocusPreference.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "0bf816d70d850537f44bb5d2bd6df070e87e5545976fb6373d2825d52e5732b7",
+      "durationMs": 4690
+    },
+    {
+      "id": "ev-chk-focus-queue-1",
+      "checkId": "chk-focus-queue",
+      "recordedAt": "2026-12-20T08:36:36.912+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/weeklyGoal.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "dc6aeb7f99de900efadb23e4f143217c68ea4ddef46faabca181275bda288dcc",
+      "durationMs": 8709
+    },
+    {
+      "id": "ev-chk-star-storage-1",
+      "checkId": "chk-star-storage",
+      "recordedAt": "2026-12-20T08:37:15.160+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/starStoryText.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ce4c901d19f4915db028861d00c4800699526b697675e42c8b9b9b0f129d46c7",
+      "durationMs": 5017
+    },
+    {
+      "id": "ev-chk-star-store-1",
+      "checkId": "chk-star-store",
+      "recordedAt": "2026-12-20T08:39:29.485+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/starStories.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "0906ff168626eb61b2667bf602ea36c218370d1d3dd1074d946a1d9c5c703d4e",
+      "durationMs": 5772
+    },
+    {
+      "id": "ev-chk-weekly-summary-1",
+      "checkId": "chk-weekly-summary",
+      "recordedAt": "2026-12-20T08:40:18.052+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/progress/weeklySummary.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ee283ba2cd183561af8db6570862115de788eacf382c915e21e141bf1fc28d56",
+      "durationMs": 6526
+    },
+    {
+      "id": "ev-chk-backup-summary-1",
+      "checkId": "chk-backup-summary",
+      "recordedAt": "2026-12-20T08:41:57.941+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/weeklySummaryBackup.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "aa09aa0f6c40c18853be5dbda9a247703d17a0cfdaa05868f881f2e791e4a4e3",
+      "durationMs": 6739
+    },
+    {
+      "id": "ev-chk-backup-legacy-2",
+      "checkId": "chk-backup-legacy",
+      "recordedAt": "2026-12-20T08:42:07.376+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/migrationV6.test.ts tests/infrastructure/storage/progressStorage.test.ts tests/infrastructure/storage/backupStudyMock.test.ts tests/infrastructure/storag... — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "63de7b5be636fbea6cdee65dab0e70a046768b9c9ae766a9b39d72d2a9aea0c2",
+      "durationMs": 8150
+    },
+    {
+      "id": "ev-chk-star-privacy-1",
+      "checkId": "chk-star-privacy",
+      "recordedAt": "2026-12-20T08:43:11.190+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/starStoryPrivacy.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "41677c8d7e0c3a4172fde3fd44cfacfea63cf561404041ec706739c0087af4ae",
+      "durationMs": 6140
+    },
+    {
+      "id": "ev-chk-focus-today-1",
+      "checkId": "chk-focus-today",
+      "recordedAt": "2026-12-20T08:44:26.140+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/weeklyFocus.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "db342df95a63313bb109918ded141fd94a3d0576b907836691c8b9b62a346900",
+      "durationMs": 9560
+    },
+    {
+      "id": "ev-chk-star-ui-1",
+      "checkId": "chk-star-ui",
+      "recordedAt": "2026-12-20T08:46:11.760+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/storyBankPanel.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "585325d4c496a7b80ece84f9e18b7ca4c4e31b95cbcd015003583356b6c2726a",
+      "durationMs": 13277
+    },
+    {
+      "id": "ev-chk-progress-week-1",
+      "checkId": "chk-progress-week",
+      "recordedAt": "2026-12-20T08:47:59.685+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/progress/weekBlock.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ce2b8dde6430e57c43736dad2e3fd155fa5e4c156de21fc4f687da3454d897a9",
+      "durationMs": 8576
+    },
+    {
+      "id": "ev-chk-settings-backup-1",
+      "checkId": "chk-settings-backup",
+      "recordedAt": "2026-12-20T08:48:09.154+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings/weeklySummarySettings.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "2a358525215413f79269985f6bba23366b54188787c41aca8e136f73f5b3a6ba",
+      "durationMs": 8582
+    },
+    {
+      "id": "ev-chk-privacy-docs-1",
+      "checkId": "chk-privacy-docs",
+      "recordedAt": "2026-12-20T08:48:34.346+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions/privacyDocs.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "78fcba5af0d29d6424476c92afb63e9f1d6924e2a019ef342555cab31ea6a7ce",
+      "durationMs": 5031
+    },
+    {
+      "id": "ev-chk-docs-layout-1",
+      "checkId": "chk-docs-layout",
+      "recordedAt": "2026-12-20T08:48:36.504+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm check:docs — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "6e178c27e56d091d550478a4562f98e78176c5f4f133f3695903ec89484ec4b9",
+      "durationMs": 1139
+    },
+    {
+      "id": "ev-chk-mock-story-hint-1",
+      "checkId": "chk-mock-story-hint",
+      "recordedAt": "2026-12-20T08:49:24.169+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/spoken/interviewMockStoryHint.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "1e9dd72eeae011b7a5357d9c756936c5ee7f9c9e8cae02405c28264b4ddcfcd7",
+      "durationMs": 9078
+    },
+    {
+      "id": "ev-chk-backup-optional-1",
+      "checkId": "chk-backup-optional",
+      "recordedAt": "2026-12-20T08:49:38.024+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/backupOptionalFields.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "548493662ee9b45b822248d3d7dd358b716237043c38807aed636443d43a05c0",
+      "durationMs": 5841
+    },
+    {
+      "id": "ev-chk-exercise-ui-1",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T08:50:04.594+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only star-story — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "55a0e68e1bbad5300778fb396ba0a1652c28e48703ef790158fbfb40647128a0",
+      "durationMs": 8981
+    },
+    {
+      "id": "ev-chk-focus-pref-2",
+      "checkId": "chk-focus-pref",
+      "recordedAt": "2026-12-20T08:50:22.087+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/weeklyFocusPreference.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "08f26e4556cedba5e3421ba34ec2e3dfc3bd21bfefb0fe975d5f115488e440cd",
+      "durationMs": 6922
+    },
+    {
+      "id": "ev-chk-focus-today-2",
+      "checkId": "chk-focus-today",
+      "recordedAt": "2026-12-20T08:50:32.209+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/weeklyFocus.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "48d56a45db5ce9b720cabc9a2c405374d44ba64c20d0be355bfa2ef7c1f8b9de",
+      "durationMs": 9784
+    },
+    {
+      "id": "ev-chk-star-store-2",
+      "checkId": "chk-star-store",
+      "recordedAt": "2026-12-20T08:50:39.146+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/starStories.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "87401d4b6217480923176df252bb53f818e0bd93dcc032f5913bda9d8804e566",
+      "durationMs": 6633
+    },
+    {
+      "id": "ev-chk-weekly-summary-2",
+      "checkId": "chk-weekly-summary",
+      "recordedAt": "2026-12-20T08:50:45.539+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/progress/weeklySummary.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "daff79d94d1756b75c6d4fd30e4d798b36f3f2b9f92014d7eaeb9c15f0afa393",
+      "durationMs": 6087
+    },
+    {
+      "id": "ev-chk-backup-summary-2",
+      "checkId": "chk-backup-summary",
+      "recordedAt": "2026-12-20T08:50:52.318+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/weeklySummaryBackup.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "3f25fea3f81b9f0884b10788ca921770677e8da8abd366a946b3453d45d12f95",
+      "durationMs": 6388
+    },
+    {
+      "id": "ev-chk-backup-legacy-3",
+      "checkId": "chk-backup-legacy",
+      "recordedAt": "2026-12-20T08:51:01.397+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/migrationV6.test.ts tests/infrastructure/storage/progressStorage.test.ts tests/infrastructure/storage/backupStudyMock.test.ts tests/infrastructure/storag... — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "c75df844deab8c1d822bc131cc9a32873afa5bfa4f0fdacfcb91200afa89455c",
+      "durationMs": 8749
+    },
+    {
+      "id": "ev-chk-conventions-1",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T08:51:10.095+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "e55f49b83cd2218ea25594d9190fa60d00f60ced4e3f4b4db190e9fc7bdb9ba3",
+      "durationMs": 8297
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-20T08:57:05.205+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npm test — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "329de26d30cb0f595505b82de2a495c24412ee41ffba7890b692de0ef1a6e955",
+      "durationMs": 354422
+    },
+    {
+      "id": "ev-chk-conventions-2",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T08:59:11.164+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a115cf9507497600732dc6fd807871349e9ed8192562014b4ce6318d5d040a62",
+      "durationMs": 16743
+    },
+    {
+      "id": "ev-chk-conventions-3",
+      "checkId": "chk-conventions",
+      "recordedAt": "2026-12-20T08:59:18.469+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/conventions — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a115cf9507497600732dc6fd807871349e9ed8192562014b4ce6318d5d040a62",
+      "durationMs": 14345
+    },
+    {
+      "id": "ev-chk-exercise-ui-2",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T08:59:26.342+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only star-story — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "936cdd086b4f714a501ed97737b15a81312f070127da7553ad97e0f5cec72454",
+      "durationMs": 13955
+    },
+    {
+      "id": "ev-chk-exercise-ui-3",
+      "checkId": "chk-exercise-ui",
+      "recordedAt": "2026-12-20T08:59:26.830+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "harnix tool with-server --server npm run dev -- --port 5183 --strictPort --host 127.0.0.1 --port 5183 -- harnix tool e2e-all --dir e2e --helpers _helpers --only star-story — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "936cdd086b4f714a501ed97737b15a81312f070127da7553ad97e0f5cec72454",
+      "durationMs": 7682
+    },
+    {
+      "id": "ev-chk-mock-story-hint-2",
+      "checkId": "chk-mock-story-hint",
+      "recordedAt": "2026-12-20T08:59:38.694+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/spoken/interviewMockStoryHint.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a72bc4e88c8e3c3ad79d9daf1f16a2521f8b9f77fda45457414a37d1b5fcb566",
+      "durationMs": 11855
+    },
+    {
+      "id": "ev-chk-mock-story-hint-3",
+      "checkId": "chk-mock-story-hint",
+      "recordedAt": "2026-12-20T08:59:39.198+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/practice/spoken/interviewMockStoryHint.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "a72bc4e88c8e3c3ad79d9daf1f16a2521f8b9f77fda45457414a37d1b5fcb566",
+      "durationMs": 11947
+    },
+    {
+      "id": "ev-chk-focus-today-3",
+      "checkId": "chk-focus-today",
+      "recordedAt": "2026-12-20T08:59:50.992+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/weeklyFocus.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "04127b86a931fe03fe00a35accb319a24720a65edeb49ff29e87d735af8dafd8",
+      "durationMs": 11820
+    },
+    {
+      "id": "ev-chk-focus-today-4",
+      "checkId": "chk-focus-today",
+      "recordedAt": "2026-12-20T08:59:51.131+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/weeklyFocus.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "04127b86a931fe03fe00a35accb319a24720a65edeb49ff29e87d735af8dafd8",
+      "durationMs": 11537
+    },
+    {
+      "id": "ev-chk-star-ui-2",
+      "checkId": "chk-star-ui",
+      "recordedAt": "2026-12-20T09:00:08.522+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/storyBankPanel.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "fa03a312b84ac556447cf4a44bffc6732129102faaf8277ce365efc97b470a8b",
+      "durationMs": 17204
+    },
+    {
+      "id": "ev-chk-star-ui-3",
+      "checkId": "chk-star-ui",
+      "recordedAt": "2026-12-20T09:00:08.887+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/storyBankPanel.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "fa03a312b84ac556447cf4a44bffc6732129102faaf8277ce365efc97b470a8b",
+      "durationMs": 17029
+    },
+    {
+      "id": "ev-check-suite-2",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-20T09:04:56.914+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "7ead239dfefc3ed2faed81c59833404758bda96dad91a294c0a03641b340dc7e",
+      "durationMs": 287708
+    },
+    {
+      "id": "ev-check-suite-3",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-20T09:04:57.529+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "7ead239dfefc3ed2faed81c59833404758bda96dad91a294c0a03641b340dc7e",
+      "durationMs": 287801
+    },
+    {
+      "id": "ev-chk-lint-1",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-20T09:04:58.715+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "276ccd895ba79f78b78e90cf0f08d86d14c2d442b6260287b4f7ca20a80eab46",
+      "durationMs": 946
+    },
+    {
+      "id": "ev-chk-lint-2",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-20T09:04:59.147+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "276ccd895ba79f78b78e90cf0f08d86d14c2d442b6260287b4f7ca20a80eab46",
+      "durationMs": 838
+    },
+    {
+      "id": "ev-chk-typecheck-1",
+      "checkId": "chk-typecheck",
+      "recordedAt": "2026-12-20T09:05:12.427+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx tsc -b — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "bf643d8a2b1e04264636d448053a8deccfc4d16ddc41eb94c656387e5672b54c",
+      "durationMs": 12947
+    },
+    {
+      "id": "ev-chk-typecheck-2",
+      "checkId": "chk-typecheck",
+      "recordedAt": "2026-12-20T09:05:13.181+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx tsc -b — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "bf643d8a2b1e04264636d448053a8deccfc4d16ddc41eb94c656387e5672b54c",
+      "durationMs": 13320
+    }
+  ],
+  "relevantPaths": [
+    "docs/ARCHITECTURE.md",
+    "docs/PRODUCT.md",
+    "e2e/star-story.mjs",
+    "src/domain/learning/weeklyGoal.ts",
+    "src/domain/progress/srs.ts",
+    "src/domain/progress/storyBank.ts",
+    "src/domain/progress/weeklySummary.ts",
+    "src/features/practice/spoken/InterviewMockSession.tsx",
+    "src/features/progress/ProgressPage.tsx",
+    "src/features/settings/Settings.tsx",
+    "src/features/today/StoryBankPanel.tsx",
+    "src/features/today/TodayPage.tsx",
+    "src/features/today/WeeklyFocusCard.tsx",
+    "src/infrastructure/storage/learnerPreferences.ts",
+    "src/infrastructure/storage/progressStorage.ts",
+    "src/infrastructure/storage/starStoryText.ts",
+    "src/shared/hooks/useAppStore.ts"
+  ],
+  "relevantSpecs": [
+    "docs/ARCHITECTURE.md",
+    "docs/PRODUCT.md",
+    "docs/RELEASE.md"
+  ],
+  "createdAt": "2026-12-19T20:49:11.686+07:00",
+  "updatedAt": "2026-12-20T09:05:48.776+07:00",
+  "decisions": [
+    {
+      "id": "d-star-text-local",
+      "text": "Nội dung STAR (bốn phần mỗi câu) được lưu ở khóa localStorage riêng `language-companion-star-story-text-v1`, không nằm trong ProgressEnvelope, không nằm trong khóa persist của zustand và không nằm trong backup. StoryEntry hiện có (nhãn và năng lực, tối đa 60 ký tự) dùng làm chỉ mục và vẫn nằm trong backup như thiết kế v6.",
+      "rationale": "Người dùng muốn lưu câu chuyện của chính mình nhưng đã chốt nội dung STAR là dữ liệu riêng tư chỉ ở máy. docs/PRODUCT.md mục Offline-first và docs/ARCHITECTURE.md đang ghi không persist free-text; task này sửa hai mục đó (ac-31). Cách tách khóa giữ envelope và backup nguyên vẹn nên không cần migration, và đổi ý sang chỉ lưu nhãn chỉ cần bỏ một module."
+    },
+    {
+      "id": "d-star-count",
+      "text": "starStories và \"STAR n/2\" đều bằng số StoryEntry trong storyBank có đủ bốn phần văn bản không rỗng (countPreparedStories). Giao diện có đúng 2 ô; mục tiêu là 2.",
+      "rationale": "Hợp đồng d-1 với hub nói số câu STAR đã lưu; đếm theo nội dung đã đủ tránh đếm câu mới đặt nhãn. Hai ô khớp mục tiêu 2 câu STAR của người dùng; không mở rộng thêm."
+    },
+    {
+      "id": "d-weekly-summary-derived",
+      "text": "weeklySummary được tính khi xuất trong createCapabilityBackup và chỉ là trường tùy chọn của ProgressBackupSchema; không nằm trong ProgressEnvelopeSchema, zustand hay localStorage. storageVersion giữ 7. parseBackup tách weeklySummary khỏi envelope trước khi gọi migrateProgressEnvelope (vì schema envelope strict).",
+      "rationale": "Hợp đồng d-1 với hub không đổi tên trường và cho phép bản cũ v3 đến v7 nhập ở hub. Giữ ngoài envelope tránh migration và tránh ghi dữ liệu dẫn xuất rồi lệch."
+    },
+    {
+      "id": "d-week-monday",
+      "text": "weekStart là thứ Hai địa phương của tuần chứa thời điểm xuất (cùng logic mondayOfWeek và sumThisWeek hiện có); studyMinutes là sumThisWeek tại thời điểm xuất.",
+      "rationale": "Nhất quán với số Today đang hiện. Hub chưa đọc trường này (web/signals.py chưa có), nên định nghĩa tuần phải được xác nhận khi làm phía hub."
+    },
+    {
+      "id": "d-focus-order",
+      "text": "Mục tiêu tuần star-interview chỉ đưa hai bài STAR lên đầu phần baseline và new của hàng đợi; review và resume giữ nguyên ở trước. Hai mã bài là hằng trong src/domain/learning/weeklyGoal.ts, có test đối chiếu catalog.",
+      "rationale": "Không bỏ lịch ôn ngắt quãng của người dùng; mã cứng bị test bắt khi nội dung đổi tên. Cách khác là gắn tag nội dung, nhưng đổi schema nội dung vượt phạm vi."
+    },
+    {
+      "id": "d-no-version-bump-storage",
+      "text": "storageVersion giữ 7; không thêm trường vào ProgressEnvelope. Đã chấp nhận rằng bản app cũ (schema strict) từ chối backup có weeklySummary.",
+      "rationale": "Tiền lệ studyLog và interviewMocks (CHANGELOG 2.1.0, mục Cảnh báo hạ cấp). Nâng version sẽ buộc hub đổi hợp đồng đã chốt."
+    },
+    {
+      "id": "d-release",
+      "text": "Task B không tăng version và không sửa CHANGELOG; task C viết entry 2.2.0 gồm cả mục Cảnh báo hạ cấp cho weeklySummary.",
+      "rationale": "docs/RELEASE.md mục 10: task cuối epic phát hành một lần."
+    },
+    {
+      "id": "d-scope-verified",
+      "text": "Phạm vi task B đã đối chiếu mã: E2 đúng một phần (buildTodayQueue xếp capability rồi level tăng dần; đã có đường tắt Chuẩn bị phỏng vấn); E3 sai vị trí (\"Payment rollback\" nằm trong content/missions/international-interview/behavioral-interview-ownership-b2.json, practiceContexts.baseline, hiển thị bởi PracticeContextPanel, không phải AttemptPhase.tsx) và story bank đã có ở dạng nhãn nhưng chưa có UI nào gọi addStory; E11 và E12 đúng.",
+      "rationale": "Tránh đưa vào tiêu chí điều không đúng; khai báo storyBank.minStories bằng 2 trong content hiện không có mã nào đọc."
+    },
+    {
+      "id": "d-mock-story-hint",
+      "text": "Mock T7 dùng lại dòng gợi ý có sẵn ở `InterviewMockSession.tsx` (`suggestedStory` tìm theo năng lực trong `storyBank`); task chỉ làm cho kho có dữ liệu qua panel STAR và kiểm bằng test, không đổi bộ câu hỏi STAR hay logic Mock.",
+      "rationale": "Vòng 2 (N5) thấy Mock hỏi câu STAR chung vì kho luôn rỗng (cùng gốc E3: `addStory` không có UI gọi); panel STAR của task này là nguồn dữ liệu còn thiếu."
+    },
+    {
+      "id": "d-backup-optional-compat",
+      "text": "Hành vi schema backup giữ nguyên: trường tùy chọn thiếu vẫn nhận, khóa lạ vẫn bị từ chối (N4); thêm `weeklySummary` không nới strict. Chỉ thêm tiêu chí khóa hành vi này.",
+      "rationale": "Giữ tương thích v3 đến v7 và để bản cũ từ chối đúng cách khi gặp `weeklySummary`."
+    },
+    {
+      "id": "d-e2e-convention",
+      "text": "Check trình duyệt dùng quy ước chung của epic (xem task A): `e2e/_helpers.mjs` do A tạo, kịch bản `e2e/star-story.mjs`, cổng 5183 với `--host 127.0.0.1`, listener console.error, pageerror và 4xx/5xx, `page.clock.runFor` không `fastForward`, ảnh ở `.harnix/tmp/e2e/`.",
+      "rationale": "Một quy ước cho cả epic; nếu `e2e/_helpers.mjs` chưa có (A chưa làm) thì dừng và replan."
+    }
+  ],
+  "residualRisks": [
+    {
+      "id": "r-downgrade",
+      "text": "Premortem: người dùng xuất backup bằng bản mới rồi nhập vào bản app cũ còn cache (service worker, trình duyệt khác) và bị từ chối vì schema strict không biết weeklySummary. Tripwire: thông báo \"weeklySummary: Unrecognized key\" khi nhập vào bản cũ; learning note obs-99386a738d481929 mô tả cùng kiểu lỗi. Mitigation: ghi mục Cảnh báo hạ cấp trong CHANGELOG 2.2.0 (task C) và nhắc ở Cài đặt; không nâng storageVersion. Stop: nếu hub cần nhập được bởi app cũ thì dừng, replan sang cách xuất file tóm tắt riêng.",
+      "severity": "high"
+    },
+    {
+      "id": "r-parse-strict-strip",
+      "text": "Premortem: parseBackup chuyển weeklySummary vào migrateProgressEnvelope (schema strict) nên mọi backup mới bị từ chối, hoặc restoreEnvelope nhận khóa lạ. Tripwire: ac-25 đỏ hoặc test fixture v7 hiện có đỏ. Mitigation: viết ac-24, ac-25, ac-26 trước khi sửa parseBackup; chạy chk-backup-legacy sau mỗi thay đổi progressStorage.ts. Stop: bất kỳ fixture cũ đỏ nào thì hoàn tác phần progressStorage.ts và replan.",
+      "severity": "high"
+    },
+    {
+      "id": "r-star-privacy-leak",
+      "text": "Premortem: văn bản STAR (dữ liệu riêng tư) lọt vào backup, khóa persist của zustand hoặc log do thêm vào state được persist. Tripwire: ac-20 hoặc ac-21 đỏ; partialize/PersistedAppState có trường mới. Mitigation: state starTexts chỉ nằm trong AppState, không thêm vào PersistedAppState hay createCapabilityBackup; test privacy dùng chuỗi dấu hiệu riêng. Stop: chuỗi dấu hiệu xuất hiện ở bất kỳ đầu ra nào ngoài khóa riêng thì dừng.",
+      "severity": "high"
+    },
+    {
+      "id": "r-docs-contract",
+      "text": "Premortem: người học hoặc người đọc tài liệu vẫn tin app không lưu free-text vì docs/PRODUCT.md và docs/ARCHITECTURE.md không sửa. Tripwire: privacyDocs.test.ts đỏ. Mitigation: sửa hai mục trong cùng task (ac-31). Stop: người dùng không đồng ý lưu văn bản STAR thì bỏ starStoryText.ts và chuyển ac-10 đến ac-21 sang chỉ lưu nhãn.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-orphan-text",
+      "text": "Premortem: văn bản STAR mồ côi tồn tại sau khi nhập backup cũ thiếu entry; có thể tích tụ riêng tư. Tripwire: khóa văn bản có id không có trong storyBank sau import. Mitigation: không đếm mồ côi (ac-16), xóa khi removeStory và resetProgress (ac-13, ac-14). Stop: nếu người dùng muốn tự động dọn thì thêm task riêng.",
+      "severity": "low"
+    },
+    {
+      "id": "r-today-overlap",
+      "text": "Premortem: ba task cùng sửa TodayPage.tsx (630 dòng) gây xung đột và C làm vỡ test của B. Tripwire: test Today của B đỏ sau khi C đổi bố cục. Mitigation: B tách WeeklyFocusCard.tsx và StoryBankPanel.tsx thành file riêng; tiêu chí B mô tả theo vai trò và chữ, không theo vị trí. Stop: C buộc đổi chữ của khối Mục tiêu tuần thì quay lại replan B.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-hub-week",
+      "text": "Premortem: hub hiểu weekStart là Chủ nhật hoặc UTC và so sánh sai với thứ Hai địa phương của app. Tripwire: hub báo tuần lệch khi nhập backup xuất vào Chủ nhật. Mitigation: ghi định nghĩa vào docs/ARCHITECTURE.md (ac-31) và báo người dùng trước khi làm phía hub. Stop: định nghĩa của hub khác thì đổi hằng trong buildWeeklySummary, không đổi tên trường.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-bundle-size",
+      "text": "Premortem: UI mới vượt ngân sách bundle. Tripwire: `npm run check:bundle` đỏ khi verify (không bắt buộc trong check của task). Mitigation: không thêm dependency, dùng lucide-react đã có. Stop: vượt ngân sách thì tách chunk panel bằng lazy import.",
+      "severity": "low"
+    },
+    {
+      "id": "r-e2e-environment",
+      "text": "Premortem: check chạy trình duyệt thật phụ thuộc Chrome hoặc Edge và Playwright của Harnix. Tripwire: e2e-all không mở được trình duyệt hoặc with-server báo server-timeout. Mitigation: kiểm `harnix tool browser text` trước; báo mức `partial` hoặc `code-only`, không coi là pass. Stop: không có trình duyệt thì dừng và hỏi người dùng.",
+      "severity": "medium"
+    },
+    {
+      "id": "r-e2e-download",
+      "text": "Premortem: kiểm backup xuất ra trong trình duyệt phụ thuộc sự kiện tải xuống của Playwright và có thể ghi file ra ngoài thư mục tạm. Tripwire: kịch bản không bắt được `download`. Mitigation: đọc nội dung từ luồng tải xuống trong bộ nhớ, không lưu file; chuỗi dấu hiệu riêng cho bốn phần STAR. Stop: không bắt được thì hạ phần kiểm backup xuống test đơn vị và ghi `partial`.",
+      "severity": "medium"
+    }
+  ],
+  "completedAt": "2026-12-20T09:05:48.776+07:00"
+}

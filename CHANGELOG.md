@@ -6,6 +6,35 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo c�
 
 Chưa có thay đổi nào được phát hành sau 2.0.0.
 
+## [2.2.0] - 2026-12-20
+
+Mục tiêu tuần (4 giờ học và 2 câu chuyện STAR), làm gọn màn Today và sửa một loạt chi tiết khó hiểu. Định dạng lưu trữ và backup vẫn là version 7; backup cũ vẫn nhập được.
+
+### Added
+
+- Mục tiêu học mỗi tuần trong Cài đặt (30 đến 1200 phút, mặc định 240); Today hiển thị "tuần này X/Y phút".
+- Trọng tâm tuần "Chuẩn bị 2 câu STAR": đưa bài story bank lên làm nhiệm vụ hôm nay, kèm panel "Soạn câu chuyện STAR" với hai ô câu chuyện (nhãn, năng lực, bốn phần Situation, Task, Action, Result) và bộ đếm "STAR n/2" trên Today và Tiến bộ.
+- Khối "Tuần này" ở màn Tiến bộ; Cài đặt hiển thị tóm tắt tuần sẽ ghi vào backup.
+- Backup có thêm trường tùy chọn `weeklySummary` (`weekStart`, `studyMinutes`, `starStories`), chỉ để tham khảo và không được đưa lại vào trạng thái khi nhập.
+- Dòng "Tự kiểm" dưới ô viết (số từ so với khoảng cần, dấu hỏi khi bài yêu cầu), kèm cảnh báo khi bạn chấm Đạt mọi tiêu chí nhưng bản nháp còn lệch (không chặn việc lưu); mục "Rubric theo lượt" ở màn Mission hoàn thành.
+- Khối "Làm định vị 2 phút" cho người dùng lần đầu.
+
+### Changed
+
+- Văn bản STAR nằm trong khóa localStorage riêng `language-companion-star-story-text-v1`, không vào backup và không vào dữ liệu lưu chính; backup chỉ có nhãn câu chuyện.
+- Today: các nút Phiên nhanh gom vào một nhóm thu gọn; chỉ một panel (Bộ thẻ, Tra cứu, Định vị, Cách học) mở cùng lúc, Esc đóng panel và nút Today cũng đóng panel.
+- Gợi ý chấm cục bộ so khớp ý theo khái niệm (vấn đề, việc đã thử, câu hỏi) và bản viết lại không còn thêm câu thừa.
+- Lỗi nhập backup hiển thị bằng tiếng Việt nêu đúng khóa hoặc phiên bản; ô chọn chủ đề Phản xạ chia nhóm; ngôn ngữ chưa có bài học bị vô hiệu hóa trong Cài đặt.
+- Nhãn dễ hiểu hơn: "Ngày có học", "Kỹ năng", "Lưu lượt đầu (baseline)", "Sang tình huống mới (transfer)", "Hoàn thành tình huống mới (transfer)", "Lưu lượt ôn lại (review)", "Tự chấm theo tiêu chí (self-rubric)".
+
+### Fixed
+
+- Làm bài nhiệm vụ, ghi âm shadowing, mock phỏng vấn và phiên nhanh nay đều tính vào chuỗi ngày học; nhắc backup không còn hiện ở màn Cài đặt; nhãn bài lượt trước ở bước làm lại không còn ghi nhầm "Output của bạn".
+
+### Cảnh báo hạ cấp
+
+- Bản 2.1.0 và cũ hơn dùng schema nghiêm ngặt nên sẽ từ chối file backup có trường `weeklySummary`. Hãy xuất backup bằng bản mới chỉ khi không định hạ cấp, hoặc xóa trường `weeklySummary` khỏi file trước khi nhập vào bản cũ. Văn bản STAR không nằm trong backup nên không đi theo file.
+
 ## [2.1.0] - 2026-12-11
 
 Đo thời gian học thật và thêm mock cổng T7 để đối chiếu ngân sách giờ của lộ trình. Định dạng lưu trữ và backup vẫn là version 7; backup cũ không có hai trường mới vẫn nhập được.

@@ -9,6 +9,8 @@ import {
   type FluencyRoundRecord,
   type HintLevel
 } from '../../../domain/learning/fluency'
+import { PromptGroupOptions } from './PromptGroupOptions'
+import { groupFluencyPrompts } from './promptGroups'
 import { useAppStore } from '../../../shared/hooks/useAppStore'
 import { MicroDictation } from '../spoken/MicroDictation'
 import { SpokenResponse, type SpokenAttemptSnapshot } from '../spoken/SpokenResponse'
@@ -25,6 +27,7 @@ export function FluencyDrillSession({ initialLessonId, onBack }: {
   const lessons = useAppStore((state) => state.lessons)
   const recordDailyStudyActivity = useAppStore((state) => state.recordDailyStudyActivity)
   const prompts = useMemo(() => buildFluencyPrompts(lessons), [lessons])
+  const promptGroups = useMemo(() => groupFluencyPrompts(lessons, prompts), [lessons, prompts])
 
   const defaultPromptId = useMemo(() => {
     if (initialLessonId) {
@@ -142,11 +145,7 @@ export function FluencyDrillSession({ initialLessonId, onBack }: {
                 onChange={(event) => resetSession(event.target.value)}
                 className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-semibold text-white"
               >
-                {prompts.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title}
-                  </option>
-                ))}
+                <PromptGroupOptions groups={promptGroups} />
               </select>
             </label>
 

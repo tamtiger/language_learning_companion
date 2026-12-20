@@ -2,6 +2,7 @@ import type { CanonicalLesson, CapabilityId } from '../../content/schema'
 import { buildEvidenceContract, contractRevision } from '../../domain/progress/evidenceContract'
 import type { AttemptEvidence, TransferReason } from '../../domain/progress/progress'
 import { summarizeListeningReading, type ListeningReadingGroup } from '../../domain/progress/listeningReading'
+import { WeekBlock } from './WeekBlock'
 import { useAppStore } from '../../shared/hooks/useAppStore'
 import { CAPABILITY_LABELS } from '../catalog/CatalogPage'
 
@@ -78,6 +79,7 @@ export function ProgressPage() {
         <p className="mt-2 text-zinc-400">Không có điểm năng lực bí ẩn—chỉ hiển thị kết quả bạn đã tự thực hành.</p>
         <p className="mt-2 text-sm text-zinc-400">Transfer đạt chuẩn khi đạt đủ tiêu chí, đúng độ dài/thời lượng và tự làm độc lập. Chi tiết hiển thị tối đa 50 lượt gần nhất của mỗi bài.</p>
       </div>
+      <WeekBlock />
       <div className="grid gap-4 md:grid-cols-2">
         {ids.map((id) => {
           const totalAttempts = lessons
