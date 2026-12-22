@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { STORY_COMPETENCIES } from '../../content/schema'
 import { STAR_PARTS, STAR_PART_LABELS, STAR_PART_MAX, type StarPart } from '../../domain/progress/starStories'
 import { useAppStore } from '../../shared/hooks/useAppStore'
+import { useUnsavedWork } from '../../shared/hooks/useUnsavedWork'
 
 const SLOT_COUNT = 2
 
@@ -33,6 +34,14 @@ function StorySlot({ slot, onStatus }: { slot: number; onStatus: (message: strin
     competency: story?.competencyIds[0] ?? '',
     parts: { situation: text?.situation ?? '', task: text?.task ?? '', action: text?.action ?? '', result: text?.result ?? '' }
   }))
+
+  const saved = {
+    label: story?.label ?? '',
+    competency: story?.competencyIds[0] ?? '',
+    parts: { situation: text?.situation ?? '', task: text?.task ?? '', action: text?.action ?? '', result: text?.result ?? '' }
+  }
+  const dirty = draft.label !== saved.label || draft.competency !== saved.competency || STAR_PARTS.some((part) => draft.parts[part] !== saved.parts[part])
+  useUnsavedWork(dirty, `nháp câu chuyện STAR ${slot} chưa lưu`)
 
   const save = () => {
     if (!story && savedCount < slot - 1) {

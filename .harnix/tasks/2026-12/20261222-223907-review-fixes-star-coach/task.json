@@ -1,0 +1,204 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261222-223907-review-fixes-star-coach",
+  "title": "Sửa lỗi review: nháp STAR, nhập backup, khớp AI Coach, ghi localStorage",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Sửa 5 lỗi từ review độc lập, mỗi lỗi có test hồi quy, không mất dữ liệu STAR của người học.",
+  "nonGoals": [],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Esc không đóng panel khi đang gõ hoặc đang soạn IME, và rời Today khi còn nháp STAR chưa lưu bị chặn/cảnh báo; bấm lại tab Today không làm mất nháp.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-star-draft-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Nhập backup không xóa nội dung STAR cục bộ của id không còn trong story bank; hộp xác nhận nói rõ điều này.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-import-1"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "aiCoachFeedback: 'I have a bug' và 'run the tests' không tính là đã nêu việc đã thử; phần tử khớp mọi khái niệm của nó.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-coach-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "removeStory giữ nguyên state và không xóa story khi ghi localStorage thất bại.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-import-1"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "loadStarStoryTexts giữ các mục hợp lệ khi một mục lỗi.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-suite-1",
+        "ev-chk-load-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5"
+      ],
+      "inputs": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/**",
+        "tests/**",
+        "tsconfig.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-star-draft",
+      "description": "chk-star-draft",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run tests/features/today/starDraftKeep.test.tsx",
+      "criterionIds": [
+        "ac-1"
+      ],
+      "inputs": [
+        "src/features/today/**",
+        "tests/features/today/starDraftKeep.test.tsx"
+      ]
+    },
+    {
+      "id": "chk-import",
+      "description": "chk-import",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run tests/shared/hooks/starStories.test.ts",
+      "criterionIds": [
+        "ac-2",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/features/settings/Settings.tsx",
+        "src/shared/hooks/useAppStore.ts",
+        "tests/shared/hooks/starStories.test.ts"
+      ]
+    },
+    {
+      "id": "chk-coach",
+      "description": "chk-coach",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run tests/domain/learning/aiCoachMatching.test.ts",
+      "criterionIds": [
+        "ac-3"
+      ],
+      "inputs": [
+        "src/domain/learning/aiCoachFeedback.ts",
+        "tests/domain/learning/aiCoachMatching.test.ts"
+      ]
+    },
+    {
+      "id": "chk-load",
+      "description": "chk-load",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run tests/infrastructure/storage/starStoryText.test.ts",
+      "criterionIds": [
+        "ac-5"
+      ],
+      "inputs": [
+        "src/infrastructure/storage/starStoryText.ts",
+        "tests/infrastructure/storage/starStoryText.test.ts"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-star-draft-1",
+      "checkId": "chk-star-draft",
+      "recordedAt": "2026-12-22T22:46:49.145+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today/starDraftKeep.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4194e868e525d83c7e83b3871d51fe26c59f90bff82d70fc12122f9d1f37a4f2",
+      "durationMs": 11783
+    },
+    {
+      "id": "ev-chk-import-1",
+      "checkId": "chk-import",
+      "recordedAt": "2026-12-22T22:46:55.170+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks/starStories.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "f655d11cf5503e4287775b5c88cd313d7508897b2666a84befbccdc4ae88510a",
+      "durationMs": 5772
+    },
+    {
+      "id": "ev-chk-coach-1",
+      "checkId": "chk-coach",
+      "recordedAt": "2026-12-22T22:47:02.255+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/learning/aiCoachMatching.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "63a352cc36dd3961f6d0947cf1451c6cacba7a65e46d61b4d83471f1046d0e03",
+      "durationMs": 6889
+    },
+    {
+      "id": "ev-chk-load-1",
+      "checkId": "chk-load",
+      "recordedAt": "2026-12-22T22:47:07.173+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/infrastructure/storage/starStoryText.test.ts — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ea2093a8604b68fe88b4e56b3f589d6af694ce95acab05c8722f70358c0152c5",
+      "durationMs": 4711
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-22T22:50:26.413+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "9306df44956ce96a664c41a99021892b922486ed814ccb2ad8d16dfeaad619bd",
+      "durationMs": 198888
+    }
+  ],
+  "relevantPaths": [],
+  "relevantSpecs": [],
+  "createdAt": "2026-12-22T22:39:07.140+07:00",
+  "updatedAt": "2026-12-22T22:51:14.762+07:00",
+  "completedAt": "2026-12-22T22:51:14.762+07:00"
+}

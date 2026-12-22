@@ -43,6 +43,32 @@ describe('offline coach matches elements by concept', () => {
   })
 })
 
+describe('offline coach does not over-match the "what I tried" element', () => {
+  const tried = ['what I tried']
+  it.each([
+    ['I have a bug in the login page.'],
+    ['Please run the tests for me.'],
+    ['I run into this every day.']
+  ])('does not count "%s" as an attempt', (text) => {
+    expect(assess(text, tried)).not.toMatch(/^Đã phủ/)
+  })
+
+  it.each([
+    ['I ran npm install again.'],
+    ['I have tried restarting the server.'],
+    ["I've checked the logs."]
+  ])('counts "%s" as an attempt', (text) => {
+    expect(assess(text, tried)).toMatch(/^Đã phủ 1\/1/)
+  })
+
+  it('lets one element match every concept it names', () => {
+    const both = ['problem and what I tried']
+    expect(assess('I ran npm install again.', both)).not.toMatch(/^Đã phủ/)
+    expect(assess('The build fails.', both)).not.toMatch(/^Đã phủ/)
+    expect(assess('The build fails and I restarted the server.', both)).toMatch(/^Đã phủ 1\/1/)
+  })
+})
+
 describe('offline rewrite keeps only the learner content', () => {
   const rewrite = (learnerText: string) => buildOfflineCoachFeedback({ ...colleague, learnerText }).personalizedRewrite
 

@@ -113,12 +113,9 @@ function newStoryId(): string {
     : `story-${Date.now()}`
 }
 
-/** After an import, keeps the saved STAR text of stories that still exist and drops the rest. */
-function keepTextsOf(storyBank: readonly { id: string }[]): StarStoryTexts {
-  const ids = new Set(storyBank.map((story) => story.id))
-  const kept = Object.fromEntries(Object.entries(loadStarStoryTexts()).filter(([id]) => ids.has(id)))
-  saveStarStoryTexts(kept)
-  return kept
+/** An import never deletes the learner's STAR text on this device: text of an id missing from the backup is kept and simply not shown. */
+function keepLocalTexts(): StarStoryTexts {
+  return loadStarStoryTexts()
 }
 
 export type PersistenceStatus = 'ok' | 'memory-only' | 'quarantined' | 'write-failed'
@@ -186,7 +183,7 @@ export interface AppState {
   starTexts: StarStoryTexts
   saveStarStory: (input: StarStoryInput) => { ok: true; id: string } | { ok: false; reason: string }
   updateStory: (id: string, patch: Partial<StoryInput>) => boolean
-  removeStory: (id: string) => void
+  removeStory: (id: string) => { ok: true } | { ok: false; reason: string }
   markStoryPracticed: (id: string) => void
   toggleSavedCard: (cardId: string) => void
   recordSrsReview: (cardId: string, rating: SrsRating, now?: Date) => void
@@ -596,11 +593,13 @@ export const useAppStore = create<AppState>()(
         set({ storyBank: result.stories, starTexts })
         return { ok: true, id }
       },
-      removeStory: (id) => set((state) => {
+      removeStory: (id) => {
+        const state = get()
         const { [id]: _removed, ...starTexts } = state.starTexts
-        saveStarStoryTexts(starTexts)
-        return { storyBank: removeStoryEntry(state.storyBank, id), starTexts }
-      }),
+        if (!saveStarStoryTexts(starTexts)) return { ok: false, reason: 'Trình duyệt không cho lưu văn bản STAR; chưa có gì được thay đổi.' }
+        set({ storyBank: removeStoryEntry(state.storyBank, id), starTexts })
+        return { ok: true }
+      },
       markStoryPracticed: (id) => set((state) => ({ storyBank: markStoryPracticedEntry(state.storyBank, id, new Date()) })),
       toggleSavedCard: (cardId) => set((state) => {
         const exists = state.savedCardIds.includes(cardId)
@@ -720,7 +719,7 @@ export const useAppStore = create<AppState>()(
           theme: envelope.settings.theme,
           lessonProgress: envelope.lessonProgress,
           storyBank: envelope.storyBank,
-          starTexts: keepTextsOf(envelope.storyBank),
+          starTexts: keepLocalTexts(),
           srsProgress: envelope.srsProgress,
           savedCardIds: envelope.savedCardIds,
           customDecks: envelope.customDecks,

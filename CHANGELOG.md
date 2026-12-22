@@ -4,7 +4,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo c�
 
 ## [Unreleased]
 
-Chưa có thay đổi nào được phát hành sau 2.0.0.
+### Fixed
+
+- Phím Esc trong ô nhập (hoặc khi đang gõ bằng IME) không còn đóng panel của Today; nháp câu chuyện STAR chưa lưu được tính là việc chưa lưu nên rời trang hoặc bấm lại tab Today sẽ hỏi trước.
+- Nhập backup không còn xóa nội dung STAR đã soạn trên máy này của câu chuyện không có trong backup; hộp xác nhận nói rõ điều đó.
+- Xóa câu chuyện STAR báo lỗi và giữ nguyên dữ liệu khi trình duyệt không cho ghi; một mục STAR lỗi không còn làm mất các mục hợp lệ khác.
+- AI Coach ngoại tuyến không còn coi "I have a bug" hoặc "run the tests" là đã nêu việc đã thử, và thành phần nêu nhiều khái niệm phải thỏa mọi khái niệm.
 
 ## [2.2.0] - 2026-12-20
 

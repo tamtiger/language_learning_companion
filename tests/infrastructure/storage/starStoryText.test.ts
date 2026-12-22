@@ -31,6 +31,11 @@ describe('star story text storage', () => {
     expect(loadStarStoryTexts()).toEqual({})
   })
 
+  it('keeps the valid entries when one entry is invalid', () => {
+    put({ good: parts, bad: { ...parts, action: 'x'.repeat(601) }, worse: { situation: 'only' }, fine: { ...parts, task: 'other' } })
+    expect(loadStarStoryTexts()).toEqual({ good: parts, fine: { ...parts, task: 'other' } })
+  })
+
   it('accepts a part of exactly 600 characters', () => {
     const texts = { s1: { ...parts, result: 'x'.repeat(600) } }
     put(texts)

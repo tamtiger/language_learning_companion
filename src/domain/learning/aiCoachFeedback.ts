@@ -49,7 +49,7 @@ function extractKeywordsFromElements(elements: string[]): string[] {
 }
 
 const PROBLEM_CUES = /\b(?:fail(?:s|ed|ing|ure)?|errors?|bugs?|issues?|problems?|missing|broken|crash(?:es|ed|ing)?|not found|stuck|blocked|blocker|cannot|can['’]t|doesn['’]t|does not|won['’]t|will not|wrong)\b/iu
-const TRIED_CUES = /\b(?:tried|trying|attempted|ran|run|re-?ran|re-?run|restarted|re-?installed|checked|searched|looked|googled|updated|reset|cleared|tested|debugged|i have|i['’]ve)\b/iu
+const TRIED_CUES = /\b(?:tried|trying|attempted|ran|re-?ran|re-?run|restarted|re-?installed|checked|searched|looked|googled|updated|reset|cleared|tested|debugged)\b/iu
 const QUESTION_CUES = /\?|\b(?:could you|can you|would you|will you|do you know|where can|how can|how do|what should|please tell|please advise)\b/iu
 
 /** Elements about a problem, an attempt or a question are matched by meaning; any other element by its words. */
@@ -61,8 +61,8 @@ const CONCEPTS: ReadonlyArray<{ word: string; cues: RegExp }> = [
 
 function elementIsCovered(element: string, lowerText: string): boolean {
   const name = element.toLowerCase()
-  const concept = CONCEPTS.find((item) => name.includes(item.word))
-  if (concept) return concept.cues.test(lowerText) || lowerText.includes(concept.word)
+  const concepts = CONCEPTS.filter((item) => name.includes(item.word))
+  if (concepts.length > 0) return concepts.every((item) => item.cues.test(lowerText) || lowerText.includes(item.word))
   const tokens = name.split(/[\s/,_-]+/u).filter((t) => t.length >= 3)
   return tokens.length === 0 ? lowerText.includes(name) : tokens.some((t) => lowerText.includes(t))
 }

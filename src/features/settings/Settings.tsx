@@ -183,7 +183,7 @@ export function Settings() {
         </div>
         {pending && (
           <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
-            <p className="text-sm">Đã validate backup v7 từ {pending.fileName}. Xác nhận mới thay thế progress hiện tại.</p>
+            <p className="text-sm">Đã validate backup v7 từ {pending.fileName}. Xác nhận mới thay thế progress hiện tại. Nội dung STAR bạn đã soạn trên máy này được giữ nguyên.</p>
             <div className="mt-3 flex gap-2">
               <button ref={confirmImportRef} type="button" disabled={isReading} onClick={confirmImport} className="rounded-lg bg-amber-400 px-4 py-2 font-bold text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50">Xác nhận import</button>
               <button type="button" onClick={() => setPending(null)} className="rounded-lg border border-zinc-700 px-4 py-2">Hủy</button>

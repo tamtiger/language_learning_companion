@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { STAR_STORY_TEXT_KEY, loadStarStoryTexts } from '@/infrastructure/storage/starStoryText'
 import { createCapabilityBackup, useAppStore } from '@/shared/hooks/useAppStore'
 
@@ -78,7 +78,7 @@ describe('saving STAR stories', () => {
     expect(useAppStore.getState().starTexts).toEqual({})
   })
 
-  it('restoreEnvelope keeps the text of ids that are still in the new story bank only', () => {
+  it('restoreEnvelope keeps the text of every id, including ones missing from the imported story bank', () => {
     const keep = save({ label: 'Keep' })
     const drop = save({ label: 'Drop' })
     const keepId = keep.ok ? keep.id : ''
@@ -87,8 +87,41 @@ describe('saving STAR stories', () => {
     const { exportedAt: _exportedAt, ...envelope } = backup
     useAppStore.getState().restoreEnvelope({ ...envelope, storyBank: backup.storyBank.filter((story) => story.id === keepId) })
     expect(loadStarStoryTexts()[keepId]).toBeDefined()
-    expect(loadStarStoryTexts()[dropId]).toBeUndefined()
-    expect(useAppStore.getState().starTexts[keepId]).toBeDefined()
+    expect(loadStarStoryTexts()[dropId]).toBeDefined()
+    expect(useAppStore.getState().starTexts[dropId]).toBeDefined()
+    expect(useAppStore.getState().storyBank.map((story) => story.id)).toEqual([keepId])
+  })
+
+  it('removeStory keeps state and stored text when the browser refuses the write', () => {
+    const saved = save()
+    const id = saved.ok ? saved.id : ''
+    const before = rawKey()
+    const real = window.localStorage
+    const refusing = {
+      getItem: (key: string) => real.getItem(key),
+      setItem: () => { throw new DOMException('full', 'QuotaExceededError') },
+      removeItem: () => { throw new DOMException('full', 'QuotaExceededError') }
+    }
+    const getter = vi.spyOn(window, 'localStorage', 'get').mockReturnValue(refusing as unknown as Storage)
+    try {
+      const result = useAppStore.getState().removeStory(id)
+      expect(result.ok).toBe(false)
+      expect(result.ok ? '' : result.reason).toContain('STAR')
+    } finally {
+      getter.mockRestore()
+    }
+    expect(window.localStorage).toBe(real)
+    expect(useAppStore.getState().storyBank.map((story) => story.id)).toEqual([id])
+    expect(useAppStore.getState().starTexts[id]).toBeDefined()
+    expect(rawKey()).toBe(before)
+  })
+
+  it('removeStory deletes the entry and its text when the write succeeds', () => {
+    const saved = save()
+    const id = saved.ok ? saved.id : ''
+    expect(useAppStore.getState().removeStory(id).ok).toBe(true)
+    expect(useAppStore.getState().storyBank).toHaveLength(0)
+    expect(loadStarStoryTexts()[id]).toBeUndefined()
   })
 
   it('keeps the text out of the persisted state and the backup', () => {

@@ -216,7 +216,13 @@ export function TodayPage({ onStartLesson, onStartQuickPractice, onStartSrsRevie
   useEffect(() => {
     if (!openPanel) return undefined
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || event.isComposing) return
+      const target = event.target
+      if (target instanceof HTMLElement && /^(?:INPUT|TEXTAREA|SELECT)$/u.test(target.tagName)) {
+        // Escape inside a field only leaves the field, so text being typed is never discarded with its panel.
+        target.blur()
+        return
+      }
       setOpenPanel(null)
       if (panelOpenerRef.current?.isConnected) panelOpenerRef.current.focus()
     }
