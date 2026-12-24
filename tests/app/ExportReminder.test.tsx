@@ -28,6 +28,19 @@ describe('ExportReminder', () => {
     expect(screen.queryByTestId('export-reminder')).toBeNull()
   })
 
+  it.each([
+    ['card reviews', { srsProgress: { card: {} } }],
+    ['saved cards', { savedCardIds: ['card'] }],
+    ['a custom deck', { customDecks: [{ id: 'd', name: 'Deck', createdAt: '2026-12-01T00:00:00.000Z', cards: [] }] }],
+    ['an interview mock', { interviewMocks: [{}] }],
+    ['study time', { studyLog: { '2026-12-01': 5 } }],
+    ['a story', { storyBank: [{ id: 's', label: 'L', competencyIds: ['ownership'], createdAt: '2026-12-01T00:00:00.000Z', lastPracticedAt: null }] }]
+  ])('reminds a learner who only has %s', (_name, data) => {
+    useAppStore.setState(data as never)
+    render(<ExportReminder onOpenSettings={() => undefined} />)
+    expect(screen.getByTestId('export-reminder')).toBeTruthy()
+  })
+
   it('asks for a first backup once there is progress', () => {
     withProgress()
     render(<ExportReminder onOpenSettings={() => undefined} />)

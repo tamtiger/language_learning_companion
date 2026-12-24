@@ -1,0 +1,360 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261223-211111-star-tabs-and-raw-export",
+  "title": "Không mất nội dung STAR khi mở hai tab và giữ được dữ liệu đang cách ly",
+  "mode": "full",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "createdAt": "2026-12-23T21:11:10.972+07:00",
+  "updatedAt": "2026-12-24T06:44:13.489+07:00",
+  "goal": "Người học không mất chữ STAR hay dữ liệu gốc khi mở nhiều tab hoặc khi dữ liệu lưu không đọc được.",
+  "nonGoals": [
+    "Không đổi storageVersion hay định dạng backup",
+    "Không thêm tính năng mới",
+    "Không đưa chữ STAR vào backup",
+    "Không gộp hai bản sửa của cùng một câu chuyện: lần lưu sau thắng"
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Lưu hoặc xóa một câu chuyện ở tab B không làm mất chữ STAR của câu chuyện khác đã lưu ở tab A.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-star-1",
+        "ev-chk-suite-config-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Tab đang mở hiện chữ STAR do tab khác lưu mà không cần tải lại.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-star-1",
+        "ev-chk-suite-config-1"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Bản nháp STAR đang sửa dở không bị đồng bộ ghi đè.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-star-1",
+        "ev-chk-suite-config-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Sau khi xóa toàn bộ tiến độ ở một tab, lưu ở tab kia không khôi phục chữ STAR đã xóa.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-star-1",
+        "ev-chk-suite-config-1"
+      ]
+    },
+    {
+      "id": "ac-5",
+      "text": "Khi dữ liệu đang cách ly, file tải về chứa đúng nguyên chuỗi dữ liệu đã lưu.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-export-1",
+        "ev-chk-lint-1",
+        "ev-chk-suite-config-1"
+      ]
+    },
+    {
+      "id": "ac-6",
+      "text": "Khi dữ liệu đang cách ly, tải file không cập nhật ngày Lần xuất cuối.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-export-1",
+        "ev-chk-lint-1",
+        "ev-chk-suite-config-1"
+      ]
+    }
+  ],
+  "relevantPaths": [
+    "src/features/settings/Settings.tsx",
+    "src/features/today/StoryBankPanel.tsx",
+    "src/shared/hooks/useAppStore.ts",
+    "tests/features"
+  ],
+  "relevantSpecs": [],
+  "validationPlan": [
+    {
+      "id": "chk-export",
+      "description": "Test xuất dữ liệu khi cách ly",
+      "command": "npx vitest run tests/features/settings",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-lint",
+      "description": "Lint",
+      "command": "npm run lint",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-star",
+      "description": "Test hai tab cho STAR",
+      "command": "npx vitest run tests/features/today tests/shared/hooks",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-suite",
+      "description": "Toàn bộ test",
+      "command": "npm run test",
+      "scope": "full",
+      "required": false,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-suite-config",
+      "description": "Replacement for chk-suite-full",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "vitest.config.ts"
+      ],
+      "command": "npm run test"
+    },
+    {
+      "id": "chk-suite-full",
+      "description": "Replacement for chk-suite-timeout",
+      "scope": "full",
+      "required": false,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ],
+      "command": "npm run test -- --testTimeout=30000"
+    },
+    {
+      "id": "chk-suite-timeout",
+      "description": "Replacement for chk-suite",
+      "scope": "full",
+      "required": false,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ],
+      "command": "npx vitest run --maxWorkers=4 --testTimeout=30000"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-star-1",
+      "checkId": "chk-star",
+      "recordedAt": "2026-12-23T21:41:53.349+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/today tests/shared/hooks — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "7117a3fabe8e41b90377f48792a572d0eb0142a1c9e6b98ca76624421d94b57e",
+      "durationMs": 44092
+    },
+    {
+      "id": "ev-chk-export-1",
+      "checkId": "chk-export",
+      "recordedAt": "2026-12-23T21:42:04.134+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "ccae4469672e3359b89cf41ca51767408eb589a04464b2a0bf88548e2b47ef47",
+      "durationMs": 10407
+    },
+    {
+      "id": "ev-chk-suite-1",
+      "checkId": "chk-suite",
+      "recordedAt": "2026-12-23T21:47:55.555+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npm test — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "c0f3450b3adeebcbcca0866b76f16f8d14e508fd50175c82b04addb2773b9832",
+      "durationMs": 351045
+    },
+    {
+      "id": "ev-chk-suite-2",
+      "checkId": "chk-suite",
+      "recordedAt": "2026-12-23T21:54:14.884+07:00",
+      "result": "fail",
+      "exitCode": 1,
+      "summary": "npm test — exit 1",
+      "artifactPaths": [],
+      "inputDigest": "c0f3450b3adeebcbcca0866b76f16f8d14e508fd50175c82b04addb2773b9832",
+      "durationMs": 371363
+    },
+    {
+      "id": "task-contract-revision-01",
+      "recordedAt": "2026-12-23T22:16:14.063+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Người dùng duyệt 23/12: npm run test hỏng 2 lần do test khác nhau quá hạn 5000ms khi máy chậm; 153 file pass với timeout 30000ms.",
+      "artifactPaths": [
+        ".harnix/tasks/20261223-211111-star-tabs-and-raw-export/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-lint-1",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-23T22:16:18.726+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4387a6af93877bdafc90e3124113e7f7a0169bdde8bd396d2a6fcd3ce6375ad0",
+      "durationMs": 582
+    },
+    {
+      "id": "ev-chk-suite-timeout-1",
+      "checkId": "chk-suite-timeout",
+      "recordedAt": "2026-12-23T22:19:25.743+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run --maxWorkers=4 --testTimeout=30000 — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "d9d0ca7ef64f06929bee9d33af7d8527d2e978dac8ba6d06121cfb5fc9023fb9",
+      "durationMs": 186613
+    },
+    {
+      "id": "task-contract-revision-02",
+      "recordedAt": "2026-12-23T22:19:53.588+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Người dùng duyệt nới timeout 30000ms; dùng npm run test để đúng lệnh test của dự án, không sửa cấu hình repo.",
+      "artifactPaths": [
+        ".harnix/tasks/20261223-211111-star-tabs-and-raw-export/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-suite-full-1",
+      "checkId": "chk-suite-full",
+      "recordedAt": "2026-12-23T22:25:27.479+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test -- --testTimeout=30000 — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "848fa48d47762c2efdab0dbac9abf0da0601313a8a64fd220e5ee61ca54d9001",
+      "durationMs": 332401
+    },
+    {
+      "id": "task-contract-revision-03",
+      "recordedAt": "2026-12-24T06:41:27.195+07:00",
+      "result": "skipped",
+      "summary": "Task contract revised at persisted replan: Người dùng duyệt thêm testTimeout 30000 vào vitest.config.ts; check trở lại đúng lệnh test của dự án.",
+      "artifactPaths": [
+        ".harnix/tasks/20261223-211111-star-tabs-and-raw-export/task.json"
+      ]
+    },
+    {
+      "id": "ev-chk-suite-config-1",
+      "checkId": "chk-suite-config",
+      "recordedAt": "2026-12-24T06:44:10.772+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "4fd7570fa7978d3b69b2a5463ad943bb9ca816a238b9d401f77ec98aff35a6e1",
+      "durationMs": 162273
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d-1",
+      "text": "Đọc lại map STAR từ localStorage ngay trước khi ghi và nghe sự kiện storage của khóa STAR.",
+      "rationale": "Sửa đúng chỗ ghi đè, không đổi định dạng lưu."
+    }
+  ],
+  "residualRisks": [
+    {
+      "id": "r-1",
+      "severity": "medium",
+      "text": "Đồng bộ nhầm ghi đè nháp đang gõ: giữ test starDraftKeep xanh; test đỏ thì dừng."
+    },
+    {
+      "id": "r-2",
+      "severity": "low",
+      "text": "File dữ liệu cách ly không nhập lại được bằng nút Import; chỉ dùng để giữ dữ liệu."
+    },
+    {
+      "id": "r-story-label",
+      "text": "Nếu lưu trước khi sự kiện storage của tab kia tới, nhãn câu chuyện của tab kia trong storyBank có thể mất dù chữ STAR còn. Lưu từ nháp sau khi tab kia xóa toàn bộ tiến độ sẽ tạo lại câu chuyện.",
+      "severity": "low"
+    }
+  ],
+  "epicId": "20261223-211110-en-data-safety",
+  "completedAt": "2026-12-24T06:44:13.489+07:00"
+}

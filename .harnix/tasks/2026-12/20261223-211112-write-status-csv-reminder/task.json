@@ -1,0 +1,211 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261223-211112-write-status-csv-reminder",
+  "title": "Báo đúng khi ghi lỗi, đọc đúng CSV và nhắc backup đủ loại dữ liệu",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "createdAt": "2026-12-23T21:11:10.972+07:00",
+  "updatedAt": "2026-12-24T06:55:12.559+07:00",
+  "goal": "Ứng dụng không báo thành công khi chưa lưu, không tách sai CSV và nhắc xuất backup cho mọi dữ liệu học.",
+  "nonGoals": [
+    "Không đổi storageVersion hay định dạng backup",
+    "Không thêm tính năng mới"
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Khi ghi dữ liệu chính thất bại lúc nhập backup, ứng dụng không báo đã import.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-suite-1",
+        "ev-chk-write-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Khi ghi dữ liệu chính thất bại lúc lưu câu chuyện, ứng dụng không báo đã lưu.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-suite-1",
+        "ev-chk-write-1"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Dòng CSV có trường trong ngoặc kép chứa dấu phẩy được tách đúng hai mặt thẻ.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-csv-1",
+        "ev-chk-lint-1",
+        "ev-chk-suite-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Người học chỉ có dữ liệu ôn thẻ, bộ thẻ, mock, giờ học hoặc câu chuyện vẫn được nhắc xuất backup.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-reminder-1",
+        "ev-chk-suite-1"
+      ]
+    }
+  ],
+  "relevantPaths": [
+    "src/app/ExportReminder.tsx",
+    "src/domain/progress/srs.ts",
+    "src/features/settings/Settings.tsx",
+    "src/shared/hooks/useAppStore.ts"
+  ],
+  "relevantSpecs": [],
+  "validationPlan": [
+    {
+      "id": "chk-write",
+      "description": "Test ghi thất bại",
+      "command": "npx vitest run tests/features/settings tests/features/today",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-csv",
+      "description": "Test nhập bộ thẻ",
+      "command": "npx vitest run tests/domain/progress",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-3"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-reminder",
+      "description": "Test nhắc backup",
+      "command": "npx vitest run tests/app/ExportReminder.test.tsx",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-4"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-suite",
+      "description": "Toàn bộ test",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-lint",
+      "description": "Lint",
+      "command": "npm run lint",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-write-1",
+      "checkId": "chk-write",
+      "recordedAt": "2026-12-24T06:52:01.160+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings tests/features/today — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "fb62019d99549e7232618f3fe715b12de78c11bd4c665262348a4d1923c866b7",
+      "durationMs": 23561
+    },
+    {
+      "id": "ev-chk-csv-1",
+      "checkId": "chk-csv",
+      "recordedAt": "2026-12-24T06:52:08.812+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/progress — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "c1763a278c1bab7ad163468831d76b792b6e5d92c9bdde0c261fc6364b3ff0f3",
+      "durationMs": 7326
+    },
+    {
+      "id": "ev-chk-reminder-1",
+      "checkId": "chk-reminder",
+      "recordedAt": "2026-12-24T06:52:18.359+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/app/ExportReminder.test.tsx — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "9cdd3616ca8f92dbcb7a5036345b54d3aa81305c555b96190c68da127b0d0a5c",
+      "durationMs": 9190
+    },
+    {
+      "id": "ev-chk-suite-1",
+      "checkId": "chk-suite",
+      "recordedAt": "2026-12-24T06:55:04.697+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "eadd6db69f4da4301103c630f9ae5b29b0d906b55c072b9578038516a17ddf39",
+      "durationMs": 166023
+    },
+    {
+      "id": "ev-chk-lint-1",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-24T06:55:05.539+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "2be8a43b91aad1bb229054d993677293abd3df7e3ca5681350f9adc5dacc044f",
+      "durationMs": 497
+    }
+  ],
+  "decisions": [],
+  "residualRisks": [
+    {
+      "id": "r-import-cancel",
+      "text": "Nhập backup ghi lỗi rồi bấm Hủy: tiến độ trong bộ nhớ tab đã bị thay bằng dữ liệu nhập.",
+      "severity": "medium"
+    }
+  ],
+  "epicId": "20261223-211110-en-data-safety",
+  "completedAt": "2026-12-24T06:55:12.559+07:00"
+}

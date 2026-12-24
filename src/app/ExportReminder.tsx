@@ -8,9 +8,16 @@ const DAY_MS = 86_400_000
 
 /** Gentle reminder to export a backup when there is progress and none was taken for a week. */
 export function ExportReminder({ onOpenSettings }: { onOpenSettings: () => void }) {
+  // Every kind of learning data a backup carries counts, not only lessons.
   const hasProgress = useAppStore((state) => Object.values(state.lessonProgress).some((progress) =>
     progress.attemptCount > 0 || progress.completedExerciseIds.length > 0 || progress.status !== 'not-started'
-  ))
+  )
+    || Object.keys(state.srsProgress).length > 0
+    || state.savedCardIds.length > 0
+    || state.customDecks.length > 0
+    || state.interviewMocks.length > 0
+    || state.storyBank.length > 0
+    || Object.values(state.studyLog).some((minutes) => minutes > 0))
   const [lastExportedAt, setLastExportedAt] = useState(() => getLastExportedAt())
   const [dismissed, setDismissed] = useState(false)
   const now = useNow()

@@ -313,12 +313,27 @@ export function countCustomDeckCards(customDecks: CustomDeck[]): number {
   return customDecks.reduce((total, deck) => total + deck.cards.length, 0)
 }
 
+/** How many of the incoming cards will not fit, given how many custom cards are already stored. */
+export function countCardsOverLimit(incoming: number, existing: number): number {
+  return Math.max(0, incoming - Math.max(0, MAX_CUSTOM_CARDS - existing))
+}
+
+/** A quoted CSV field: it opens at the line start or after a separator and closes before one or at the end. */
+const QUOTED_FIELD = /(^|[\t;|,]| - )(\s*)("(?:[^"]|"")*")(?=\s*(?:$|[\t;|,]| - ))/g
+
+function unquote(field: string): string {
+  return /^"(?:[^"]|"")*"$/.test(field) ? field.slice(1, -1).replace(/""/g, '"').trim() : field
+}
+
 function splitDeckLine(line: string): [string, string] | null {
+  // Separators inside a quoted field are text, so hide them while looking for the split point.
+  const masked = line.replace(QUOTED_FIELD, (_match, before: string, space: string, field: string) =>
+    before + space + '_'.repeat(field.length))
   for (const separator of ['\t', ';', '|', ' - ', ',']) {
-    const index = line.indexOf(separator)
+    const index = masked.indexOf(separator)
     if (index > 0) {
-      const front = line.slice(0, index).trim()
-      const back = line.slice(index + separator.length).trim()
+      const front = unquote(line.slice(0, index).trim())
+      const back = unquote(line.slice(index + separator.length).trim())
       if (front && back) return [front, back]
     }
   }

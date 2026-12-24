@@ -4,8 +4,23 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây theo c�
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-24
+
+Bản sửa lỗi về an toàn dữ liệu: không mất chữ STAR hay tùy chọn khi mở nhiều tab, không báo thành công khi chưa lưu, và vài sửa nhỏ. Định dạng lưu trữ và backup vẫn là version 7.
+
 ### Fixed
 
+- Sau khi bấm Hủy, chọn lại cùng file backup vẫn hiện bước xác nhận.
+- Tên file backup dùng ngày địa phương.
+- Mục tiêu tuần và mức test-out đổi ở một tab không còn bị tab khác ghi đè bằng giá trị cũ.
+- Nhập bộ thẻ vượt hạn mức 5000 thẻ tự tạo: ứng dụng báo số thẻ bị bỏ.
+- Khi không ghi được tiến độ, nhập backup và lưu câu chuyện STAR không còn báo thành công.
+- Nhập backup mà không ghi được thì tiến độ đang có được giữ nguyên, nên bấm Hủy không còn để lại dữ liệu vừa nhập.
+- Lưu nháp của câu chuyện STAR đã bị xóa ở tab khác không còn tạo lại câu chuyện đó.
+- Nhập bộ thẻ: trường CSV đặt trong ngoặc kép có dấu phân cách được tách đúng hai mặt và bỏ ngoặc bao ngoài.
+- Nhắc xuất backup cả khi bạn chỉ có dữ liệu ôn thẻ, bộ thẻ, mock, giờ học hoặc câu chuyện.
+- Mở hai tab: lưu hoặc xóa câu chuyện STAR không còn ghi đè nội dung tab kia đã lưu; panel đang mở cập nhật theo tab kia nhưng giữ nguyên nháp đang sửa.
+- Khi dữ liệu lưu đang cách ly, nút tải backup trong Cài đặt tải đúng nguyên chuỗi dữ liệu đã lưu (không nhập lại được bằng nút import) và không đổi ngày Lần xuất cuối.
 - Phím Esc trong ô nhập (hoặc khi đang gõ bằng IME) không còn đóng panel của Today; nháp câu chuyện STAR chưa lưu được tính là việc chưa lưu nên rời trang hoặc bấm lại tab Today sẽ hỏi trước.
 - Nhập backup không còn xóa nội dung STAR đã soạn trên máy này của câu chuyện không có trong backup; hộp xác nhận nói rõ điều đó.
 - Xóa câu chuyện STAR báo lỗi và giữ nguyên dữ liệu khi trình duyệt không cho ghi; một mục STAR lỗi không còn làm mất các mục hợp lệ khác.

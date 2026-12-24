@@ -4,7 +4,8 @@ import { LanguageSettings } from './LanguageSettings'
 import { WeeklyGoalField } from './WeeklyGoalField'
 import { describeBackupError } from './backupErrorMessages'
 import { buildWeeklySummary } from '../../domain/progress/weeklySummary'
-import { createCapabilityBackup, parseCapabilityBackup, useAppStore } from '../../shared/hooks/useAppStore'
+import { localDateKey } from '../../domain/progress/srs'
+import { createCapabilityBackup, parseCapabilityBackup, readStoredProgress, useAppStore } from '../../shared/hooks/useAppStore'
 import type { ProgressEnvelope } from '../../infrastructure/storage/progressStorage'
 import {
   getLastExportedAt,
@@ -57,15 +58,31 @@ export function Settings() {
     if (pending) confirmImportRef.current?.focus()
   }, [pending])
 
-  const exportBackup = () => {
-    const backup = createCapabilityBackup(useAppStore.getState())
-    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }))
+  const downloadFile = (content: string, type: string, fileName: string) => {
+    const url = URL.createObjectURL(new Blob([content], { type }))
     const link = document.createElement('a')
     link.href = url
-    link.download = `language_companion_backup_${new Date().toISOString().slice(0, 10)}.json`
+    link.download = fileName
     link.click()
     // Revoking immediately can cancel the download in some browsers.
     window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
+  }
+
+  const exportBackup = () => {
+    const today = localDateKey(new Date())
+    // Quarantined data never reached the app state, so a normal backup would be empty: save the stored string instead.
+    if (useAppStore.getState().persistence.status === 'quarantined') {
+      const raw = readStoredProgress()
+      if (raw === null) {
+        setMessage('Không đọc được dữ liệu đã lưu nên chưa tải file nào.')
+        return
+      }
+      downloadFile(raw, 'text/plain', `language_companion_raw_data_${today}.txt`)
+      setMessage('Đã tải nguyên dữ liệu đang cách ly. File này chỉ để giữ dữ liệu, không nhập lại được bằng nút import.')
+      return
+    }
+    const backup = createCapabilityBackup(useAppStore.getState())
+    downloadFile(JSON.stringify(backup, null, 2), 'application/json', `language_companion_backup_${today}.json`)
     const exportedAt = new Date().toISOString()
     setLastExportedAt(exportedAt)
     setLastExported(exportedAt)
@@ -74,6 +91,8 @@ export function Settings() {
   const readImport = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
+    // Clear the field so picking the same file again (after Hủy) still fires a change.
+    event.target.value = ''
     const generation = readGeneration.current + 1
     readGeneration.current = generation
     setPending(null)
@@ -107,7 +126,11 @@ export function Settings() {
 
   const confirmImport = () => {
     if (!pending || isReading) return
-    useAppStore.getState().restoreEnvelope(pending.envelope)
+    // Keep the pending file so the learner can retry.
+    if (!useAppStore.getState().restoreEnvelope(pending.envelope)) {
+      setMessage(`Dữ liệu từ ${pending.fileName} chưa ghi được vào trình duyệt nên chưa import; tiến độ đang có được giữ nguyên. Hãy giải phóng dung lượng rồi xác nhận import lại.`)
+      return
+    }
     setPending(null)
     setMessage(`Đã import backup v7 từ ${pending.fileName} sau khi validate và xác nhận.`)
   }

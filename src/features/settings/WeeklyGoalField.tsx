@@ -6,7 +6,10 @@ import { WEEKLY_GOAL_MAX, WEEKLY_GOAL_MIN } from '../../infrastructure/storage/l
 export function WeeklyGoalField({ onMessage }: { onMessage: (message: string) => void }) {
   const saved = useAppStore((state) => state.learnerPreferences.weeklyGoalMinutes)
   const updateLearnerPreferences = useAppStore((state) => state.updateLearnerPreferences)
-  const [draft, setDraft] = useState(String(saved))
+  const [{ base, draft }, setField] = useState(() => ({ base: saved, draft: String(saved) }))
+  const setDraft = (next: string) => setField({ base, draft: next })
+  // Another tab may change the goal: an untouched field follows it, an edited one is left alone.
+  if (base !== saved) setField({ base: saved, draft: draft === String(base) ? String(saved) : draft })
 
   const save = () => {
     const text = draft.trim()

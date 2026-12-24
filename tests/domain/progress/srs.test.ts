@@ -6,6 +6,7 @@ import {
   extractLessonSrsCards,
   getCurrentWeekDays,
   localDateKey,
+  countCardsOverLimit,
   parseDeckFileContent,
   parseDeckTextList,
   recordStudyDate,
@@ -106,6 +107,24 @@ describe('pure chunk & vocab SRS domain', () => {
     expect(jsonCards).toEqual([{ front: 'idempotent', back: 'lũy đẳng, gọi lại không đổi kết quả' }])
   })
 
+  it.each([
+    ['a quoted front', '"yes, and",vâng và', 'yes, and', 'vâng và'],
+    ['a quoted back', 'latency,"độ trễ, thời gian chờ"', 'latency', 'độ trễ, thời gian chờ'],
+    ['both sides quoted', '"a, b", "c, d"', 'a, b', 'c, d'],
+    ['another separator inside quotes', 'roll back,"khôi phục; quay lại"', 'roll back', 'khôi phục; quay lại'],
+    ['a semicolon file', '"a, b";c', 'a, b', 'c'],
+    ['doubled quotes', '"say ""hi"", then go",chào', 'say "hi", then go', 'chào'],
+    ['a stray quote', '5" disk, đĩa 5 inch', '5" disk', 'đĩa 5 inch'],
+    ['an unclosed quote', '"abc, def', '"abc', 'def'],
+    ['unquoted extra commas', 'a, b, c', 'a', 'b, c']
+  ])('splits a CSV line with %s', (_name, line, front, back) => {
+    expect(parseDeckFileContent('deck.csv', line)).toEqual([{ front, back }])
+  })
+
+  it('skips a quoted CSV header row', () => {
+    expect(parseDeckFileContent('deck.csv', '"front","back"\n"a, b",c')).toEqual([{ front: 'a, b', back: 'c' }])
+  })
+
   it('tracks consecutive days and maps Mon-Sun activity for the current week', () => {
     const sat = new Date(2026, 10, 28, 12, 0, 0) // Saturday 2026-11-28
     const fri = new Date(2026, 10, 27, 12, 0, 0) // Friday 2026-11-27
@@ -123,5 +142,13 @@ describe('pure chunk & vocab SRS domain', () => {
     expect(week.find((day) => day.label === 'T7')?.active).toBe(true)
     expect(week.find((day) => day.label === 'T7')?.isToday).toBe(true)
     expect(week.find((day) => day.label === 'CN')?.active).toBe(false)
+  })
+})
+
+describe('countCardsOverLimit', () => {
+  it('counts only the cards that do not fit under the custom card limit', () => {
+    expect(countCardsOverLimit(3, 4999)).toBe(2)
+    expect(countCardsOverLimit(3, 5000)).toBe(3)
+    expect(countCardsOverLimit(3, 0)).toBe(0)
   })
 })

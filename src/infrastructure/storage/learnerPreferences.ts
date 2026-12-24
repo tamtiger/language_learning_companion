@@ -74,11 +74,14 @@ export function loadLearnerPreferences(): LearnerPreferences {
   }
 }
 
-export function saveLearnerPreferences(prefs: LearnerPreferences): void {
+/** Returns false when the browser refused the write. */
+export function saveLearnerPreferences(prefs: LearnerPreferences): boolean {
   try {
     getSafeLocalStorage().setItem(LEARNER_PREFS_STORAGE_KEY, JSON.stringify(prefs))
+    return true
   } catch {
     // Ignore storage quota errors cleanly.
+    return false
   }
 }
 

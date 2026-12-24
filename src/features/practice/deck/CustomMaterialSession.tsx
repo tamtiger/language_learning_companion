@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, Bookmark, BookmarkCheck, CheckCircle2, FileText, Sparkles, Upload } from 'lucide-react'
 import { getLanguageProfile } from '../../../domain/language/languageConfig'
 import { buildCustomMaterialPractice, type CustomMaterialPractice } from '../../../domain/learning/customMaterial'
+import { MAX_CUSTOM_CARDS, countCardsOverLimit, countCustomDeckCards } from '../../../domain/progress/srs'
 import { useAppStore } from '../../../shared/hooks/useAppStore'
 import { GuidedShadowing } from '../spoken/GuidedShadowing'
 
@@ -26,6 +27,7 @@ export function CustomMaterialSession({ onBack }: { onBack: () => void }) {
   const [practice, setPractice] = useState<CustomMaterialPractice | null>(null)
   const [savedSentences, setSavedSentences] = useState<Record<string, boolean>>({})
   const [bulkDeckSaved, setBulkDeckSaved] = useState(false)
+  const [deckNotice, setDeckNotice] = useState<string | null>(null)
   const [shadowingDone, setShadowingDone] = useState(false)
 
   const handleSubtitleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,6 +59,7 @@ export function CustomMaterialSession({ onBack }: { onBack: () => void }) {
     setPractice(result.practice)
     setSavedSentences({})
     setBulkDeckSaved(false)
+    setDeckNotice(null)
     setShadowingDone(false)
   }
 
@@ -149,19 +152,24 @@ export function CustomMaterialSession({ onBack }: { onBack: () => void }) {
               type="button"
               disabled={bulkDeckSaved}
               onClick={() => {
+                const total = practice.srsCards.length
+                const dropped = countCardsOverLimit(total, countCustomDeckCards(useAppStore.getState().customDecks))
                 const ok = addCustomDeck(practice.title, practice.srsCards)
                 if (ok) {
                   recordDailyStudyActivity()
                   setBulkDeckSaved(true)
                 }
+                setDeckNotice(dropped > 0 ? `Vượt hạn mức ${MAX_CUSTOM_CARDS} thẻ tự tạo: đã lưu ${total - dropped} thẻ, bỏ ${dropped} thẻ.` : null)
               }}
               className={`rounded-lg px-3 py-1.5 font-bold ${bulkDeckSaved
                 ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
                 : 'bg-purple-700 text-white hover:bg-purple-600'}`}
             >
-              {bulkDeckSaved ? 'Đã lưu cả bộ thẻ vào SRS' : 'Lưu tất cả vào bộ thẻ SRS'}
+              {bulkDeckSaved ? (deckNotice ? 'Đã lưu một phần bộ thẻ' : 'Đã lưu cả bộ thẻ vào SRS') : 'Lưu tất cả vào bộ thẻ SRS'}
             </button>
           </div>
+
+          {deckNotice && <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-100">{deckNotice}</p>}
 
           {shadowingDone ? (
             <div role="status" className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-6 text-center">

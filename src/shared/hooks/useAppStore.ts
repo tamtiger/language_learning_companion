@@ -11,6 +11,7 @@ import { CORE_80_20_LESSONS } from '../../content/core8020Track'
 import type { CanonicalLesson, CefrLevel } from '../../content/schema'
 import { contractRevision } from '../../domain/progress/evidenceContract'
 import {
+  LEARNER_PREFS_STORAGE_KEY,
   loadLearnerPreferences,
   resetLearnerPreferences,
   saveLearnerPreferences,
@@ -63,6 +64,7 @@ import {
 } from '../../infrastructure/storage/progressStorage'
 import { withLegacyKey } from '../../infrastructure/storage/legacyKey'
 import {
+  STAR_STORY_TEXT_KEY,
   clearStarStoryTexts,
   loadStarStoryTexts,
   saveStarStoryTexts,
@@ -111,6 +113,18 @@ function newStoryId(): string {
   return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
     : `story-${Date.now()}`
+}
+
+let preferencesUnsaved = false
+
+/** Changes build on the stored preferences, so another tab's choice is not overwritten by a stale copy. */
+function latestPreferences(inMemory: LearnerPreferences): LearnerPreferences {
+  // After a refused write this tab holds the only copy of its choices.
+  return preferencesUnsaved ? inMemory : loadLearnerPreferences()
+}
+
+function storePreferences(next: LearnerPreferences): void {
+  preferencesUnsaved = !saveLearnerPreferences(next)
 }
 
 /** An import never deletes the learner's STAR text on this device: text of an id missing from the backup is kept and simply not shown. */
@@ -193,7 +207,8 @@ export interface AppState {
   recordDailyStudyActivity: (now?: Date) => void
   addStudyMinutes: (minutes: number, now?: Date) => void
   recordInterviewMock: (entry: InterviewMock) => void
-  restoreEnvelope: (envelope: ProgressEnvelope) => void
+  /** `false` when the replacement could not be written; the tab then keeps the progress it had. */
+  restoreEnvelope: (envelope: ProgressEnvelope) => boolean
   restartLesson: (lessonId: string) => void
   startLessonRepeat: (lessonId: string) => void
   resetProgress: () => void
@@ -265,28 +280,52 @@ export function withPersistenceQuarantine(
  * and the applied state is not written back, so two tabs cannot ping-pong the same key.
  */
 export async function handleStorageEvent(event: StorageEvent): Promise<void> {
+  // STAR text and preferences have their own keys, so they follow other tabs even while the main data is quarantined.
+  if (event.key === STAR_STORY_TEXT_KEY) {
+    applyWithoutWriting({ starTexts: loadStarStoryTexts() })
+    return
+  }
+  if (event.key === LEARNER_PREFS_STORAGE_KEY) {
+    preferencesUnsaved = false
+    applyWithoutWriting({ learnerPreferences: loadLearnerPreferences() })
+    return
+  }
   if (event.key !== PERSIST_KEY || persistenceQuarantined) return
   const storage = useAppStore.persist.getOptions().storage
   const stored = await storage?.getItem(PERSIST_KEY)
   if (!stored) return
   const external = migratePersistedAppState(stored.state, stored.version ?? 0)
   if (!external) return
+  applyWithoutWriting({
+    theme: external.theme,
+    currentCefrLevel: external.currentCefrLevel,
+    lessonProgress: external.lessonProgress,
+    storyBank: external.storyBank,
+    srsProgress: external.srsProgress,
+    savedCardIds: external.savedCardIds,
+    customDecks: external.customDecks,
+    dailyStreak: external.dailyStreak,
+    studyLog: external.studyLog,
+    interviewMocks: external.interviewMocks
+  })
+}
+
+function applyWithoutWriting(partial: Partial<AppState>): void {
   suppressPersistWrite = true
   try {
-    useAppStore.setState({
-      theme: external.theme,
-      currentCefrLevel: external.currentCefrLevel,
-      lessonProgress: external.lessonProgress,
-      storyBank: external.storyBank,
-      srsProgress: external.srsProgress,
-      savedCardIds: external.savedCardIds,
-      customDecks: external.customDecks,
-      dailyStreak: external.dailyStreak,
-      studyLog: external.studyLog,
-      interviewMocks: external.interviewMocks
-    })
+    useAppStore.setState(partial)
   } finally {
     suppressPersistWrite = false
+  }
+}
+
+/** The stored progress string exactly as saved, unparsed, so quarantined data can be kept as a file. */
+export function readStoredProgress(): string | null {
+  try {
+    const raw = withLegacyKey(storageSelection.storage, PERSIST_KEY, LEGACY_PERSIST_KEY).getItem(PERSIST_KEY)
+    return typeof raw === 'string' ? raw : null
+  } catch {
+    return null
   }
 }
 
@@ -421,20 +460,22 @@ export const useAppStore = create<AppState>()(
 
       setCefrLevel: (currentCefrLevel) => set({ currentCefrLevel, activeLessonId: null }),
       updateLearnerPreferences: (partial) => set((state) => {
+        const current = latestPreferences(state.learnerPreferences)
         const next: LearnerPreferences = {
-          ...state.learnerPreferences,
+          ...current,
           ...partial,
-          testedOutLevels: partial.testedOutLevels ?? state.learnerPreferences.testedOutLevels
+          testedOutLevels: partial.testedOutLevels ?? current.testedOutLevels
         }
-        saveLearnerPreferences(next)
+        storePreferences(next)
         return { learnerPreferences: next }
       }),
       recordTestOut: (level) => set((state) => {
-        const testedOutLevels = state.learnerPreferences.testedOutLevels.includes(level)
-          ? state.learnerPreferences.testedOutLevels
-          : [...state.learnerPreferences.testedOutLevels, level]
-        const next: LearnerPreferences = { ...state.learnerPreferences, testedOutLevels }
-        saveLearnerPreferences(next)
+        const current = latestPreferences(state.learnerPreferences)
+        const testedOutLevels = current.testedOutLevels.includes(level)
+          ? current.testedOutLevels
+          : [...current.testedOutLevels, level]
+        const next: LearnerPreferences = { ...current, testedOutLevels }
+        storePreferences(next)
         return { learnerPreferences: next }
       }),
       setActiveLessonId: (activeLessonId) => set({ activeLessonId }),
@@ -588,14 +629,14 @@ export const useAppStore = create<AppState>()(
           ? updateStoryEntry(state.storyBank, id, bankInput)
           : addStoryEntry(state.storyBank, bankInput, new Date(), id)
         if (!result.ok) return result
-        const starTexts = { ...state.starTexts, [id]: checked.parts }
+        const starTexts = { ...loadStarStoryTexts(), [id]: checked.parts }
         if (!saveStarStoryTexts(starTexts)) return { ok: false, reason: 'Trình duyệt không cho lưu văn bản STAR; chưa có gì được thay đổi.' }
         set({ storyBank: result.stories, starTexts })
         return { ok: true, id }
       },
       removeStory: (id) => {
         const state = get()
-        const { [id]: _removed, ...starTexts } = state.starTexts
+        const { [id]: _removed, ...starTexts } = loadStarStoryTexts()
         if (!saveStarStoryTexts(starTexts)) return { ok: false, reason: 'Trình duyệt không cho lưu văn bản STAR; chưa có gì được thay đổi.' }
         set({ storyBank: removeStoryEntry(state.storyBank, id), starTexts })
         return { ok: true }
@@ -714,6 +755,8 @@ export const useAppStore = create<AppState>()(
         dailyStreak: recordStudyDate(state.dailyStreak, new Date(entry.at))
       })),
       restoreEnvelope: (envelope) => {
+        const before = get()
+        const wasQuarantined = persistenceQuarantined || before.persistence.status === 'quarantined'
         allowPersistenceRecovery()
         set({
           theme: envelope.settings.theme,
@@ -728,6 +771,31 @@ export const useAppStore = create<AppState>()(
           interviewMocks: envelope.interviewMocks,
           activeLessonId: null
         })
+        if (get().persistence.status !== 'write-failed') return true
+        // Keeping the replacement in memory would let a later write overwrite the stored progress.
+        suppressPersistWrite = true
+        try {
+          set({
+            theme: before.theme,
+            lessonProgress: before.lessonProgress,
+            storyBank: before.storyBank,
+            starTexts: before.starTexts,
+            srsProgress: before.srsProgress,
+            savedCardIds: before.savedCardIds,
+            customDecks: before.customDecks,
+            dailyStreak: before.dailyStreak,
+            studyLog: before.studyLog,
+            interviewMocks: before.interviewMocks,
+            activeLessonId: before.activeLessonId
+          })
+        } finally {
+          suppressPersistWrite = false
+        }
+        if (wasQuarantined) {
+          persistenceQuarantined = true
+          markPersistence('quarantined')
+        }
+        return false
       },
       restartLesson: (lessonId) => set((state) => ({
         lessonProgress: {
@@ -759,6 +827,7 @@ export const useAppStore = create<AppState>()(
         allowPersistenceRecovery()
         clearByokApiKey()
         resetLearnerPreferences()
+        preferencesUnsaved = false
         clearStarStoryTexts()
         set({
           currentCefrLevel: null,

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { STORY_COMPETENCIES } from '../../content/schema'
+import type { StoryEntry } from '../../domain/progress/storyBank'
+import type { StarStoryText } from '../../infrastructure/storage/starStoryText'
 import { STAR_PARTS, STAR_PART_LABELS, STAR_PART_MAX, type StarPart } from '../../domain/progress/starStories'
 import { useAppStore } from '../../shared/hooks/useAppStore'
 import { useUnsavedWork } from '../../shared/hooks/useUnsavedWork'
@@ -24,32 +26,72 @@ interface Draft {
   parts: Record<StarPart, string>
 }
 
+function toDraft(story: StoryEntry | undefined, text: StarStoryText | undefined): Draft {
+  return {
+    label: story?.label ?? '',
+    competency: story?.competencyIds[0] ?? '',
+    parts: { situation: text?.situation ?? '', task: text?.task ?? '', action: text?.action ?? '', result: text?.result ?? '' }
+  }
+}
+
+const sameDraft = (a: Draft, b: Draft) =>
+  a.label === b.label && a.competency === b.competency && STAR_PARTS.every((part) => a.parts[part] === b.parts[part])
+
+/** `storyId` is the story the draft belongs to; `slotId` and `base` are what the slot last showed as saved. */
+function editingOf(story: StoryEntry | undefined, text: StarStoryText | undefined) {
+  const base = toDraft(story, text)
+  return { storyId: story?.id, slotId: story?.id, base, draft: base }
+}
+
 function StorySlot({ slot, onStatus }: { slot: number; onStatus: (message: string) => void }) {
   const story = useAppStore((state) => state.storyBank[slot - 1])
   const text = useAppStore((state) => (story ? state.starTexts[story.id] : undefined))
   const saveStarStory = useAppStore((state) => state.saveStarStory)
   const savedCount = useAppStore((state) => state.storyBank.length)
-  const [draft, setDraft] = useState<Draft>(() => ({
-    label: story?.label ?? '',
-    competency: story?.competencyIds[0] ?? '',
-    parts: { situation: text?.situation ?? '', task: text?.task ?? '', action: text?.action ?? '', result: text?.result ?? '' }
-  }))
+  const [editing, setEditing] = useState(() => editingOf(story, text))
+  const { draft, storyId } = editing
+  const setDraft = (next: Draft) => setEditing((current) => ({ ...current, draft: next }))
 
-  const saved = {
-    label: story?.label ?? '',
-    competency: story?.competencyIds[0] ?? '',
-    parts: { situation: text?.situation ?? '', task: text?.task ?? '', action: text?.action ?? '', result: text?.result ?? '' }
+  // Another tab may change what is saved: an untouched draft follows it, an edited one stays with its own story.
+  const saved = toDraft(story, text)
+  // A draft whose story is gone and that has been emptied starts over as a new one.
+  const orphanCleared = Boolean(storyId) && storyId !== story?.id && sameDraft(draft, saved)
+  if (orphanCleared || editing.slotId !== story?.id || !sameDraft(editing.base, saved)) {
+    setEditing((current) => sameDraft(current.draft, current.base)
+      ? editingOf(story, text)
+      : { ...current, slotId: story?.id, base: saved })
   }
-  const dirty = draft.label !== saved.label || draft.competency !== saved.competency || STAR_PARTS.some((part) => draft.parts[part] !== saved.parts[part])
+  const dirty = !sameDraft(draft, saved)
   useUnsavedWork(dirty, `nháp câu chuyện STAR ${slot} chưa lưu`)
 
   const save = () => {
-    if (!story && savedCount < slot - 1) {
+    const { storyBank } = useAppStore.getState()
+    const exists = storyBank.some((item) => item.id === storyId)
+    if (storyId && !exists) {
+      onStatus('Câu chuyện này đã bị xóa ở tab khác nên không được lưu lại. Chữ vẫn còn trên màn hình để bạn chép ra; xóa trống các ô nếu muốn soạn câu chuyện mới.')
+      return
+    }
+    if (!exists && savedCount < slot - 1) {
       onStatus(`Hãy lưu câu chuyện ${slot - 1} trước.`)
       return
     }
-    const result = saveStarStory({ id: story?.id, label: draft.label, competency: draft.competency, ...draft.parts })
-    onStatus(result.ok ? `Đã lưu câu chuyện ${slot}.` : result.reason)
+    if (!exists && story && story.id !== storyId && savedCount >= SLOT_COUNT) {
+      onStatus('Tab khác đã lưu đủ câu chuyện nên nháp này chưa được lưu; hãy chép nội dung ra nơi khác nếu cần giữ.')
+      return
+    }
+    const result = saveStarStory({ id: storyId, label: draft.label, competency: draft.competency, ...draft.parts })
+    if (!result.ok) {
+      onStatus(result.reason)
+      return
+    }
+    const state = useAppStore.getState()
+    const current = state.storyBank[slot - 1]
+    setEditing(editingOf(current, current ? state.starTexts[current.id] : undefined))
+    const position = state.storyBank.findIndex((item) => item.id === result.id) + 1
+    const { status } = state.persistence
+    onStatus(status === 'write-failed' || status === 'quarantined'
+      ? `Không ghi được tiến độ nên câu chuyện ${position} chưa được lưu đầy đủ; nó mới chỉ nằm trong tab này.`
+      : `Đã lưu câu chuyện ${position}.`)
   }
 
   return (

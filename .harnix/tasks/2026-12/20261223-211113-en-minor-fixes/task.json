@@ -1,0 +1,214 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261223-211113-en-minor-fixes",
+  "title": "Sửa chọn lại file, tên file backup, đồng bộ tùy chọn và giới hạn thẻ",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "createdAt": "2026-12-23T21:11:10.972+07:00",
+  "updatedAt": "2026-12-24T07:08:53.110+07:00",
+  "goal": "Các thao tác phụ trong Cài đặt và bộ thẻ cho kết quả đúng như người học thấy.",
+  "nonGoals": [
+    "Không đổi storageVersion hay định dạng backup",
+    "Không thêm tính năng mới"
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Sau khi Hủy, chọn lại cùng file backup vẫn hiện bước xác nhận.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-settings-1",
+        "ev-chk-suite-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Tên file backup dùng ngày địa phương.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-settings-1",
+        "ev-chk-suite-1"
+      ]
+    },
+    {
+      "id": "ac-3",
+      "text": "Mục tiêu tuần và test-out đổi ở một tab không bị tab khác ghi đè bằng giá trị cũ.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-lint-1",
+        "ev-chk-prefs-1",
+        "ev-chk-suite-1"
+      ]
+    },
+    {
+      "id": "ac-4",
+      "text": "Khi nhập bộ thẻ vượt hạn mức 5000, người học được báo số thẻ bị bỏ.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-chk-deck-1",
+        "ev-chk-lint-1",
+        "ev-chk-suite-1"
+      ]
+    }
+  ],
+  "relevantPaths": [
+    "src/features/settings/Settings.tsx",
+    "src/shared/hooks/useAppStore.ts"
+  ],
+  "relevantSpecs": [],
+  "validationPlan": [
+    {
+      "id": "chk-settings",
+      "description": "Test Cài đặt",
+      "command": "npx vitest run tests/features/settings",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-prefs",
+      "description": "Test đồng bộ hai tab",
+      "command": "npx vitest run tests/shared/hooks",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-3"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-deck",
+      "description": "Test bộ thẻ",
+      "command": "npx vitest run tests/domain/progress tests/shared/hooks",
+      "scope": "focused",
+      "required": true,
+      "criterionIds": [
+        "ac-4"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-suite",
+      "description": "Toàn bộ test",
+      "command": "npm run test",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "chk-lint",
+      "description": "Lint",
+      "command": "npm run lint",
+      "scope": "full",
+      "required": true,
+      "criterionIds": [
+        "ac-1",
+        "ac-2",
+        "ac-3",
+        "ac-4"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-settings-1",
+      "checkId": "chk-settings",
+      "recordedAt": "2026-12-24T07:03:55.706+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "fa24fa2500b26ce352e3ab34fe3968e0037b22960f680c852f7a30a3e46313da",
+      "durationMs": 11357
+    },
+    {
+      "id": "ev-chk-prefs-1",
+      "checkId": "chk-prefs",
+      "recordedAt": "2026-12-24T07:04:02.744+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/shared/hooks — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "7501c556f4147d66b49e6e44d6862b33428dd75fa1520cd0528a60667ac5a8c8",
+      "durationMs": 6681
+    },
+    {
+      "id": "ev-chk-deck-1",
+      "checkId": "chk-deck",
+      "recordedAt": "2026-12-24T07:04:13.943+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/domain/progress tests/shared/hooks — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "af0986dc2f4f437b0c49a4e29cc527f6dbc969cfbe7119fe3c10405eea279267",
+      "durationMs": 10857
+    },
+    {
+      "id": "ev-chk-suite-1",
+      "checkId": "chk-suite",
+      "recordedAt": "2026-12-24T07:06:57.647+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "3924f1a5f4d64b59809b9923d58dada1c0f7a19c4c8158aa044b9391316c6a25",
+      "durationMs": 163359
+    },
+    {
+      "id": "ev-chk-lint-1",
+      "checkId": "chk-lint",
+      "recordedAt": "2026-12-24T07:06:58.526+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "85aeb20f5af012df49e44346ec0c0bc3c20f87983766c89095adf4e0075051e1",
+      "durationMs": 532
+    }
+  ],
+  "decisions": [],
+  "residualRisks": [
+    {
+      "id": "r-goal-false-success",
+      "text": "Ô mục tiêu tuần vẫn báo đã lưu khi trình duyệt từ chối ghi tùy chọn.",
+      "severity": "low"
+    },
+    {
+      "id": "r-story-resurrect",
+      "text": "Tab A đang sửa một câu chuyện mà tab B đã xóa: bấm Lưu ở tab A sẽ tạo lại câu chuyện đó.",
+      "severity": "low"
+    }
+  ],
+  "epicId": "20261223-211110-en-data-safety",
+  "completedAt": "2026-12-24T07:08:53.110+07:00"
+}

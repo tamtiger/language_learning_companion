@@ -1,0 +1,122 @@
+{
+  "generator": "harnix",
+  "schemaVersion": 3,
+  "id": "20261224-073953-cancel-failed-import-and-deleted-story-save",
+  "title": "Hủy import lỗi và lưu câu chuyện đã bị xóa ở tab khác không khôi phục dữ liệu cũ",
+  "mode": "lite",
+  "status": "completed",
+  "checkpoint": "finishing",
+  "goal": "Người học không bị đè tiến độ cũ sau khi nhập backup lỗi, và không làm sống lại chữ STAR đã xóa.",
+  "nonGoals": [],
+  "acceptanceCriteria": [
+    {
+      "id": "ac-1",
+      "text": "Nhập backup mà không ghi được thì tiến độ đang có trong tab được giữ nguyên, kể cả khi dữ liệu đang cách ly.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-lint-1",
+        "ev-check-suite-1",
+        "ev-chk-fix-1"
+      ]
+    },
+    {
+      "id": "ac-2",
+      "text": "Lưu nháp của câu chuyện đã bị xóa ở tab khác thì không tạo lại câu chuyện; chữ trong nháp vẫn trên màn hình.",
+      "status": "met",
+      "evidenceIds": [
+        "ev-check-lint-1",
+        "ev-check-suite-1",
+        "ev-chk-fix-1"
+      ]
+    }
+  ],
+  "validationPlan": [
+    {
+      "id": "check-lint",
+      "description": "Lint của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run lint",
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "check-suite",
+      "description": "Toàn bộ test của dự án phải xanh",
+      "scope": "full",
+      "required": true,
+      "command": "npm run test",
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "id": "chk-fix",
+      "description": "chk-fix",
+      "scope": "focused",
+      "required": true,
+      "command": "npx vitest run tests/features/settings tests/features/today",
+      "criterionIds": [
+        "ac-1",
+        "ac-2"
+      ],
+      "inputs": [
+        "src/**",
+        "tests/**"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-chk-fix-1",
+      "checkId": "chk-fix",
+      "recordedAt": "2026-12-24T07:41:19.962+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npx vitest run tests/features/settings tests/features/today — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "218d6c593938f89b71104f216d2edf3b5ad1a3f996ce8645f4165cad670e56e2",
+      "durationMs": 28760
+    },
+    {
+      "id": "ev-check-lint-1",
+      "checkId": "check-lint",
+      "recordedAt": "2026-12-24T07:41:20.831+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm lint — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "18aa5b5ec699dc77c859c11aca64753bb0fdaa55db0d1b495ddbf5554bcd38e1",
+      "durationMs": 503
+    },
+    {
+      "id": "ev-check-suite-1",
+      "checkId": "check-suite",
+      "recordedAt": "2026-12-24T07:44:39.287+07:00",
+      "result": "pass",
+      "exitCode": 0,
+      "summary": "npm test — exit 0",
+      "artifactPaths": [],
+      "inputDigest": "74e88bea14192057303fafe4ccf466f4fbbbec67f00036163bce3ffb5fa297a2",
+      "durationMs": 197961
+    }
+  ],
+  "relevantPaths": [],
+  "relevantSpecs": [],
+  "createdAt": "2026-12-24T07:39:53.102+07:00",
+  "updatedAt": "2026-12-24T07:44:46.980+07:00",
+  "completedAt": "2026-12-24T07:44:46.980+07:00"
+}

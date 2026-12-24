@@ -3,6 +3,7 @@ import { FileUp, Plus, Trash2, X } from 'lucide-react'
 import {
   MAX_CUSTOM_CARDS,
   countCustomDeckCards,
+  countCardsOverLimit,
   parseDeckFileContent,
   parseDeckTextList
 } from '../../../domain/progress/srs'
@@ -28,6 +29,8 @@ export function CustomDeckModal({ onClose, onCreated }: {
   const [fileCards, setFileCards] = useState<Array<{ front: string; back: string }>>([])
   const [fileName, setFileName] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** Set once a deck was created with some cards left out; the dialog then stays open to say so. */
+  const [notice, setNotice] = useState<string | null>(null)
 
   const candidateCards = tab === 'manual'
     ? rows.filter((row) => row.front.trim() && row.back.trim())
@@ -62,12 +65,20 @@ export function CustomDeckModal({ onClose, onCreated }: {
       setError('Cần ít nhất 1 thẻ có đủ mặt tiếng Anh và nghĩa.')
       return
     }
+    const dropped = countCardsOverLimit(candidateCards.length, countCustomDeckCards(useAppStore.getState().customDecks))
     const ok = addCustomDeck(deckName, candidateCards)
     if (!ok) {
-      setError('Đã đạt giới hạn thẻ tự tạo hoặc dữ liệu không hợp lệ.')
+      setError(dropped > 0
+        ? `Đã đạt giới hạn ${MAX_CUSTOM_CARDS} thẻ tự tạo nên bỏ ${dropped} thẻ.`
+        : 'Đã đạt giới hạn thẻ tự tạo hoặc dữ liệu không hợp lệ.')
       return
     }
     onCreated?.()
+    if (dropped > 0) {
+      setError(null)
+      setNotice(`Đã tạo bộ với ${candidateCards.length - dropped} thẻ; bỏ ${dropped} thẻ vì vượt hạn mức ${MAX_CUSTOM_CARDS}.`)
+      return
+    }
     onClose()
   }
 
@@ -185,9 +196,11 @@ export function CustomDeckModal({ onClose, onCreated }: {
 
         {error && <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-2.5 text-xs text-red-200">{error}</p>}
 
+        {notice && <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-100">{notice}</p>}
+
         <div className="flex justify-end gap-2 border-t border-zinc-800 pt-3">
-          <button type="button" onClick={onClose} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-300">Hủy</button>
-          <button type="button" onClick={handleSubmit} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-black text-zinc-950 hover:bg-cyan-300">
+          <button type="button" onClick={onClose} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-300">{notice ? 'Đóng' : 'Hủy'}</button>
+          <button type="button" onClick={handleSubmit} disabled={notice !== null} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-black text-zinc-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50">
             Tạo bộ ({candidateCards.length} thẻ)
           </button>
         </div>
