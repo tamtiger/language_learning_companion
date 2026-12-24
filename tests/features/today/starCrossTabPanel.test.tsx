@@ -113,4 +113,21 @@ describe('an open STAR panel and another tab', () => {
     await saveSlot(user, 1)
     expect(Object.values(loadStarStoryTexts())).toEqual([parts('new')])
   })
+
+  it('shows the story now in the slot once the draft of a deleted story is emptied', async () => {
+    const user = userEvent.setup()
+    render(<StoryBankPanel onClose={() => undefined} />)
+    await otherTabStores([{ id: 'a', label: 'from A' }, { id: 'b', label: 'from B' }])
+    await user.type(label(1), ' edited')
+    await otherTabStores([{ id: 'b', label: 'from B' }])
+    await saveSlot(user, 1)
+    expect(label(1).value).toBe('from A edited')
+
+    for (const field of [label(1), ...areas(1)]) await user.clear(field)
+    await user.selectOptions(slot(1).getByLabelText(/^Năng lực/), '')
+
+    expect(label(1).value).toBe('from B')
+    expect(areas(1)[0].value).toBe('S from B')
+  })
 })
+

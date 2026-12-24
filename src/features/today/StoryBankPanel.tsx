@@ -55,9 +55,9 @@ function StorySlot({ slot, onStatus }: { slot: number; onStatus: (message: strin
   // Another tab may change what is saved: an untouched draft follows it, an edited one stays with its own story.
   const saved = toDraft(story, text)
   // A draft whose story is gone and that has been emptied starts over as a new one.
-  const orphanCleared = Boolean(storyId) && storyId !== story?.id && sameDraft(draft, saved)
+  const orphanCleared = Boolean(storyId) && storyId !== story?.id && sameDraft(draft, toDraft(undefined, undefined))
   if (orphanCleared || editing.slotId !== story?.id || !sameDraft(editing.base, saved)) {
-    setEditing((current) => sameDraft(current.draft, current.base)
+    setEditing((current) => orphanCleared || sameDraft(current.draft, current.base)
       ? editingOf(story, text)
       : { ...current, slotId: story?.id, base: saved })
   }
@@ -68,7 +68,7 @@ function StorySlot({ slot, onStatus }: { slot: number; onStatus: (message: strin
     const { storyBank } = useAppStore.getState()
     const exists = storyBank.some((item) => item.id === storyId)
     if (storyId && !exists) {
-      onStatus('Câu chuyện này đã bị xóa ở tab khác nên không được lưu lại. Chữ vẫn còn trên màn hình để bạn chép ra; xóa trống các ô nếu muốn soạn câu chuyện mới.')
+      onStatus('Câu chuyện này đã bị xóa ở tab khác nên không được lưu lại. Chữ vẫn còn trên màn hình để bạn chép ra; xóa trống các ô để ô này dùng lại được.')
       return
     }
     if (!exists && savedCount < slot - 1) {
