@@ -63,7 +63,7 @@ do dự và nhận xét phải phù hợp với persona này.
 - Mở app ở trạng thái mới và mô tả Minh nghĩ app dùng để làm gì trong 10 giây
   đầu tiên.
 - Từ Today, thử xác định việc cần làm tiếp theo mà không đọc README đầy đủ.
-- Kiểm tra navigation giữa Today, Catalog, Progress và Settings bằng chuột lẫn
+- Kiểm tra navigation giữa Today, Catalog, Tiến bộ và Cài đặt bằng chuột lẫn
   bàn phím; quan sát focus, back navigation và khả năng quay lại đúng ngữ cảnh.
 - Đánh giá thuật ngữ như baseline, rubric, retry, transfer, review và capability
   có đủ dễ hiểu với một developer B1 hay không.
@@ -115,12 +115,15 @@ Hoàn thành một mission nói, ưu tiên Daily Standup hoặc technical explan
 - Thoát/reload ở các mốc quan trọng rồi kiểm tra resume có đúng section/phase và
   không làm mất hoặc tạo evidence giả.
 - Kiểm tra Today ưu tiên bài đang dở và review đến hạn đúng như UI mô tả.
-- Với delayed review 1–3–7 ngày, dùng clock/state cô lập nếu có cách kiểm thử an
+- Với delayed review (khoảng cách theo `reviewPolicy.intervalDays` của từng bài), dùng clock/state cô lập nếu có cách kiểm thử an
   toàn; đánh dấu rõ đây là synthetic setup. Không chờ giả hoặc tuyên bố đã kiểm
   tra thời gian thực khi chưa làm.
 - Sau baseline, retry, transfer và review, đối chiếu Progress: số attempt,
   transfer attempt, transfer đạt, rubric, independence signals, lần học gần nhất
   và review kế tiếp có dễ hiểu và nhất quán không.
+
+- Soạn một câu chuyện STAR, chạy một Mock T7 và đổi mục tiêu tuần; reload, rồi kiểm tra dữ liệu nào
+  còn và dữ liệu nào vào backup.
 
 ### 6. Backup, import và dữ liệu local
 

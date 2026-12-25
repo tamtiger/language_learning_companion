@@ -36,11 +36,13 @@ North-star: thời gian đến transfer attempt đầu tiên đạt toàn bộ r
 
 Một `qualifying transfer` phải là transfer đã hoàn tất, có rubric không rỗng với mọi
 criterion `met`, đồng thời không dùng tiếng Việt, bản dịch, model answer, không
-vượt `maxHints`, time limit và min/max output do task khai báo.
-Transfer chưa đạt vẫn hoàn tất mission và đi vào delayed review, nhưng Progress phân
-biệt rõ transfer attempt với qualifying transfer thay vì suy diễn mastery.
+vượt `maxHints`, time limit, thời gian chuẩn bị và min/max output do task khai báo; bài nói có yêu
+cầu thì phải nghe lại kèm checklist và đủ lượt tương tác. Transfer chưa đạt chưa hoàn tất mission:
+mission ở lại giai đoạn transfer và chưa được lên lịch ôn. Progress phân biệt rõ transfer attempt
+với qualifying transfer thay vì suy diễn mastery.
 
-Evidence hiển thị:
+Evidence được lưu (Progress hiện hiển thị số attempt, transfer gần đây và lý do chưa đạt; không phải
+mục nào dưới đây cũng có màn hình xem):
 
 - baseline, transfer và review attempts;
 - rubric criterion `met/not-met/not-rated`;
@@ -48,7 +50,7 @@ Evidence hiển thị:
 - independence signals: dùng tiếng Việt/bản dịch/model answer, số hint, preparation time;
 - duration đo thật, word count cho written output và lý do transfer chưa qualifying;
 - lần thực hành gần nhất và lần review kế tiếp.
-- với hai spoken pilot: perception pre/post counts, số bước training/shadowing,
+- với các bài nói: perception pre/post counts, số bước training/shadowing,
   listen-back, cue-to-speech latency, interaction turns và cờ audio variability.
 
 Completion count chỉ là metadata phụ. App không suy diễn proficiency score khi không có human/validated assessment.
@@ -60,7 +62,7 @@ Completion count chỉ là metadata phụ. App không suy diễn proficiency sco
 - Audio, written response, live STT transcript, WPM và phản hồi sửa câu chỉ sống trong session; không persist vào `ProgressEnvelope` và không xuất ra JSON backup.
 - **Opt-in Browser STT & AI Coach (tùy chọn):** người học có thể chủ động bật Speech-to-Text trình duyệt (tính WPM và đối chiếu từ khóa trong phiên) và/hoặc AI Coach (Local LLM endpoint hoặc BYOK HTTPS API key) để nhận 3 ý sửa lỗi, Personalized Rewrite và bảng nâng cấp cụm từ.
 - **Tách biệt bí mật:** cấu hình endpoint/model lưu cục bộ riêng biệt, BYOK API key chỉ giữ trong `sessionStorage` của phiên hiện tại và tuyệt đối không xuất ra file backup JSON; khi tắt hoặc lỗi mạng luôn fallback 100% cục bộ offline.
-- Progress backup (`storageVersion: 7`) chỉ chứa allowlisted metadata (`lessonProgress`, `srsProgress`, `savedCardIds`, `customDecks`, `dailyStreak`, `settings`), được validate trước khi import. Backup có thêm trường tùy chọn `weeklySummary` ({weekStart, studyMinutes, starStories}, chỉ để tham khảo); bản cũ của app sẽ từ chối file backup có trường `weeklySummary`.
+- Progress backup (`storageVersion: 7`) chỉ chứa allowlisted metadata (`lessonProgress`, `storyBank`, `srsProgress`, `savedCardIds`, `customDecks`, `dailyStreak`, `studyLog`, `interviewMocks`, `settings`), không gồm tùy chọn người học như mục tiêu tuần, mức vượt cấp và lộ trình; thẻ tự tạo có thể chứa câu từ tài liệu của bạn. Backup được validate trước khi import. Backup có thêm trường tùy chọn `weeklySummary` ({weekStart, studyMinutes, starStories}, chỉ để tham khảo); bản cũ của app sẽ từ chối file backup có trường `weeklySummary`.
 - **Văn bản STAR (ngoại lệ cục bộ):** bốn phần Situation, Task, Action, Result do người học viết chỉ nằm trong khóa localStorage riêng `language-companion-star-story-text-v1`, không vào persist chính và không vào backup; backup chỉ có nhãn câu chuyện.
 - Media permission chỉ được hỏi sau thao tác rõ ràng của người dùng và luôn có timer-only fallback.
 - **Phạm vi offline.** Service worker precache toàn bộ app và nội dung; lần mở đầu tiên cần có
@@ -101,7 +103,7 @@ Completion count chỉ là metadata phụ. App không suy diễn proficiency sco
   synthetic device voice exposure, không phải human accent sample hoặc bằng chứng
   người học đã nghe hiểu accent quốc tế.
 - Các công cụ tăng tốc tiếp thu cục bộ gồm **Chunk & Vocab SRS** (active recall 3 phút, tạo bộ thẻ 3 cách, chuỗi `T2–CN`), **Phản xạ 60–45–30s**, **Nghe điền nối âm**, **rút dần gợi ý Dễ/Vừa/Khó**, **Tra cứu nhanh 1–4 từ** (Speaking vs Writing + lỗi người Việt hay gặp), **Core 80/20 Track (A2–C1)** song song track SWE, **Quick Placement + Kiểm tra vượt cấp (Test-out không khóa bài)** và **Học từ tài liệu của bạn**.
-- Cấu hình ngôn ngữ mục tiêu (`targetLanguage`, mặc định `'en'`, sẵn sàng `ja`/`zh`/`ko`/`es`/`fr`/`de`), `nativeLanguage` (`'vi'`/`'en'`), locale TTS/STT và chế độ đếm đơn vị (`word` vs `character`) được tách khỏi UI hardcode.
+- Cấu hình ngôn ngữ mục tiêu (`targetLanguage`, mặc định `'en'`), `nativeLanguage`, locale TTS/STT và chế độ đếm đơn vị (`word` vs `character`) được tách khỏi UI hardcode. Có sẵn cấu hình cho `ja`/`zh`/`ko`/`es`/`fr`/`de` nhưng chưa có bài học nên chưa chọn được.
 - Pronunciation trong capability loop chỉ dạy tối đa hai cue làm thay đổi khả
   năng nghe hiểu hoặc ý nghĩa; IPA hỗ trợ cue, không phải syllabus bắt buộc độc lập.
 - Schema v3 là authoring contract mới; JSON dưới `content/**/*.json` là executable source of truth.
@@ -130,7 +132,7 @@ suy diễn rằng app đã cải thiện phát âm, phản xạ hay hiệu quả
   checkpoint. Vẫn chưa có participant data nên chưa có claim về hiệu quả học tập.
 
 Rollback theo content flag: bỏ `learningLoop` khỏi spoken task sẽ trả mission về
-capability flow chuẩn mà không làm mất progress V6.
+capability flow chuẩn mà không làm mất progress đã lưu.
 
 ## Non-goals
 

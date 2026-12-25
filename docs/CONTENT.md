@@ -79,7 +79,7 @@ thể dùng cadence khác ở từng lesson.
 - `outputContract`: `timeLimitSeconds`, `requiredElements`, cùng `minSeconds` cho spoken hoặc `minWords/maxWords` cho written;
 - `independenceContract`: `noVietnamese`, `noTranslation`, `noModelAnswer`, `maxHints`, `preparationSeconds`;
 - `feedbackPriorities`: 1–4 strings;
-- `rubric`: 3–5 item có `id`, `label`, `description`.
+- `rubric`: 3–6 item có `id`, `label`, `description`.
 - `practiceContexts` (optional): bộ input riêng cho `baseline`, optional `retry`,
   `transfer` và `review`. Mỗi context có `title`, `brief` và 1–4 `artifacts` theo shape của
   section `source`; artifact ID phải duy nhất trong context.
@@ -97,7 +97,7 @@ thể dùng cadence khác ở từng lesson.
   `speakerId` và provenance;
 - `speech-synthesis`: text, locale và voice hints; UI phải gắn nhãn TTS thử nghiệm.
 
-Player hỗ trợ tốc độ 0.85×/1×/1.15×. `locale` chỉ là requested locale cho voice
+Player hỗ trợ tốc độ 0.75×/0.9×/1×/1.15×/1.25×. `locale` chỉ là requested locale cho voice
 tổng hợp có trên thiết bị; content và UI không được gọi nó là human accent sample.
 
 Learning loop chỉ hợp lệ trên spoken v3 task. Perception cần ít nhất 4 pretest,

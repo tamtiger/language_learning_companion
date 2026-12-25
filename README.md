@@ -64,11 +64,11 @@ baseline → input → auto-check → performance → self-feedback
 - **Today** ưu tiên review quá hạn, learning loop đang dở, baseline chưa làm và
   bài mới tiếp theo; trong cùng capability bài xếp từ A2 lên B1, B2 và C1, và bài A2 mới bị bỏ qua khi
   bạn đã học bài cao hơn của capability đó.
-- **Catalog** nhóm và lọc bài theo capability, workflow và CEFR; bài A2 có nhãn "Lối vào A2", dòng
+- **Catalog** lọc bài theo lộ trình, kỹ năng và CEFR; bài A2 có nhãn "Lối vào A2", dòng
   "Tiếp theo" và nút "Bắt đầu với A2" cho người mới.
 - **Progress** hiển thị evidence quan sát được theo từng capability: attempts,
   transfer attempts, **Transfer đạt** và lý do cụ thể của lượt chưa đạt, cùng khối "Nghe và đọc dài"
-  (số bài hoàn thành và số câu đã trả lời).
+  (số bài hoàn thành và số câu đã trả lời đúng).
 - Một transfer chỉ được tính là đạt khi hoàn thành toàn bộ rubric và thỏa điều
   kiện độc lập của task, gồm giới hạn hint và việc không dùng tiếng Việt, bản
   dịch hoặc model answer.
@@ -124,10 +124,23 @@ perception pretest → training có feedback → posttest
 
 ### Nội dung 80/20, Định vị & Tài liệu cá nhân, Kiến trúc đa ngôn ngữ
 
-- **Track Tiếng Anh 80/20 (A2–C1):** 4 bài thực chiến giao tiếp & công việc chung (`src/content/core_80_20_track.ts`) song song 12+6 bài SWE, lọc trực tiếp trên `Catalog`.
+- **Track Tiếng Anh 80/20 (A2–C1):** 4 bài thực chiến giao tiếp & công việc chung (`src/content/core8020Track.ts`) là track riêng bên cạnh 46 capability mission, lọc trực tiếp trên `Catalog`.
 - **Định vị nhanh 2 phút & Kiểm tra vượt cấp (Test-out):** gợi ý vùng `i+1` phù hợp mục tiêu và ghi nhận chặng đã vượt (`A2`, `B1`, `B2`) mà **không khóa bất kỳ bài học nào**.
 - **Học từ tài liệu của bạn:** dán email, đoạn tin hoặc transcript thật tại máy để tách câu luyện `GuidedShadowing` (5 tốc độ, A-B loop, 3 mức rút gợi ý) và đẩy vào SRS.
-- **Kiến trúc đa ngôn ngữ (`src/domain/language/language_config.ts`):** tách cấu hình `targetLanguage`, `nativeLanguage`, locale TTS/STT và bộ đếm `word` vs `character` (sẵn sàng mở rộng sang `ja`, `zh`, `ko`, `es`, `fr`, `de`).
+- **Kiến trúc đa ngôn ngữ (`src/domain/language/languageConfig.ts`):** tách cấu hình `targetLanguage`, `nativeLanguage`, locale TTS/STT và bộ đếm `word` vs `character`. Có sẵn cấu hình cho `ja`, `zh`, `ko`, `es`, `fr`, `de` nhưng chưa có bài học nên chưa chọn được.
+
+### Câu chuyện STAR, mock phỏng vấn và mục tiêu tuần
+
+- **Soạn câu chuyện STAR** (thẻ `Mục tiêu tuần` ở Today): hai câu chuyện, mỗi câu gồm nhãn, năng lực
+  chính và bốn phần Situation, Task, Action, Result. Chữ STAR chỉ lưu trong trình duyệt này và
+  **không có trong backup**; backup chỉ giữ nhãn câu chuyện. Hãy chép ra nơi khác nếu cần giữ.
+- **Mock T7** (ở nhóm Phiên nhanh): mock STAR 20 phút (8 câu) hoặc giải thích thiết kế 10 phút, có
+  bấm giờ và ghi âm cục bộ tùy chọn. Tự chấm 5 tiêu chí, mỗi tiêu chí 0–2 điểm, đạt từ 7/10; chỉ
+  điểm và thời lượng được lưu.
+- **Mục tiêu tuần**: đặt số phút học mỗi tuần trong Cài đặt (30–1200, mặc định 240); Tiến bộ hiện số
+  phút đã học và số câu chuyện STAR đã soạn đủ. Nút **Chuẩn bị 2 câu STAR** đưa bài phỏng vấn lên
+  trước các bài mới; bài đến hạn ôn và đang học dở vẫn đứng đầu.
+- Mở nhiều tab: các tab cập nhật theo nhau, và lưu ở tab này không ghi đè câu chuyện tab kia vừa lưu.
 
 ### Progress, review và backup
 
@@ -135,8 +148,8 @@ perception pretest → training có feedback → posttest
 - Lưu tối đa 50 attempt metadata gần nhất cho mỗi lesson cùng dữ liệu SRS, thẻ tự tạo và streak (`storageVersion: 7`).
 - Tự đưa review đến hạn vào Today queue; nếu bộ nhớ trình duyệt không ghi được, app hiện cảnh báo
   và gợi ý xuất backup.
-- Export/import backup v6 bằng allowlisted metadata; backup v3/v4/v5 được migrate
-  sang v6 qua cùng canonical migration, còn v1/v2 và future version bị từ chối.
+- Export/import backup v7 bằng allowlisted metadata; backup v3/v4/v5/v6 được migrate
+  sang v7 qua cùng canonical migration, còn v1/v2 và future version bị từ chối.
 - Import có schema validation, preview và xác nhận trước khi thay state.
 - Dữ liệu malformed hoặc sai version bị từ chối theo cơ chế fail-closed.
 
@@ -187,7 +200,7 @@ study; functional QA không được diễn giải thành learning efficacy.
 
 ## Privacy và giới hạn
 
-- App chạy local-only trong browser theo mặc định; **0 request mạng** khi chưa bật opt-in AI Coach và không cần account hay backend.
+- App chạy local-only trong browser theo mặc định; **0 request mạng** từ app khi chưa bật opt-in và không cần account hay backend. Speech-to-Text (opt-in riêng) dùng của trình duyệt, nên tùy trình duyệt âm thanh có thể được gửi tới dịch vụ của hãng.
 - Audio, written response, live STT transcript, WPM và phản hồi sửa câu chỉ sống trong phiên; không lưu ổ cứng và không xuất ra backup JSON.
 - **Opt-in Browser STT & AI Coach:** người học tự chọn bật Speech-to-Text trình duyệt và/hoặc AI Coach (`Local LLM` như Ollama hoặc `BYOK HTTPS`). BYOK API key chỉ giữ trong `sessionStorage` theo phiên hiện tại và không bao giờ xuất vào JSON backup.
 - Self-rubric là evidence tự đánh giá, không phải chứng nhận trình độ A2/B1/B2/C1.
@@ -206,7 +219,7 @@ npm install
 npm run dev
 ```
 
-Mở URL do Vite hiển thị trong terminal (mặc định `http://localhost:5173`, hoặc chạy `npm run dev -- --port 5174` nếu cần cổng khác).
+Mở URL do Vite hiển thị trong terminal (mặc định `http://localhost:5173`, hoặc chạy `npm run dev -- --port 5174` nếu cần cổng khác). Tiến độ lưu theo từng địa chỉ và cổng: đổi cổng sẽ không thấy tiến độ cũ, nên xuất backup trước.
 
 ## Hướng dẫn sử dụng nhanh
 
@@ -214,7 +227,7 @@ Ngay trên trang **Today**, có thể bấm nút **`? Cách học`** để mở 
 
 1. **Lần đầu (2 phút):** Bấm **`Định vị / Vượt cấp`** để làm **Định vị nhanh 2 phút** (chọn lộ trình `Tiếng Anh 80/20 (A2–C1)` hoặc `Software Engineer`) hoặc **Kiểm tra vượt cấp (Test-out)** chặng `A2/B1/B2` nhằm tìm đúng vùng *i+1* mà **không khóa** bất kỳ bài học nào khác.
 2. **Khi rảnh 3–5 phút (trên thẻ Phiên nhanh ở `Today`):**
-   - **`Ôn thẻ SRS`** + **`+ Bộ thẻ`**: ôn active recall theo lịch quên, chấm `Quên / Khó / Nhớ tốt`, tự tạo bộ thẻ bằng 3 cách (**Nhập tay**, **Dán danh sách**, **Nhập file CSV/JSON** tới 5.000 thẻ) và theo dõi chuỗi ngày `T2–CN`. Hoặc bấm **`+ Ôn tập`** 1-click ngay cạnh từng từ vựng/cụm câu trong bài học.
+   - **`Ôn thẻ SRS`** + **`+ Bộ thẻ`**: ôn active recall theo lịch quên, chấm `Quên / Khó / Nhớ tốt`, tự tạo bộ thẻ bằng 3 cách (**Nhập tay**, **Dán danh sách**, **Nhập file CSV/JSON** tới 5.000 thẻ; phần tài liệu riêng còn nhận `.srt`, `.vtt`, `.txt`) và theo dõi chuỗi ngày `T2–CN`. Hoặc bấm **`+ Ôn tập`** 1-click ngay cạnh từng từ vựng/cụm câu trong bài học.
    - **`Bắt đầu phiên nhanh`**: vào thẳng luyện cụm câu (`GuidedShadowing`) với 5 tốc độ (`0.75×`–`1.25×`), **`Lặp A–B`** theo đoạn, **`Ngắt nhịp 3s`**, 3 mức rút gợi ý (**`Dễ / Vừa / Khó`**) và **`Nghe điền nối âm`**.
    - **`Phản xạ 60–45–30s`**: nói lặp cùng một ý qua 3 lượt rút dần `60s → 45s → 30s` để bỏ dịch ngầm trong đầu.
    - **`Học từ tài liệu của bạn`**: dán email/tin nhắn/transcript thật tại máy để tách câu luyện shadowing và lưu SRS.
@@ -222,7 +235,7 @@ Ngay trên trang **Today**, có thể bấm nút **`? Cách học`** để mở 
 3. **Khi rảnh 10–15 phút & Tùy chọn nâng cao:**
    - Mở **Nhiệm vụ hôm nay** hoặc chọn trong **`Catalog`** (lọc theo `Lộ trình`, `Capability`, `CEFR`). Có nút **`Vào thẳng Sentence chunks`** nếu muốn bỏ qua phần khởi động nghe TTS.
    - Khi nói có thể tick **`Bật chép lời trực tiếp`** để hiện live transcript và tốc độ **WPM**.
-   - Vào **`Cài đặt`** để bật **AI Coach (Opt-in)** qua Local Ollama (`http://127.0.0.1:11434/v1/chat/completions`) hoặc **BYOK API key**, tải/nhập backup `version 6`, hoặc đổi **`Ngôn ngữ đang học`** (`en` mặc định, sẵn sàng `ja`/`zh`/`ko`/`es`/`fr`/`de`) & **`Ngôn ngữ hướng dẫn`**.
+   - Vào **`Cài đặt`** để bật **AI Coach (Opt-in)** qua Local Ollama (`http://127.0.0.1:11434/v1/chat/completions`) hoặc **BYOK API key**, tải/nhập backup `version 7`, hoặc xem **`Ngôn ngữ đang học`**: hiện chỉ chọn được `en`, các ngôn ngữ khác ghi "(chưa có bài học)".
 
 ## Scripts
 
@@ -236,6 +249,7 @@ npm run check:docs     # bố cục tài liệu và số mission khớp nội du
 npm run check:bundle   # mọi chunk JS dưới 500 kB
 npm run check:offline  # bản build dùng được khi offline
 npm run check:release  # version, lock và CHANGELOG khớp nhau
+npm run check:changelog # docs/RELEASE.md còn đủ quy tắc; version, lock và mục CHANGELOG mới nhất khớp nhau
 ```
 
 ## Kiến trúc ngắn gọn

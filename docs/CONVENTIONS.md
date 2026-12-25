@@ -25,9 +25,9 @@ Không dùng `snake_case` trong tên file. Tên file module khớp tên hàm ho�
 
 ## Vị trí test
 
-- Mọi test nằm trong `tests/`, không đặt cạnh mã nguồn.
+- Mọi test nằm trong `tests/`, không đặt cạnh mã nguồn. Kịch bản trình duyệt thật nằm ở `e2e/`.
 - Thư mục con của `tests/` phản chiếu thư mục có thật trong `src/`:
-  `src/features/lesson/optionOrder.ts` có test ở `tests/features/lesson/optionOrder.test.ts`.
+  `src/features/lesson/optionOrder.ts` có test ở `tests/features/lesson/optionOrder.test.tsx`.
 - Ngoại lệ: `tests/conventions/` (kiểm tra cấu trúc repo), `tests/scripts/` (test của `scripts/`,
   tên `kebab-case.test.mjs`, chạy được cả bằng `node --test tests/scripts/*.test.mjs`) và
   `tests/helpers/` (hàm dùng chung cho test như `axe.ts`, `aria.ts`, `flow.ts`) và

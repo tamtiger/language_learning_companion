@@ -35,7 +35,7 @@ Cần Node 22.12 trở lên (xem `engines` trong `package.json` và `.nvmrc`), s
 
 ## Privacy
 
-App chạy offline-first. Audio và nội dung bạn nói/viết chỉ ở phiên hiện tại, không persist hoặc upload. Backup chỉ chứa metadata tiến độ đã allowlist. Nếu trình duyệt không hỗ trợ hoặc từ chối microphone, bạn vẫn luyện bằng timer-only fallback.
+App chạy offline-first. Audio và nội dung bạn nói hoặc viết chỉ ở phiên hiện tại, không lưu; lựa chọn trắc nghiệm đang làm dở được lưu để làm tiếp. Văn bản STAR lưu trong trình duyệt này và không vào backup. Thẻ SRS bạn tự tạo hoặc lưu từ tài liệu của mình được lưu và có trong backup, nên đừng đưa thông tin mật vào thẻ. Chỉ khi bạn bật AI Coach, nội dung mới được gửi tới endpoint bạn cấu hình. Speech-to-Text dùng của trình duyệt, nên tùy trình duyệt âm thanh có thể được gửi tới dịch vụ của hãng. Nếu trình duyệt không hỗ trợ hoặc từ chối microphone, bạn vẫn luyện bằng timer-only fallback.
 
 ## Thuật ngữ trong learning loop
 
@@ -56,12 +56,14 @@ App chạy offline-first. Audio và nội dung bạn nói/viết chỉ ở phiê
 - Mỗi bài có từ vựng chuyên ngành kèm phần ôn lại và các bài tự kiểm đa dạng (điền, sắp xếp, ghép, sửa lỗi).
 - `Actionable issue update` là pilot có evidence packet riêng cho baseline,
   transfer và review; hãy phản hồi nếu dữ kiện thiếu, thừa hoặc khó hiểu.
-- `Disagree and recap` và `Technical trade-off` là hai pilot có perception,
-  pronunciation cue, guided shadowing, listen-back và interaction/repair.
+- Mọi bài nói (24 bài: 21 mission và 3 bài của track 80/20) có perception, pronunciation cue, guided shadowing, listen-back và
+  interaction/repair.
 - Daily Standup và sáu lesson pronunciation vẫn chạy qua normalization; các bài
   pronunciation v1 là knowledge/reference quiz, không phải đánh giá phát âm khi nói.
 - Artifact có nguồn thật hiển thị provenance; scenario độc lập ghi rõ là dữ liệu
   mô phỏng/non-production và không cần network để học.
-- Catalog có thể lọc theo capability, workflow và CEFR.
+- Catalog có thể lọc theo lộ trình, kỹ năng và CEFR.
+- Trên Today, thẻ **Mục tiêu tuần** cho soạn 2 câu chuyện STAR (chỉ lưu trên máy này), nhóm Phiên
+  nhanh có **Mock T7**; đặt số phút học mỗi tuần trong **Cài đặt**.
 
 Chi tiết product xem `PRODUCT.md`; content schema v3 xem `CONTENT.md`; kiến trúc và migration xem `ARCHITECTURE.md`.
